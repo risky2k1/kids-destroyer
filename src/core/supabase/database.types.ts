@@ -319,14 +319,14 @@ isOneToOne: false
                   ]
                 },"questions": {
                   Row: {
-                    "answer": NonNullable<Json>,"archived_at": string | null,"content": NonNullable<Json>,"created_at": string,"created_by": string,"grade_id": string,"id": string,"image_path": string | null,"lang": Database["public"]['Enums']["question_lang"],"origin": string,"prompt": string,"subject_id": string,"topic_id": string | null,"type": string
+                    "answer": NonNullable<Json>,"archived_at": string | null,"content": NonNullable<Json>,"created_at": string,"created_by": string,"difficulty": string,"grade_id": string,"id": string,"image_path": string | null,"lang": Database["public"]['Enums']["question_lang"],"origin": string,"prompt": string,"subject_id": string,"topic_id": string | null,"type": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "answer"?: NonNullable<Json>,"archived_at"?: string | null,"content"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string,"grade_id": string,"id"?: string,"image_path"?: string | null,"lang"?: Database["public"]['Enums']["question_lang"],"origin"?: string,"prompt": string,"subject_id": string,"topic_id"?: string | null,"type": string
+                    "answer"?: NonNullable<Json>,"archived_at"?: string | null,"content"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string,"difficulty"?: string,"grade_id": string,"id"?: string,"image_path"?: string | null,"lang"?: Database["public"]['Enums']["question_lang"],"origin"?: string,"prompt": string,"subject_id": string,"topic_id"?: string | null,"type": string
                   }
                   Update: {
-                    "answer"?: NonNullable<Json>,"archived_at"?: string | null,"content"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string,"grade_id"?: string,"id"?: string,"image_path"?: string | null,"lang"?: Database["public"]['Enums']["question_lang"],"origin"?: string,"prompt"?: string,"subject_id"?: string,"topic_id"?: string | null,"type"?: string
+                    "answer"?: NonNullable<Json>,"archived_at"?: string | null,"content"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string,"difficulty"?: string,"grade_id"?: string,"id"?: string,"image_path"?: string | null,"lang"?: Database["public"]['Enums']["question_lang"],"origin"?: string,"prompt"?: string,"subject_id"?: string,"topic_id"?: string | null,"type"?: string
                   }
                   Relationships: [
                     {
@@ -567,7 +567,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "has_permission":
+            "count_matching_questions":
+{ Args: { "p_difficulty"?: string,"p_exclude_ids"?: (string)[],"p_grade_id"?: string,"p_query"?: string,"p_scope"?: string,"p_subject_id"?: string,"p_topic_id"?: string,"p_type"?: string }; Returns: number
+                           },
+"has_permission":
 { Args: { "p": string }; Returns: boolean
                            },
 "is_super_admin":
@@ -578,6 +581,11 @@ isOneToOne: false
                            },
 "my_family_id":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"pick_random_questions":
+{ Args: { "p_difficulty"?: string,"p_exclude_ids"?: (string)[],"p_grade_id": string,"p_limit"?: number,"p_scope"?: string,"p_subject_id": string,"p_topic_id"?: string,"p_type"?: string }; Returns: {
+              "difficulty": string,"id": string,"prompt": string,"topic_id": string,"type": string
+            }[]
                            },
 "plc_suggestion_is_open":
 { Args: { "place_id": string }; Returns: boolean
