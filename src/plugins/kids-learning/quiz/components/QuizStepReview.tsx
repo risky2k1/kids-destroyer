@@ -3,6 +3,7 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { Eye, RefreshCw } from 'lucide-react';
 import { useActionToast } from '@/core/ui/useActionToast';
+import { AssignDialog, type AssignableKid } from '@/plugins/kids-learning/assignment/client';
 import {
   difficultyLabel,
   difficultyTone,
@@ -29,6 +30,9 @@ export function QuizStepReview({
   subjectName,
   gradeId,
   gradeName,
+  subjects,
+  grades,
+  kids,
   items,
   locked,
   readOnly,
@@ -44,6 +48,9 @@ export function QuizStepReview({
   subjectName: string;
   gradeId: string;
   gradeName: string;
+  subjects: { id: string; name: string }[];
+  grades: { id: string; name: string }[];
+  kids: AssignableKid[];
   items: WizardItem[];
   locked: boolean;
   readOnly: boolean;
@@ -52,6 +59,8 @@ export function QuizStepReview({
   onAddMore: () => void;
 }) {
   const disabled = locked || readOnly;
+  const canAssign = Boolean(quizId) && !dirty && !readOnly;
+  const unsaved = !readOnly && (!quizId || dirty);
   const [, formAction, pending] = useActionToast(saveQuiz, 'Đã lưu');
   const [swappingId, setSwappingId] = useState<string | null>(null);
 
@@ -163,6 +172,32 @@ export function QuizStepReview({
                 {pending ? 'Đang lưu…' : 'Lưu đề'}
               </Button>
             </form>
+          ) : null}
+          {canAssign && quizId ? (
+            <AssignDialog
+              kids={kids}
+              subjects={subjects}
+              grades={grades}
+              preset={{ quizId, title, subjectId, gradeId }}
+              trigger={
+                <Button type="button" variant="neutral" size="sm">
+                  Giao bài
+                </Button>
+              }
+            />
+          ) : (
+            <Button
+              type="button"
+              variant="neutral"
+              size="sm"
+              disabled
+              title={unsaved ? 'Lưu đề trước khi giao' : undefined}
+            >
+              Giao bài
+            </Button>
+          )}
+          {unsaved ? (
+            <span className="text-xs text-foreground/60">Lưu đề trước khi giao</span>
           ) : null}
         </div>
       </div>

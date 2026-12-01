@@ -1,38 +1,41 @@
 import { Send } from 'lucide-react';
 import { PageHeader } from '@/core/ui/PageHeader';
-import { AssignForm } from './components/AssignForm';
+import { listCatalog } from '@/plugins/kids-learning/catalog';
+import { Button } from '@/themes/neobrutal/ui/button';
+import { AssignDialog } from './components/AssignDialog';
 import { AssignmentsTable } from './components/AssignmentsTable';
-import { listAssignableKids, listAssignments, listQuizOptions } from './queries';
+import { listAssignableKids, listAssignments } from './queries';
 
 export async function AssignmentsView({ basePath }: { basePath: 'admin' | 'parent' }) {
-  const [assignments, kids, quizzes] = await Promise.all([
+  const [assignments, kids, catalog] = await Promise.all([
     listAssignments(),
     listAssignableKids(),
-    listQuizOptions(),
+    listCatalog(),
   ]);
+
+  const assignDialog = (
+    <AssignDialog
+      kids={kids}
+      subjects={catalog.subjects}
+      grades={catalog.grades}
+      trigger={
+        <Button type="button" size="sm" className="shadow-[2px_2px_0_0_var(--color-border)]">
+          + Giao bài
+        </Button>
+      }
+    />
+  );
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-6">
-      {basePath === 'admin' ? (
-        <>
-          <PageHeader icon={Send} title="Giao bài" />
-          <AssignForm quizzes={quizzes} kids={kids} />
-          <div className="flex min-h-64 flex-1 flex-col gap-2">
-            <AssignmentsTable rows={assignments} basePath={basePath} />
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="flex shrink-0 flex-col gap-3">
-            <h2 className="text-xl font-heading">Giao bài</h2>
-            <AssignForm quizzes={quizzes} kids={kids} />
-          </div>
-          <div className="flex min-h-64 flex-1 flex-col gap-3">
-            <h2 className="shrink-0 text-xl font-heading">Bài đã giao</h2>
-            <AssignmentsTable rows={assignments} basePath={basePath} />
-          </div>
-        </>
-      )}
+      {basePath === 'admin' ? <PageHeader icon={Send} title="Giao bài" /> : null}
+      <div className="flex min-h-64 flex-1 flex-col gap-3">
+        <div className="flex shrink-0 items-center justify-between">
+          <h2 className="text-xl font-heading">Bài đã giao</h2>
+          {assignDialog}
+        </div>
+        <AssignmentsTable rows={assignments} basePath={basePath} />
+      </div>
     </div>
   );
 }

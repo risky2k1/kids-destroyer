@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ClipboardList } from 'lucide-react';
 import { PageHeader } from '@/core/ui/PageHeader';
 import { useActionToast } from '@/core/ui/useActionToast';
+import type { AssignableKid } from '@/plugins/kids-learning/assignment/client';
 import { Button } from '@/themes/neobrutal/ui/button';
 import { duplicateQuiz } from '../actions';
 import { areaPaths, type Area } from '../lib/area';
@@ -35,6 +36,7 @@ export function QuizWizard({
   grades,
   topics,
   types,
+  kids,
   area = 'admin',
   readOnly = false,
 }: {
@@ -43,6 +45,7 @@ export function QuizWizard({
   grades: Option[];
   topics: TopicOption[];
   types: Option[];
+  kids: AssignableKid[];
   area?: Area;
   readOnly?: boolean;
 }) {
@@ -164,6 +167,9 @@ export function QuizWizard({
           subjectName={subjectName}
           gradeId={gradeId}
           gradeName={gradeName}
+          subjects={subjects}
+          grades={grades}
+          kids={kids}
           items={items}
           locked={locked}
           readOnly={readOnly}

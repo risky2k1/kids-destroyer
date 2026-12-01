@@ -203,34 +203,6 @@ export async function searchAssignableQuizzes(
   };
 }
 
-export type QuizOption = {
-  id: string;
-  title: string;
-  questionCount: number;
-  origin: 'system' | 'parent';
-};
-
-export async function listQuizOptions(): Promise<QuizOption[]> {
-  const sb = await createClient();
-  const { data, error } = await sb
-    .from('quizzes')
-    .select('id, title, origin, quiz_questions(points)')
-    .is('archived_at', null)
-    .order('created_at', { ascending: false });
-
-  if (error) throw error;
-  if (!data) return [];
-
-  return data
-    .filter((row) => (row.quiz_questions ?? []).length > 0)
-    .map((row) => ({
-      id: row.id,
-      title: row.title,
-      questionCount: (row.quiz_questions ?? []).length,
-      origin: row.origin === 'parent' ? 'parent' : 'system',
-    }));
-}
-
 export type AssignmentResultDetail = {
   id: string;
   status: 'assigned' | 'submitted' | 'reviewed';

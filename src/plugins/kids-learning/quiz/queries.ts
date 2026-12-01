@@ -6,7 +6,7 @@ import { createClient } from '@/core/supabase/server';
 import { isQuizLocked } from './lib/lock';
 
 const LIST =
-  'id, title, origin, created_by, subjects!quizzes_subject_id_fkey(name), grades!quizzes_grade_id_fkey(name), quiz_questions(points)';
+  'id, title, subject_id, grade_id, origin, created_by, subjects!quizzes_subject_id_fkey(name), grades!quizzes_grade_id_fkey(name), quiz_questions(points)';
 
 const DETAIL =
   'id, title, subject_id, grade_id, created_by, quiz_questions(position, question_id, questions!quiz_questions_question_id_fkey(prompt, type, topic_id, difficulty))';
@@ -21,6 +21,8 @@ const oneName = (value: Named) => {
 export type QuizSummary = {
   id: string;
   title: string;
+  subjectId: string;
+  gradeId: string;
   subjectName: string;
   gradeName: string;
   questionCount: number;
@@ -32,6 +34,8 @@ export type QuizSummary = {
 type ListRow = {
   id: string;
   title: string;
+  subject_id: string;
+  grade_id: string;
   origin: string;
   created_by: string;
   subjects: Named;
@@ -53,6 +57,8 @@ export async function listQuizzes(): Promise<QuizSummary[]> {
     return {
       id: row.id,
       title: row.title,
+      subjectId: row.subject_id,
+      gradeId: row.grade_id,
       subjectName: oneName(row.subjects),
       gradeName: oneName(row.grades),
       questionCount: points.length,
