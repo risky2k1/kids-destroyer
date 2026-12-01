@@ -93,7 +93,7 @@ export async function savePlace(_: ActionState, fd: FormData): Promise<ActionSta
   }
 
   // shortcut: not atomic; fine for a single admin editing at a time.
-  const tagIds = [...input.categoryIds, ...input.vibeIds, input.areaId].filter(
+  const tagIds = [...input.categoryIds, ...input.dishIds, ...input.vibeIds, input.areaId].filter(
     (t): t is string => t !== null,
   );
   const { error: delError } = await sb.from('plc_place_tags').delete().eq('place_id', id);

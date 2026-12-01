@@ -22,7 +22,7 @@ function TagFields({ kind, tag }: { kind: TagKind; tag?: Tag }) {
     <>
       <input type="hidden" name="kind" value={kind} />
       {tag && <input type="hidden" name="id" value={tag.id} />}
-      {kind === 'category' && (
+      {(kind === 'category' || kind === 'dish') && (
         <IconPicker
           key={`${tag?.id ?? 'new'}-${tag?.icon ?? ''}-${tag?.emoji ?? ''}`}
           defaultIcon={tag?.icon ?? null}

@@ -103,6 +103,7 @@ export function PlaceForm({
     place?.priceLevel ? String(place.priceLevel) : '',
   );
   const [categoryIds, setCategoryIds] = useState<string[]>(place?.categoryIds ?? []);
+  const [dishIds, setDishIds] = useState<string[]>(place?.dishIds ?? []);
   const [vibeIds, setVibeIds] = useState<string[]>(place?.vibeIds ?? []);
   const [areaId, setAreaId] = useState<string>(place?.areaId ?? '');
 
@@ -121,6 +122,7 @@ export function PlaceForm({
   function handleCreatedTag(tag: Tag) {
     setAddedTags((prev) => [...prev, tag]);
     if (tag.kind === 'category') setCategoryIds((prev) => [...new Set([...prev, tag.id])]);
+    if (tag.kind === 'dish') setDishIds((prev) => [...new Set([...prev, tag.id])]);
     if (tag.kind === 'vibe') setVibeIds((prev) => [...new Set([...prev, tag.id])]);
     if (tag.kind === 'area') setAreaId(tag.id);
   }
@@ -240,6 +242,16 @@ export function PlaceForm({
             onToggle={(id) => setCategoryIds((prev) => toggleId(prev, id))}
           />
           <InlineTagCreator kind="category" onCreated={handleCreatedTag} />
+        </Field>
+
+        <Field label="Món">
+          <TagChips
+            name="dishIds"
+            tags={ofKind('dish')}
+            selected={dishIds}
+            onToggle={(id) => setDishIds((prev) => toggleId(prev, id))}
+          />
+          <InlineTagCreator kind="dish" onCreated={handleCreatedTag} />
         </Field>
 
         <Field label="Vibe">

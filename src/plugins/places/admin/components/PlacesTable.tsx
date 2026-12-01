@@ -145,6 +145,20 @@ export function PlacesTable({
           },
         },
         {
+          key: 'dish',
+          label: 'Món',
+          icon: Tags,
+          filterValue: (p) =>
+            p.dishIds.map((id) => tagsById.get(id)?.name ?? '').filter(Boolean),
+          filterFacet: true,
+          render: (p) => {
+            const items = p.dishIds
+              .map((id) => tagsById.get(id)?.name)
+              .filter((n): n is string => Boolean(n));
+            return items.length > 0 ? <Chips items={items} /> : '—';
+          },
+        },
+        {
           key: 'area',
           label: 'Khu vực',
           icon: MapPin,

@@ -53,7 +53,7 @@ export function InlineTagCreator({ kind, onCreated }: Props) {
 
   return (
     <div className="flex flex-wrap items-center gap-1.5 rounded-base border-2 border-border bg-secondary-background p-2">
-      {kind === 'category' && <IconPicker value={icon} onChange={setIcon} />}
+      {(kind === 'category' || kind === 'dish') && <IconPicker value={icon} onChange={setIcon} />}
       <Input
         value={name}
         onChange={(e) => setName(e.target.value)}

@@ -11,7 +11,7 @@ import {
   suggestionInput,
 } from '@/plugins/places/shared';
 
-const WRONG_TAG: ActionState = { ok: false, error: 'Chỉ chọn loại quán hoặc vibe có sẵn' };
+const WRONG_TAG: ActionState = { ok: false, error: 'Chỉ chọn loại quán, món hoặc vibe có sẵn' };
 
 function refresh() {
   revalidatePath(PLACES_PATHS.admin, 'layout');
@@ -22,14 +22,16 @@ export async function suggestPlace(_: ActionState, fd: FormData): Promise<Action
   const parsed = suggestionInput.safeParse(suggestionFormValues(fd));
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   const input = parsed.data;
-  const tagIds = [...new Set([...input.categoryIds, ...input.vibeIds])];
+  const tagIds = [...new Set([...input.categoryIds, ...input.dishIds, ...input.vibeIds])];
 
   const sb = await createClient();
   if (tagIds.length > 0) {
     const { data, error } = await sb.from('plc_tags').select('id, kind').in('id', tagIds);
     if (error) return { ok: false, error: dbErrorMessage(error) };
     const allowed = new Set(
-      (data ?? []).filter((t) => t.kind === 'category' || t.kind === 'vibe').map((t) => t.id),
+      (data ?? [])
+        .filter((t) => t.kind === 'category' || t.kind === 'dish' || t.kind === 'vibe')
+        .map((t) => t.id),
     );
     if (tagIds.some((id) => !allowed.has(id))) return WRONG_TAG;
   }

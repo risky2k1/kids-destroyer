@@ -87,6 +87,7 @@ export function toPlace(
     visitedOn: row.visited_on,
     openHours: parseOpenHours(row.open_hours),
     categoryIds: ofKind('category'),
+    dishIds: ofKind('dish'),
     vibeIds: ofKind('vibe'),
     areaId: ofKind('area')[0] ?? null,
   };

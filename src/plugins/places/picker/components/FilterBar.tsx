@@ -68,7 +68,11 @@ type Props = {
 
 export function FilterBar({ filters, onChange, tags, clockLabel }: Props) {
   const set = (patch: Partial<Filters>) => onChange({ ...filters, ...patch });
-  const tagRow = (kind: Tag['kind'], label: string, key: 'categoryIds' | 'vibeIds' | 'areaIds') => {
+  const tagRow = (
+    kind: Tag['kind'],
+    label: string,
+    key: 'categoryIds' | 'dishIds' | 'vibeIds' | 'areaIds',
+  ) => {
     const ofKind = tags.filter((t) => t.kind === kind);
     if (ofKind.length === 0) return null;
     return (
@@ -115,6 +119,7 @@ export function FilterBar({ filters, onChange, tags, clockLabel }: Props) {
         ))}
       </Row>
       {tagRow('category', 'Loại', 'categoryIds')}
+      {tagRow('dish', 'Món', 'dishIds')}
       {tagRow('vibe', 'Vibe', 'vibeIds')}
       {tagRow('area', 'Khu', 'areaIds')}
       <Row label="Giá">

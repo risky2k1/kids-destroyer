@@ -86,6 +86,9 @@ export function SuggestForm({ tags }: { tags: Tag[] }) {
       <Field label="Loại quán">
         <TagChips name="categoryIds" tags={ofKind('category')} />
       </Field>
+      <Field label="Món">
+        <TagChips name="dishIds" tags={ofKind('dish')} />
+      </Field>
       <Field label="Vibe">
         <TagChips name="vibeIds" tags={ofKind('vibe')} />
       </Field>

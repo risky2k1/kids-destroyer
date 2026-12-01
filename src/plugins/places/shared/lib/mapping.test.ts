@@ -6,6 +6,7 @@ const tags: Tag[] = [
   { id: 'cat1', kind: 'category', name: 'Lẩu', emoji: '🍲', icon: null, sort: 1 },
   { id: 'cat0', kind: 'category', name: 'Cà phê', emoji: '☕', icon: 'coffee', sort: 0 },
   { id: 'catNull', kind: 'category', name: 'Khác', emoji: null, icon: null, sort: -1 },
+  { id: 'dish1', kind: 'dish', name: 'Phở', emoji: '🍜', icon: null, sort: 0 },
   { id: 'vibe1', kind: 'vibe', name: 'Xưa', emoji: null, icon: null, sort: 0 },
   { id: 'area1', kind: 'area', name: 'Cầu Giấy', emoji: null, icon: null, sort: 0 },
 ];
@@ -29,6 +30,7 @@ const row = (over: Partial<PlaceRow> = {}): PlaceRow => ({
   plc_place_tags: [
     { tag_id: 'cat1' },
     { tag_id: 'cat0' },
+    { tag_id: 'dish1' },
     { tag_id: 'vibe1' },
     { tag_id: 'area1' },
     { tag_id: 'gone' },
@@ -87,6 +89,7 @@ describe('toPlace', () => {
       origin: 'admin',
       reviewStatus: 'approved',
       categoryIds: ['cat1', 'cat0'],
+      dishIds: ['dish1'],
       vibeIds: ['vibe1'],
       areaId: 'area1',
     });

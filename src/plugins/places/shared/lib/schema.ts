@@ -18,6 +18,7 @@ export type PlaceInput = {
   visitNote: string | null;
   openHours: OpeningSlot[];
   categoryIds: string[];
+  dishIds: string[];
   vibeIds: string[];
   areaId: string | null;
 };
@@ -81,6 +82,7 @@ export const placeInput = z.object({
   visitNote: optionalText(1000, 'Lý do lần đi tối đa 1000 ký tự'),
   openHours: openHoursSchema,
   categoryIds: z.array(z.uuid()),
+  dishIds: z.array(z.uuid()),
   vibeIds: z.array(z.uuid()),
   areaId: optional(z.uuid()),
 }) satisfies z.ZodType<PlaceInput, unknown>;
@@ -100,6 +102,7 @@ export function placeFormValues(fd: FormData): unknown {
     visitNote: one('visitNote'),
     openHours: one('openHours'),
     categoryIds: fd.getAll('categoryIds'),
+    dishIds: fd.getAll('dishIds'),
     vibeIds: fd.getAll('vibeIds'),
     areaId: one('areaId'),
   };
@@ -120,6 +123,7 @@ export const suggestionInput = z.object({
   ),
   openHours: openHoursSchema,
   categoryIds: z.array(z.uuid()),
+  dishIds: z.array(z.uuid()),
   vibeIds: z.array(z.uuid()),
 });
 
@@ -132,6 +136,7 @@ export function suggestionFormValues(fd: FormData): unknown {
     mapsUrl: one('mapsUrl'),
     openHours: one('openHours'),
     categoryIds: fd.getAll('categoryIds'),
+    dishIds: fd.getAll('dishIds'),
     vibeIds: fd.getAll('vibeIds'),
   };
 }
@@ -155,7 +160,7 @@ export const visitInput = z.object({
 });
 
 export const tagInput = z.object({
-  kind: z.enum(['category', 'vibe', 'area'], 'Loại tag không hợp lệ'),
+  kind: z.enum(['category', 'dish', 'vibe', 'area'], 'Loại tag không hợp lệ'),
   name: z.preprocess(asPlain, z.string().trim().min(1, 'Nhập tên').max(40, 'Tên tối đa 40 ký tự')),
   emoji: optional(z.string().trim().max(8, 'Emoji quá dài')),
   icon: optional(

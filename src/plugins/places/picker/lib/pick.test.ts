@@ -27,6 +27,7 @@ const place = (id: string, over: Partial<Place> = {}): Place => ({
   visitedOn: null,
   openHours: [],
   categoryIds: [],
+  dishIds: [],
   vibeIds: [],
   areaId: null,
   ...over,
@@ -38,6 +39,7 @@ const ids = (places: Place[]) => places.map((p) => p.id);
 describe('filterPlaces', () => {
   const lau = place('lau', {
     categoryIds: ['c-lau'],
+    dishIds: ['d-lau'],
     areaId: 'a-cg',
     priceLevel: 2,
     rating: 5,
@@ -45,6 +47,7 @@ describe('filterPlaces', () => {
   });
   const nuong = place('nuong', {
     categoryIds: ['c-nuong'],
+    dishIds: ['d-nuong'],
     areaId: 'a-hk',
     rating: 3,
     openHours: [{ open: '18:00', close: '02:00' }],
@@ -54,7 +57,12 @@ describe('filterPlaces', () => {
     vibeIds: ['v-xua'],
     openHours: [{ open: '06:00', close: '21:00' }],
   });
-  const wish = place('wish', { status: 'wishlist', categoryIds: ['c-lau'], areaId: 'a-cg' });
+  const wish = place('wish', {
+    status: 'wishlist',
+    categoryIds: ['c-lau'],
+    dishIds: ['d-nuong'],
+    areaId: 'a-cg',
+  });
   const all = [lau, nuong, cafe, wish];
 
   it('returns everything with empty filters', () => {
@@ -80,6 +88,18 @@ describe('filterPlaces', () => {
     expect(
       ids(filterPlaces(all, f({ categoryIds: ['c-lau'], areaIds: ['a-cg'], mode: 'visited' }))),
     ).toEqual(['lau']);
+  });
+
+  it('filters by dishIds (OR within dishes, AND with categories)', () => {
+    expect(ids(filterPlaces(all, f({ dishIds: ['d-lau'] })))).toEqual(['lau']);
+    expect(ids(filterPlaces(all, f({ dishIds: ['d-lau', 'd-nuong'] })))).toEqual([
+      'lau',
+      'nuong',
+      'wish',
+    ]);
+    expect(ids(filterPlaces(all, f({ categoryIds: ['c-lau'], dishIds: ['d-nuong'] })))).toEqual([
+      'wish',
+    ]);
   });
 
   it('drops places with no value in a filtered group', () => {
@@ -174,5 +194,6 @@ describe('isFiltered', () => {
     expect(isFiltered(f({ minRating: 3 }))).toBe(true);
     expect(isFiltered(f({ mode: 'wishlist' }))).toBe(true);
     expect(isFiltered(f({ prices: [1] }))).toBe(true);
+    expect(isFiltered(f({ dishIds: ['d-lau'] }))).toBe(true);
   });
 });

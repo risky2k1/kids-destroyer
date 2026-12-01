@@ -12,6 +12,7 @@ export type Filters = {
   mode: PickMode;
   timeSlot: TimeSlotFilter;
   categoryIds: string[];
+  dishIds: string[];
   vibeIds: string[];
   areaIds: string[];
   prices: PriceLevel[];
@@ -22,6 +23,7 @@ export const EMPTY_FILTERS: Filters = {
   mode: 'all',
   timeSlot: 'any',
   categoryIds: [],
+  dishIds: [],
   vibeIds: [],
   areaIds: [],
   prices: [],
@@ -51,6 +53,7 @@ export function filterPlaces(places: Place[], f: Filters, nowMinute: number = 12
       (f.mode === 'all' || p.status === f.mode) &&
       (targetMinute === null || isOpenAt(p.openHours, targetMinute)) &&
       anyOf(f.categoryIds, p.categoryIds) &&
+      anyOf(f.dishIds, p.dishIds) &&
       anyOf(f.vibeIds, p.vibeIds) &&
       anyOf(f.areaIds, p.areaId ? [p.areaId] : []) &&
       anyOf(f.prices, p.priceLevel ? [p.priceLevel] : []) &&
@@ -79,6 +82,7 @@ export function isFiltered(f: Filters): boolean {
     f.mode !== 'all' ||
     f.timeSlot !== 'any' ||
     f.minRating !== null ||
-    f.categoryIds.length + f.vibeIds.length + f.areaIds.length + f.prices.length > 0
+    f.categoryIds.length + f.dishIds.length + f.vibeIds.length + f.areaIds.length + f.prices.length >
+    0
   );
 }

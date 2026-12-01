@@ -1,10 +1,10 @@
-export type TagKind = 'category' | 'vibe' | 'area';
+export type TagKind = 'category' | 'dish' | 'vibe' | 'area';
 export type PlaceStatus = 'visited' | 'wishlist';
 export type PlaceOrigin = 'admin' | 'community';
 export type ReviewStatus = 'pending' | 'approved';
 export type PriceLevel = 1 | 2 | 3;
 
-export const TAG_KINDS: TagKind[] = ['category', 'vibe', 'area'];
+export const TAG_KINDS: TagKind[] = ['category', 'dish', 'vibe', 'area'];
 export const PLACE_STATUSES: PlaceStatus[] = ['visited', 'wishlist'];
 export const PRICE_LEVELS: PriceLevel[] = [1, 2, 3];
 
@@ -52,6 +52,7 @@ export type Place = {
   visitedOn: string | null;
   openHours: OpeningSlot[];
   categoryIds: string[];
+  dishIds: string[];
   vibeIds: string[];
   areaId: string | null;
 };
@@ -63,6 +64,7 @@ export const STATUS_LABELS: Record<PlaceStatus, string> = {
 };
 export const TAG_KIND_LABELS: Record<TagKind, string> = {
   category: 'Loại quán',
+  dish: 'Món',
   vibe: 'Vibe',
   area: 'Khu vực',
 };

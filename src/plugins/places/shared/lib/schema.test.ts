@@ -38,6 +38,7 @@ describe('placeInput', () => {
       visitNote: null,
       openHours: [],
       categoryIds: [],
+      dishIds: [],
       vibeIds: [],
       areaId: null,
     });
@@ -116,11 +117,18 @@ describe('placeInput', () => {
       name: 'A',
       status: 'visited',
       categoryIds: [U1, U2],
+      dishIds: [U1],
       vibeIds: [U2],
       areaId: U1,
     });
-    expect(ok.data).toMatchObject({ categoryIds: [U1, U2], vibeIds: [U2], areaId: U1 });
+    expect(ok.data).toMatchObject({
+      categoryIds: [U1, U2],
+      dishIds: [U1],
+      vibeIds: [U2],
+      areaId: U1,
+    });
     expect(parse({ name: 'A', status: 'visited', categoryIds: ['nope'] }).success).toBe(false);
+    expect(parse({ name: 'A', status: 'visited', dishIds: ['nope'] }).success).toBe(false);
   });
 
   it('requires a name of at most 100 characters', () => {
@@ -192,6 +200,12 @@ describe('tagInput', () => {
       kind: 'vibe',
       name: 'Ấm cúng',
       emoji: null,
+      icon: null,
+    });
+    expect(tagInput.parse({ kind: 'dish', name: 'Phở', emoji: '🍜', icon: '' })).toEqual({
+      kind: 'dish',
+      name: 'Phở',
+      emoji: '🍜',
       icon: null,
     });
     expect(tagInput.parse({ kind: 'category', name: 'Cà phê', emoji: '', icon: 'coffee' })).toEqual(

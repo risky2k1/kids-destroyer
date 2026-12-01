@@ -18,6 +18,8 @@ type Props = { place: Place | null; tagsById: Map<string, Tag>; onClose: () => v
 
 export function PlaceDetail({ place, tagsById, onClose }: Props) {
   const categories = place?.categoryIds.map((id) => tagsById.get(id)?.name).filter(Boolean) ?? [];
+  const dishTags = place?.dishIds.map((id) => tagsById.get(id)?.name).filter(Boolean) ?? [];
+  const typeAndDishes = [...categories, ...dishTags];
   const dishes =
     place?.dishes
       ?.split('\n')
@@ -35,7 +37,9 @@ export function PlaceDetail({ place, tagsById, onClose }: Props) {
               {place.name}
             </SheetTitle>
             <PlaceMeta place={place} tagsById={tagsById} />
-            {categories.length > 0 && <span className="text-sm">{categories.join(', ')}</span>}
+            {typeAndDishes.length > 0 && (
+              <span className="text-sm">{typeAndDishes.join(', ')}</span>
+            )}
             <VibeTags place={place} tagsById={tagsById} />
             {hours && <p className="text-sm text-foreground/80">Giờ mở cửa: {hours}</p>}
             {place.photos.length > 0 && (
