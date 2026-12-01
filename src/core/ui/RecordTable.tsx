@@ -82,7 +82,7 @@ export function RecordTable<T>({
   addRow,
   empty,
   view,
-  fill = false,
+  fill = true,
 }: {
   columns: Column<T>[];
   rows: T[];

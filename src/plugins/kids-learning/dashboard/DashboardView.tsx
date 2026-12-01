@@ -23,8 +23,8 @@ export async function DashboardView() {
   return (
     <>
       <PageHeader icon={House} title="Trang chủ" />
-      <div className="flex flex-col gap-4 p-4">
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 p-4">
+        <div className="grid shrink-0 grid-cols-2 gap-3 md:grid-cols-5">
           {tiles.map((tile) => (
             <Link key={tile.label} href={tile.href} className={TILE}>
               <div className="text-2xl font-heading">{tile.value}</div>
@@ -32,13 +32,13 @@ export async function DashboardView() {
             </Link>
           ))}
         </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          <section className="rounded-base border border-border/10 bg-secondary-background p-3">
-            <h2 className="mb-2 text-sm font-heading">Gia đình mới thêm</h2>
+        <div className="grid min-h-0 flex-1 grid-rows-2 gap-4 md:grid-cols-2 md:grid-rows-1">
+          <section className="flex min-h-0 flex-col rounded-base border border-border/10 bg-secondary-background p-3">
+            <h2 className="mb-2 shrink-0 text-sm font-heading">Gia đình mới thêm</h2>
             {data.recent.length === 0 ? (
               <p className="text-sm text-foreground/60">Chưa có gia đình nào</p>
             ) : (
-              <ul>
+              <ul className="min-h-0 flex-1 overflow-auto">
                 {data.recent.map((family) => (
                   <li key={family.id} className="border-b border-border/10 last:border-0">
                     <Link
@@ -53,9 +53,9 @@ export async function DashboardView() {
               </ul>
             )}
           </section>
-          <section className="rounded-base border border-border/10 bg-secondary-background p-3">
-            <h2 className="mb-2 text-sm font-heading">Bé theo lớp</h2>
-            <ul className="flex flex-col gap-2">
+          <section className="flex min-h-0 flex-col rounded-base border border-border/10 bg-secondary-background p-3">
+            <h2 className="mb-2 shrink-0 text-sm font-heading">Bé theo lớp</h2>
+            <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-auto">
               {data.byGrade.map((row) => (
                 <li key={row.name} className="flex items-center gap-2 text-sm">
                   <span className="w-24 shrink-0 truncate">{row.name}</span>
