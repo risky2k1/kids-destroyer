@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { kidInput, parentInput, pinSchema } from './schemas';
+import { kidInput, parentInput, parentUpdateInput, pinSchema } from './schemas';
 
 const uuid = '3f1c2a5e-8b7d-4c6e-9f10-112233445566';
 
@@ -29,5 +29,16 @@ describe('family schemas', () => {
     const base = { email: 'a@b.vn', displayName: 'Mẹ', familyId: uuid };
     expect(parentInput.safeParse({ ...base, password: 'short' }).success).toBe(false);
     expect(parentInput.safeParse({ ...base, password: 'longenough' }).success).toBe(true);
+  });
+  it('parent update: empty password means keep, otherwise 8+ chars', () => {
+    const base = { id: uuid, email: 'a@b.vn', displayName: 'Mẹ', familyId: uuid };
+    const keep = parentUpdateInput.safeParse({ ...base, password: '' });
+    expect(keep.success && keep.data.password).toBe(undefined);
+    expect(parentUpdateInput.safeParse({ ...base, password: 'short' }).success).toBe(false);
+    const set = parentUpdateInput.safeParse({ ...base, password: 'longenough' });
+    expect(set.success && set.data.password).toBe('longenough');
+    expect(parentUpdateInput.safeParse({ ...base, email: 'nope', password: '' }).success).toBe(
+      false,
+    );
   });
 });

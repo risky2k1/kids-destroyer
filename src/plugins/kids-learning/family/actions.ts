@@ -9,7 +9,7 @@ import { createAdminClient } from '@/core/supabase/admin';
 import { createClient } from '@/core/supabase/server';
 import { catalogErrorMessage } from '@/plugins/kids-learning/catalog';
 import { hashPin } from './lib/pin';
-import { familyInput, kidInput, parentInput } from './lib/schemas';
+import { familyInput, kidInput, parentInput, parentUpdateInput } from './lib/schemas';
 
 const optionalId = z.uuid().optional().catch(undefined);
 const firstIssue = (e: z.ZodError) => ({ ok: false, error: e.issues[0].message });
@@ -61,6 +61,40 @@ export async function createParent(_: ActionState, fd: FormData): Promise<Action
     await admin.auth.admin.deleteUser(data.user.id);
     return { ok: false, error: 'Không tạo được tài khoản' };
   }
+  return done(familyId);
+}
+
+/** Edit a parent's name, login email and (optionally) password. Only parents of that family. */
+export async function updateParent(_: ActionState, fd: FormData): Promise<ActionState> {
+  await requirePermission('families.manage');
+  const parsed = parentUpdateInput.safeParse(Object.fromEntries(fd));
+  if (!parsed.success) return firstIssue(parsed.error);
+  const { id, familyId, displayName, email, password } = parsed.data;
+
+  const admin = createAdminClient();
+  const { data: profile } = await admin
+    .from('profiles')
+    .select('id')
+    .eq('id', id)
+    .eq('family_id', familyId)
+    .eq('role_id', 'parent')
+    .maybeSingle();
+  if (!profile) return { ok: false, error: 'Không tìm thấy phụ huynh' };
+
+  const { error } = await admin.auth.admin.updateUserById(id, {
+    email,
+    email_confirm: true,
+    ...(password ? { password } : {}),
+  });
+  if (error) {
+    const taken = error.code === 'email_exists' || error.status === 422;
+    return { ok: false, error: taken ? 'Email đã được dùng' : 'Không cập nhật được tài khoản' };
+  }
+  const { error: pErr } = await admin
+    .from('profiles')
+    .update({ display_name: displayName })
+    .eq('id', id);
+  if (pErr) return { ok: false, error: 'Không cập nhật được tên hiển thị' };
   return done(familyId);
 }
 

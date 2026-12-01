@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { useActionToast } from '@/core/ui/useActionToast';
 import { Button } from '@/themes/neobrutal/ui/button';
@@ -17,12 +17,17 @@ export function KidForm({
   familyId,
   grades,
   kid,
+  onDone,
 }: {
   familyId: string;
   grades: FamilyDetail['grades'];
   kid?: Kid;
+  onDone?: () => void;
 }) {
-  const [, formAction, pending] = useActionToast(saveKid, kid ? 'Đã lưu' : 'Đã thêm bé');
+  const [state, formAction, pending] = useActionToast(saveKid, kid ? 'Đã lưu' : 'Đã thêm bé');
+  useEffect(() => {
+    if (state.ok) onDone?.();
+  }, [state, onDone]);
   const p = kid?.id ?? 'new';
   const locked = kid?.pin_locked_until && new Date(kid.pin_locked_until) > new Date();
   return (

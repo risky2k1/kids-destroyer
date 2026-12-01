@@ -1,6 +1,6 @@
 'use client';
 
-import { Baby, GraduationCap, House, UserRound } from 'lucide-react';
+import { Baby, GraduationCap, House, Mail, UserRound } from 'lucide-react';
 import { PATHS } from '@/core/routes';
 import { Chips, RecordTable } from '@/core/ui/RecordTable';
 import type { FamilyRow } from '../lib/familyRow';
@@ -25,6 +25,15 @@ export function FamiliesTable({ families }: { families: FamilyRow[] }) {
           icon: UserRound,
           filterValue: (row) => row.parents,
           render: (row) => <Chips items={row.parents} />,
+        },
+        {
+          key: 'parentEmails',
+          label: 'Email phụ huynh',
+          icon: Mail,
+          filterValue: (row) => row.parentEmails,
+          render: (row) => (
+            <span className="text-foreground/70">{row.parentEmails.join(', ') || '—'}</span>
+          ),
         },
         {
           key: 'kids',

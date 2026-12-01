@@ -7,26 +7,34 @@ describe('familyRow', () => {
       id: '1',
       name: 'Nhà A',
       parents: [],
+      parentEmails: [],
       kids: [],
       grades: [],
     });
   });
 
-  it('keeps kids in order and grades unique, first-seen', () => {
+  it('keeps kids in order, grades unique, and only known parent emails', () => {
     expect(
-      familyRow({
-        id: '1',
-        name: 'Nhà A',
-        profiles: [{ display_name: 'Mẹ' }],
-        kids: [
-          { display_name: 'Na', grades: { name: 'Lớp 2' } },
-          { display_name: 'Bo', grades: { name: 'Lớp 2' } },
-        ],
-      }),
+      familyRow(
+        {
+          id: '1',
+          name: 'Nhà A',
+          profiles: [
+            { id: 'p1', display_name: 'Mẹ' },
+            { id: 'p2', display_name: 'Bố' },
+          ],
+          kids: [
+            { display_name: 'Na', grades: { name: 'Lớp 2' } },
+            { display_name: 'Bo', grades: { name: 'Lớp 2' } },
+          ],
+        },
+        { p1: 'me@nha.vn' },
+      ),
     ).toEqual({
       id: '1',
       name: 'Nhà A',
-      parents: ['Mẹ'],
+      parents: ['Mẹ', 'Bố'],
+      parentEmails: ['me@nha.vn'],
       kids: ['Na', 'Bo'],
       grades: ['Lớp 2'],
     });
