@@ -61,7 +61,7 @@ export function PlacesTable({
       view={{
         label: 'quán',
         actions: (
-          <div role="tablist" className="mr-1 flex items-center gap-1">
+          <div role="tablist" className="mr-1 flex shrink-0 items-center gap-1">
             {tabs.map((t) => (
               <button
                 key={t.id}
@@ -69,7 +69,7 @@ export function PlacesTable({
                 role="tab"
                 aria-selected={activeTab === t.id}
                 onClick={() => setStatusTab(t.id)}
-                className="rounded-base border border-border/20 px-2 py-0.5 text-xs aria-selected:border-border aria-selected:bg-main aria-selected:font-heading aria-selected:text-main-foreground"
+                className="shrink-0 rounded-base border border-border/20 px-2 py-0.5 text-xs whitespace-nowrap aria-selected:border-border aria-selected:bg-main aria-selected:font-heading aria-selected:text-main-foreground"
               >
                 {t.label}
               </button>
@@ -148,8 +148,7 @@ export function PlacesTable({
           key: 'dish',
           label: 'Món',
           icon: Tags,
-          filterValue: (p) =>
-            p.dishIds.map((id) => tagsById.get(id)?.name ?? '').filter(Boolean),
+          filterValue: (p) => p.dishIds.map((id) => tagsById.get(id)?.name ?? '').filter(Boolean),
           filterFacet: true,
           render: (p) => {
             const items = p.dishIds

@@ -23,14 +23,16 @@ function ToolbarPopover({
     <Popover>
       <PopoverTrigger
         type="button"
-        className={`inline-flex h-6.5 items-center gap-1 rounded-base border px-2 text-xs transition-colors ${
+        aria-label={control.label ?? defaultLabel}
+        className={`inline-flex h-6.5 shrink-0 items-center gap-1 rounded-base border px-2 text-xs whitespace-nowrap transition-colors ${
           control.active
             ? 'border-border bg-main font-heading text-main-foreground'
             : 'border-transparent text-foreground/60 hover:bg-foreground/5 hover:text-foreground'
         }`}
       >
         {icon}
-        <span>{control.label ?? defaultLabel}</span>
+        {/* Icon-only on phones so the bar never wraps. */}
+        <span className="hidden sm:inline">{control.label ?? defaultLabel}</span>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 p-3">
         {control.content}
@@ -59,17 +61,21 @@ export function ViewBar({
 }) {
   return (
     <div className="flex h-9 shrink-0 items-center gap-2 border-b border-border/10 px-3 text-[13px]">
-      <span className="mr-auto inline-flex min-w-0 items-center gap-1.5">
+      <span className="mr-auto flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto whitespace-nowrap [scrollbar-width:none]">
         {children ?? (
           <>
-            <LayoutGrid className="size-3.5" />
-            Tất cả {label}
-            <span className="text-foreground/60">· {count}</span>
+            <LayoutGrid className="size-3.5 shrink-0" />
+            <span className="truncate">Tất cả {label}</span>
+            <span className="shrink-0 text-foreground/60">· {count}</span>
             <ChevronDown className="size-3.5 text-foreground/60" />
           </>
         )}
       </span>
-      {actions}
+      {actions && (
+        <div className="flex min-w-0 shrink items-center overflow-x-auto whitespace-nowrap [scrollbar-width:none]">
+          {actions}
+        </div>
+      )}
       {filter && (
         <ToolbarPopover defaultLabel="Lọc" icon={<Filter className="size-3" />} control={filter} />
       )}

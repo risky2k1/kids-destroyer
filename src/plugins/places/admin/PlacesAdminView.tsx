@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { MapPin } from 'lucide-react';
+import { ExternalLink, MapPin } from 'lucide-react';
 import { PageHeader } from '@/core/ui/PageHeader';
 import { PLACES_PATHS, nowMinutesInVietnam, type Place, type Tag } from '@/plugins/places/shared';
 import { buttonVariants } from '@/themes/neobrutal/ui/button';
@@ -20,13 +20,15 @@ export function PlacesAdminView({ places, tags }: { places: Place[]; tags: Tag[]
               href={PLACES_PATHS.public}
               target="_blank"
               rel="noopener"
+              aria-label="Trang công khai"
               className={buttonVariants({
                 size: 'sm',
                 variant: 'neutral',
                 className: `h-7 border-2 ${hardShadow}`,
               })}
             >
-              Trang công khai
+              <ExternalLink />
+              <span className="hidden sm:inline">Trang công khai</span>
             </a>
             <Link
               href={PLACES_PATHS.new}
