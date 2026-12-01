@@ -1,44 +1,146 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Search, X } from 'lucide-react';
+import { Input } from '@/themes/neobrutal/ui/input';
 import { NativeSelect } from '@/themes/neobrutal/ui/native-select';
+import { DIFFICULTIES, type Difficulty } from '../lib/difficulty';
+import { buildQuestionFilterQuery, type QuestionOriginFilter } from '../lib/filters';
 
 type Option = { id: string; name: string };
+type TopicOption = Option & { subjectId: string; gradeId: string };
+
+const SEARCH_DEBOUNCE_MS = 350;
 
 export function QuestionFilters({
   subjects,
   grades,
+  topics = [],
   types,
+  q = '',
   subject,
   grade,
+  topic = '',
   type,
+  difficulty = '',
+  origin = '',
+  area = 'admin',
   listPath,
 }: {
   subjects: Option[];
   grades: Option[];
+  topics?: TopicOption[];
   types: Option[];
+  q?: string;
   subject: string;
   grade: string;
+  topic?: string;
   type: string;
+  difficulty?: '' | Difficulty;
+  origin?: QuestionOriginFilter;
+  area?: 'admin' | 'parent';
   listPath: string;
 }) {
   const router = useRouter();
+  const [searchText, setSearchText] = useState(q);
+  const [prevQ, setPrevQ] = useState(q);
+  const debounceRef = useRef<number | null>(null);
 
-  function push(next: { subject?: string; grade?: string; type?: string }) {
-    const params = new URLSearchParams();
+  if (prevQ !== q) {
+    setPrevQ(q);
+    setSearchText(q);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current !== null) {
+        window.clearTimeout(debounceRef.current);
+      }
+    };
+  }, []);
+
+  function cancelDebounce() {
+    if (debounceRef.current !== null) {
+      window.clearTimeout(debounceRef.current);
+      debounceRef.current = null;
+    }
+  }
+
+  function push(next: {
+    q?: string;
+    subject?: string;
+    grade?: string;
+    topic?: string;
+    type?: string;
+    difficulty?: '' | Difficulty;
+    origin?: QuestionOriginFilter;
+  }) {
+    cancelDebounce();
     const subjectId = next.subject ?? subject;
     const gradeId = next.grade ?? grade;
-    const typeId = next.type ?? type;
-    if (subjectId) params.set('subject', subjectId);
-    if (gradeId) params.set('grade', gradeId);
-    if (typeId) params.set('type', typeId);
-    const qs = params.toString();
+    const resetTopic = next.subject !== undefined || next.grade !== undefined;
+    const topicId = next.topic ?? (resetTopic ? '' : topic);
+    const qs = buildQuestionFilterQuery({
+      q: next.q ?? searchText,
+      subjectId,
+      gradeId,
+      topicId,
+      type: next.type ?? type,
+      difficulty: next.difficulty ?? difficulty,
+      origin: next.origin ?? origin,
+      page: 1,
+    });
     router.push(qs ? `${listPath}?${qs}` : listPath);
   }
 
-  const selectClass = 'h-7 w-36 py-0';
+  function handleSearchChange(value: string) {
+    setSearchText(value);
+    cancelDebounce();
+    debounceRef.current = window.setTimeout(() => {
+      debounceRef.current = null;
+      push({ q: value });
+    }, SEARCH_DEBOUNCE_MS);
+  }
+
+  const visibleTopics = topics.filter(
+    (item) => (!subject || item.subjectId === subject) && (!grade || item.gradeId === grade),
+  );
+
+  const selectClass = 'h-7 w-36 py-0 text-xs';
   return (
-    <span className="inline-flex items-center gap-2">
+    <div className="inline-flex flex-wrap items-center gap-2">
+      <form
+        className="relative inline-flex items-center"
+        onSubmit={(event) => {
+          event.preventDefault();
+          push({ q: searchText });
+        }}
+      >
+        <Search className="pointer-events-none absolute left-2 size-3.5 text-foreground/50" />
+        <Input
+          type="text"
+          aria-label="Tìm câu hỏi"
+          placeholder="Tìm đề bài..."
+          value={searchText}
+          onChange={(event) => handleSearchChange(event.target.value)}
+          className="h-7 w-44 py-0 pl-7 pr-6 text-xs"
+        />
+        {searchText && (
+          <button
+            type="button"
+            aria-label="Xóa từ khóa"
+            onClick={() => {
+              setSearchText('');
+              push({ q: '' });
+            }}
+            className="absolute right-1.5 inline-flex size-4 items-center justify-center rounded-sm text-foreground/60 hover:text-foreground"
+          >
+            <X className="size-3" />
+          </button>
+        )}
+      </form>
+
       <NativeSelect
         aria-label="Môn"
         value={subject}
@@ -52,6 +154,7 @@ export function QuestionFilters({
           </option>
         ))}
       </NativeSelect>
+
       <NativeSelect
         aria-label="Lớp"
         value={grade}
@@ -65,6 +168,21 @@ export function QuestionFilters({
           </option>
         ))}
       </NativeSelect>
+
+      <NativeSelect
+        aria-label="Chủ đề"
+        value={topic}
+        className={selectClass}
+        onChange={(event) => push({ topic: event.target.value })}
+      >
+        <option value="">Tất cả chủ đề</option>
+        {visibleTopics.map((item) => (
+          <option key={item.id} value={item.id}>
+            {item.name}
+          </option>
+        ))}
+      </NativeSelect>
+
       <NativeSelect
         aria-label="Dạng"
         value={type}
@@ -78,6 +196,41 @@ export function QuestionFilters({
           </option>
         ))}
       </NativeSelect>
-    </span>
+
+      <NativeSelect
+        aria-label="Độ khó"
+        value={difficulty}
+        className="h-7 w-32 py-0 text-xs"
+        onChange={(event) => push({ difficulty: event.target.value as '' | Difficulty })}
+      >
+        <option value="">Tất cả độ khó</option>
+        {DIFFICULTIES.map((item) => (
+          <option key={item.id} value={item.id}>
+            {item.label}
+          </option>
+        ))}
+      </NativeSelect>
+
+      <NativeSelect
+        aria-label="Nguồn"
+        value={origin}
+        className="h-7 w-36 py-0 text-xs"
+        onChange={(event) => push({ origin: event.target.value as QuestionOriginFilter })}
+      >
+        {area === 'parent' ? (
+          <>
+            <option value="">Tất cả khả dụng</option>
+            <option value="system">Hệ thống</option>
+            <option value="mine">Của tôi</option>
+          </>
+        ) : (
+          <>
+            <option value="">Tất cả</option>
+            <option value="system">Hệ thống</option>
+            <option value="parent">Phụ huynh</option>
+          </>
+        )}
+      </NativeSelect>
+    </div>
   );
 }

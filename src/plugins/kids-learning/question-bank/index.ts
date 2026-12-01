@@ -1,3 +1,10 @@
 export { QuestionImageField } from './components/QuestionImageField';
 export { DIFFICULTIES, difficultyLabel, parseDifficulty, type Difficulty } from './lib/difficulty';
+export {
+  DEFAULT_PAGE_SIZE,
+  buildQuestionFilterQuery,
+  parseQuestionFilter,
+  type QuestionOriginFilter,
+  type QuestionPageFilter,
+} from './lib/filters';
 export type { QuestionSummary } from './lib/questionRow';
