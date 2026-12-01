@@ -1,20 +1,25 @@
 'use client';
 
 import type { GradeResult } from '@/plugins/kids-learning/question-types';
+import { AnswerBlocks } from '../components/AnswerBlocks';
+import { reviewTone } from '../lib/reviewTone';
 import type { MatchAnswer, MatchContent, MatchResponse } from './schema';
 
 export function Review({
   content,
   answer,
   response,
+  result,
 }: {
   content: MatchContent;
   answer: MatchAnswer;
   response: MatchResponse | undefined;
   result: GradeResult | undefined;
 }) {
-  return (
-    <ul className="flex flex-col gap-2.5 text-sm">
+  const tone = reviewTone(response !== undefined, result);
+
+  const kid = (
+    <ul className="flex flex-col gap-1">
       {content.left.map((leftItem, i) => {
         const kidRightIdx = response?.pairs?.[i];
         const correctRightIdx = answer.pairs[i];
@@ -24,32 +29,33 @@ export function Review({
           kidRightIdx !== undefined && kidRightIdx !== null
             ? (content.right[kidRightIdx] ?? 'Không rõ')
             : 'Chưa chọn';
+
+        return (
+          <li key={i}>
+            {isCorrect ? '✓' : '✗'} {leftItem} → {kidChosenText}
+          </li>
+        );
+      })}
+    </ul>
+  );
+
+  const correct = (
+    <ul className="flex flex-col gap-1">
+      {content.left.map((leftItem, i) => {
+        const correctRightIdx = answer.pairs[i];
         const correctText =
           correctRightIdx !== undefined && correctRightIdx !== null
             ? (content.right[correctRightIdx] ?? '')
             : '';
 
         return (
-          <li key={i} className="flex flex-col gap-1 rounded-base border border-border/40 p-2.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-bold text-foreground">{leftItem}</span>
-              <span className="text-foreground/60">→</span>
-              <span className={isCorrect ? 'font-medium text-foreground' : 'text-foreground/70'}>
-                {kidChosenText}
-              </span>
-            </div>
-
-            {!isCorrect ? (
-              <div className="text-xs text-foreground/70 pl-6">
-                Đáp án đúng:{' '}
-                <span className="font-semibold text-foreground">
-                  {leftItem} → {correctText}
-                </span>
-              </div>
-            ) : null}
+          <li key={i}>
+            {leftItem} → {correctText}
           </li>
         );
       })}
     </ul>
   );
+
+  return <AnswerBlocks tone={tone} kid={kid} correct={correct} />;
 }
