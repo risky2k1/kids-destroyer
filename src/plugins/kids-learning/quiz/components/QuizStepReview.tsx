@@ -3,7 +3,12 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { Eye, RefreshCw } from 'lucide-react';
 import { useActionToast } from '@/core/ui/useActionToast';
-import { difficultyLabel } from '@/plugins/kids-learning/question-bank';
+import { AssignDialog, type AssignableKid } from '@/plugins/kids-learning/assignment/client';
+import {
+  difficultyLabel,
+  difficultyTone,
+  parseDifficulty,
+} from '@/plugins/kids-learning/question-bank';
 import { Badge } from '@/themes/neobrutal/ui/badge';
 import { Button } from '@/themes/neobrutal/ui/button';
 import { toast } from '@/themes/neobrutal/ui/toast';
@@ -25,6 +30,9 @@ export function QuizStepReview({
   subjectName,
   gradeId,
   gradeName,
+  subjects,
+  grades,
+  kids,
   items,
   locked,
   readOnly,
@@ -40,6 +48,9 @@ export function QuizStepReview({
   subjectName: string;
   gradeId: string;
   gradeName: string;
+  subjects: { id: string; name: string }[];
+  grades: { id: string; name: string }[];
+  kids: AssignableKid[];
   items: WizardItem[];
   locked: boolean;
   readOnly: boolean;
@@ -48,6 +59,8 @@ export function QuizStepReview({
   onAddMore: () => void;
 }) {
   const disabled = locked || readOnly;
+  const canAssign = Boolean(quizId) && !dirty && !readOnly;
+  const unsaved = !readOnly && (!quizId || dirty);
   const [, formAction, pending] = useActionToast(saveQuiz, 'Đã lưu');
   const [swappingId, setSwappingId] = useState<string | null>(null);
 
@@ -160,6 +173,32 @@ export function QuizStepReview({
               </Button>
             </form>
           ) : null}
+          {canAssign && quizId ? (
+            <AssignDialog
+              kids={kids}
+              subjects={subjects}
+              grades={grades}
+              preset={{ quizId, title, subjectId, gradeId }}
+              trigger={
+                <Button type="button" variant="neutral" size="sm">
+                  Giao bài
+                </Button>
+              }
+            />
+          ) : (
+            <Button
+              type="button"
+              variant="neutral"
+              size="sm"
+              disabled
+              title={unsaved ? 'Lưu đề trước khi giao' : undefined}
+            >
+              Giao bài
+            </Button>
+          )}
+          {unsaved ? (
+            <span className="text-xs text-foreground/60">Lưu đề trước khi giao</span>
+          ) : null}
         </div>
       </div>
 
@@ -184,10 +223,13 @@ export function QuizStepReview({
                 {item.prompt}
               </span>
               <div className="flex shrink-0 items-center gap-1.5">
-                <Badge variant="neutral" className="px-1.5 py-0 text-[11px]">
+                <Badge variant="muted" className="px-1.5 py-0 text-[11px]">
                   {item.typeName}
                 </Badge>
-                <Badge variant="neutral" className="px-1.5 py-0 text-[11px]">
+                <Badge
+                  variant={difficultyTone(parseDifficulty(item.difficulty))}
+                  className="px-1.5 py-0 text-[11px]"
+                >
                   {difficultyLabel(item.difficulty)}
                 </Badge>
               </div>

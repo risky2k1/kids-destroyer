@@ -4,13 +4,8 @@ import { Award, Calendar, ClipboardList, Clock, User } from 'lucide-react';
 import { PATHS } from '@/core/routes';
 import { RecordTable } from '@/core/ui/RecordTable';
 import { Badge } from '@/themes/neobrutal/ui/badge';
+import { isOverdue, STATUS_LABELS, statusTone } from '../lib/status';
 import type { AssignmentSummary } from '../queries';
-
-const STATUS_LABELS: Record<AssignmentSummary['status'], string> = {
-  assigned: 'Chưa làm',
-  submitted: 'Chờ chấm',
-  reviewed: 'Đã xong',
-};
 
 export function AssignmentsTable({
   rows,
@@ -53,8 +48,7 @@ export function AssignmentsTable({
           sortValue: (row) => row.dueAt,
           render: (row) => {
             if (!row.dueAt) return <span className="text-foreground/50">—</span>;
-            const dueTime = new Date(row.dueAt).getTime();
-            const isOverdue = dueTime < Date.now() && row.status === 'assigned';
+            const overdue = isOverdue(row.dueAt, row.status, Date.now());
             const dateStr = new Date(row.dueAt).toLocaleDateString('vi-VN', {
               month: 'numeric',
               day: 'numeric',
@@ -64,8 +58,8 @@ export function AssignmentsTable({
             return (
               <span className="inline-flex items-center gap-1.5">
                 <span>{dateStr}</span>
-                {isOverdue && (
-                  <Badge className="border-destructive/30 bg-destructive/10 px-1 py-0 text-[11px] text-destructive">
+                {overdue && (
+                  <Badge variant="danger" className="px-1 py-0 text-[11px]">
                     Quá hạn
                   </Badge>
                 )}
@@ -81,7 +75,7 @@ export function AssignmentsTable({
           filterValue: (row) => STATUS_LABELS[row.status] ?? row.status,
           filterFacet: true,
           render: (row) => (
-            <Badge className="px-1.5 py-0 text-xs font-base">
+            <Badge variant={statusTone(row.status)} className="px-1.5 py-0 text-xs font-base">
               {STATUS_LABELS[row.status] ?? row.status}
             </Badge>
           ),

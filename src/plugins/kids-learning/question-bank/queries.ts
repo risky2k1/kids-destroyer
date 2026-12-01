@@ -119,7 +119,10 @@ export async function listQuestionsPage(
       .range(from, to);
   };
 
-  const { data, count, error } = await buildPageQuery(requestedPage);
+  let first = await buildPageQuery(requestedPage);
+  // PostgREST rejects an offset past the end (PGRST103); re-read page 1 to learn the count, then clamp below.
+  if (first.error?.code === 'PGRST103') first = await buildPageQuery(1);
+  const { data, count, error } = first;
   if (error) throw error;
 
   const total = count ?? 0;

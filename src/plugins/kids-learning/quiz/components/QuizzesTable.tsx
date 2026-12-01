@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Eye, BookOpen, GraduationCap, Hash, Sigma, Text } from 'lucide-react';
 import { RecordTable } from '@/core/ui/RecordTable';
+import { AssignDialog, type AssignableKid } from '@/plugins/kids-learning/assignment/client';
 import { Button } from '@/themes/neobrutal/ui/button';
 import { areaPaths, type Area } from '../lib/area';
 import { QuizPreview } from './QuizPreview';
@@ -10,13 +11,29 @@ import { QuizPreview } from './QuizPreview';
 type Row = {
   id: string;
   title: string;
+  subjectId: string;
+  gradeId: string;
   subjectName: string;
   gradeName: string;
   questionCount: number;
   totalPoints: number;
 };
 
-export function QuizzesTable({ rows, area = 'admin' }: { rows: Row[]; area?: Area }) {
+type Option = { id: string; name: string };
+
+export function QuizzesTable({
+  rows,
+  area = 'admin',
+  kids,
+  subjects,
+  grades,
+}: {
+  rows: Row[];
+  area?: Area;
+  kids: AssignableKid[];
+  subjects: Option[];
+  grades: Option[];
+}) {
   const paths = areaPaths(area);
   return (
     <RecordTable
@@ -68,6 +85,7 @@ export function QuizzesTable({ rows, area = 'admin' }: { rows: Row[]; area?: Are
           icon: Eye,
           render: (row) => (
             <span
+              className="inline-flex items-center gap-1.5"
               onClick={(event) => event.stopPropagation()}
               onKeyDown={(event) => event.stopPropagation()}
             >
@@ -77,6 +95,22 @@ export function QuizzesTable({ rows, area = 'admin' }: { rows: Row[]; area?: Are
                 trigger={
                   <Button type="button" variant="neutral" size="xs" className="h-7">
                     Xem trước
+                  </Button>
+                }
+              />
+              <AssignDialog
+                kids={kids}
+                subjects={subjects}
+                grades={grades}
+                preset={{
+                  quizId: row.id,
+                  title: row.title,
+                  subjectId: row.subjectId,
+                  gradeId: row.gradeId,
+                }}
+                trigger={
+                  <Button type="button" variant="neutral" size="xs" className="h-7">
+                    Giao
                   </Button>
                 }
               />

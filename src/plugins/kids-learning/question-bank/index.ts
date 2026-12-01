@@ -2,6 +2,7 @@ export { QuestionImageField } from './components/QuestionImageField';
 export {
   DIFFICULTIES,
   difficultyLabel,
+  difficultyTone,
   parseDifficulty,
   pointsFor,
   type Difficulty,
@@ -9,6 +10,7 @@ export {
 export {
   DEFAULT_PAGE_SIZE,
   buildQuestionFilterQuery,
+  escapeLikePattern,
   parseQuestionFilter,
   type QuestionOriginFilter,
   type QuestionPageFilter,

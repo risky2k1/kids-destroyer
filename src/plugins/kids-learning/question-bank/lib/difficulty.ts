@@ -24,3 +24,14 @@ const DIFFICULTY_POINTS: Record<Difficulty, 1 | 2 | 3> = {
 export function pointsFor(difficulty: Difficulty): 1 | 2 | 3 {
   return DIFFICULTY_POINTS[difficulty];
 }
+
+const DIFFICULTY_TONES: Record<Difficulty, 'success' | 'warning' | 'danger'> = {
+  easy: 'success',
+  medium: 'warning',
+  hard: 'danger',
+};
+
+/** Maps difficulty to a semantic badge tone. */
+export function difficultyTone(difficulty: Difficulty): 'success' | 'warning' | 'danger' {
+  return DIFFICULTY_TONES[difficulty];
+}

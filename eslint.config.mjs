@@ -39,7 +39,7 @@ const eslintConfig = defineConfig([
     rules: restrict(
       ban(['@/app/*'], 'packages không import app'),
       ban(
-        ['@/packages/*/*', '!@/packages/*/server'],
+        ['@/packages/*/*', '!@/packages/*/server', '!@/packages/*/client'],
         'Import module qua public index: @/packages/<name>',
       ),
       ban(['@/plugins/*'], 'packages là hạ tầng dùng chung, không phụ thuộc plugin'),
@@ -50,11 +50,11 @@ const eslintConfig = defineConfig([
     rules: restrict(
       ban(['@/app/*'], 'plugins không import app'),
       ban(
-        ['@/packages/*/*', '!@/packages/*/server'],
+        ['@/packages/*/*', '!@/packages/*/server', '!@/packages/*/client'],
         'Import module qua public index: @/packages/<name>',
       ),
       ban(
-        ['@/plugins/*/*/*', '!@/plugins/*/*/server'],
+        ['@/plugins/*/*/*', '!@/plugins/*/*/server', '!@/plugins/*/*/client'],
         'Import module trong plugin qua index: @/plugins/<plugin>/<module>',
       ),
     ),

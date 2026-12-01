@@ -6,6 +6,8 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@/themes/neobrutal/lib/utils';
 
+export type Tone = 'success' | 'warning' | 'danger' | 'info' | 'muted';
+
 const badgeVariants = cva(
   'inline-flex items-center justify-center rounded-base border-2 border-border px-2.5 py-0.5 text-xs font-base w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] overflow-hidden',
   {
@@ -13,6 +15,11 @@ const badgeVariants = cva(
       variant: {
         default: 'bg-background text-foreground',
         neutral: 'bg-secondary-background text-foreground',
+        success: 'border bg-success-tint border-success-line text-success-ink',
+        warning: 'border bg-warning-tint border-warning-line text-warning-ink',
+        danger: 'border bg-danger-tint border-danger-line text-danger-ink',
+        info: 'border bg-info-tint border-info-line text-info-ink',
+        muted: 'border bg-muted-tint border-muted-line text-muted-ink',
       },
     },
     defaultVariants: {

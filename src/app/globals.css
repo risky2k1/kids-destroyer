@@ -19,6 +19,21 @@
   --chart-4: #00d696;
   --chart-5: #7a83ff;
   --chart-active-dot: #000;
+  --success-tint: #ecfaf2;
+  --success-line: #8fd6ad;
+  --success-ink: #1d6b40;
+  --warning-tint: #fff6dc;
+  --warning-line: #f0c75e;
+  --warning-ink: #8a5a00;
+  --danger-tint: #fdecea;
+  --danger-line: #f0a39b;
+  --danger-ink: #a12b20;
+  --info-tint: #e9f5fe;
+  --info-line: #93c9f0;
+  --info-ink: #1d5f8f;
+  --muted-tint: #ffffff;
+  --muted-line: #d8d0c4;
+  --muted-ink: #555555;
 }
 
 /* Sky-blue palette, opt-in per page; :has() so portaled Sheet/Dropdown pick it up too. */
@@ -42,6 +57,22 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-success-tint: var(--success-tint);
+  --color-success-line: var(--success-line);
+  --color-success-ink: var(--success-ink);
+  --color-warning-tint: var(--warning-tint);
+  --color-warning-line: var(--warning-line);
+  --color-warning-ink: var(--warning-ink);
+  --color-danger-tint: var(--danger-tint);
+  --color-danger-line: var(--danger-line);
+  --color-danger-ink: var(--danger-ink);
+  --color-info-tint: var(--info-tint);
+  --color-info-line: var(--info-line);
+  --color-info-ink: var(--info-ink);
+  --color-muted-tint: var(--muted-tint);
+  --color-muted-line: var(--muted-line);
+  --color-muted-ink: var(--muted-ink);
+  --color-destructive: var(--danger-ink);
   --spacing-boxShadowX: 4px;
   --spacing-boxShadowY: 4px;
   --spacing-reverseBoxShadowX: -4px;
