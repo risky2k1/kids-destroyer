@@ -9,6 +9,7 @@ export {
 export {
   DEFAULT_PAGE_SIZE,
   buildQuestionFilterQuery,
+  escapeLikePattern,
   parseQuestionFilter,
   type QuestionOriginFilter,
   type QuestionPageFilter,

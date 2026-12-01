@@ -1,5 +1,14 @@
 import 'server-only';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from '@/core/supabase/database.types';
 import { createClient } from '@/core/supabase/server';
+import { escapeLikePattern } from '@/plugins/kids-learning/question-bank';
+import {
+  QUIZ_SEARCH_PAGE_SIZE,
+  type AssignableQuiz,
+  type QuizSearchInput,
+  type QuizSearchResult,
+} from './lib/quizSearch';
 import { totalOutOf10, type ItemResult } from './lib/scoring';
 
 export type AssignmentSummary = {
@@ -67,20 +76,26 @@ export type AssignableKid = {
   name: string;
   avatar: string;
   familyName: string;
+  gradeId: string;
+  gradeName: string;
 };
 
 type KidRow = {
   id: string;
   display_name: string;
   avatar: string;
+  grade_id: string;
   families: { name: string } | { name: string }[] | null;
+  grades: { name: string } | { name: string }[] | null;
 };
 
 export async function listAssignableKids(): Promise<AssignableKid[]> {
   const sb = await createClient();
   const { data, error } = await sb
     .from('kids')
-    .select('id, display_name, avatar, families!kids_family_id_fkey(name)')
+    .select(
+      'id, display_name, avatar, grade_id, families!kids_family_id_fkey(name), grades!kids_grade_id_fkey(name)',
+    )
     .order('display_name');
 
   if (error) throw error;
@@ -88,13 +103,104 @@ export async function listAssignableKids(): Promise<AssignableKid[]> {
 
   return (data as unknown as KidRow[]).map((row) => {
     const family = Array.isArray(row.families) ? row.families[0] : row.families;
+    const grade = Array.isArray(row.grades) ? row.grades[0] : row.grades;
     return {
       id: row.id,
       name: row.display_name,
       avatar: row.avatar,
       familyName: family?.name ?? '',
+      gradeId: row.grade_id,
+      gradeName: grade?.name ?? '',
     };
   });
+}
+
+type AssignableQuizRow = {
+  id: string;
+  title: string;
+  subject_id: string;
+  grade_id: string;
+  origin: string;
+  subjects: { name: string } | { name: string }[] | null;
+  grades: { name: string } | { name: string }[] | null;
+  quiz_questions: { question_id: string }[] | null;
+};
+
+function mapAssignableQuizRow(row: AssignableQuizRow): AssignableQuiz {
+  const subject = Array.isArray(row.subjects) ? row.subjects[0] : row.subjects;
+  const grade = Array.isArray(row.grades) ? row.grades[0] : row.grades;
+  return {
+    id: row.id,
+    title: row.title,
+    subjectId: row.subject_id,
+    subjectName: subject?.name ?? '',
+    gradeId: row.grade_id,
+    gradeName: grade?.name ?? '',
+    questionCount: (row.quiz_questions ?? []).length,
+    origin: row.origin === 'parent' ? 'parent' : 'system',
+  };
+}
+
+export async function searchAssignableQuizzes(
+  sb: SupabaseClient<Database>,
+  input: QuizSearchInput,
+): Promise<QuizSearchResult> {
+  const requestedPage = Math.max(1, input.page);
+  const trimmedQuery = input.q.trim();
+
+  const buildPageQuery = (page: number) => {
+    const from = (page - 1) * QUIZ_SEARCH_PAGE_SIZE;
+    const to = from + QUIZ_SEARCH_PAGE_SIZE - 1;
+    let query = sb
+      .from('quizzes')
+      .select(
+        'id, title, subject_id, grade_id, origin, subjects!quizzes_subject_id_fkey(name), grades!quizzes_grade_id_fkey(name), quiz_questions(question_id)',
+        { count: 'exact' },
+      )
+      .is('archived_at', null);
+
+    if (input.subjectId) {
+      query = query.eq('subject_id', input.subjectId);
+    }
+    if (input.gradeIds.length > 0) {
+      query = query.in('grade_id', input.gradeIds);
+    }
+    if (trimmedQuery) {
+      query = query.ilike('title', `%${escapeLikePattern(trimmedQuery)}%`);
+    }
+
+    return query
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .range(from, to);
+  };
+
+  let first = await buildPageQuery(requestedPage);
+  // PostgREST rejects an offset past the end (PGRST103); re-read page 1 to learn the count, then clamp below.
+  if (first.error?.code === 'PGRST103') first = await buildPageQuery(1);
+  const { data, count, error } = first;
+  if (error) throw error;
+
+  const total = count ?? 0;
+  const totalPages = total === 0 ? 0 : Math.ceil(total / QUIZ_SEARCH_PAGE_SIZE);
+
+  if (totalPages > 0 && requestedPage > totalPages) {
+    const { data: clampedData, error: clampedError } = await buildPageQuery(totalPages);
+    if (clampedError) throw clampedError;
+    return {
+      rows: ((clampedData ?? []) as unknown as AssignableQuizRow[]).map(mapAssignableQuizRow),
+      total,
+      page: totalPages,
+      totalPages,
+    };
+  }
+
+  return {
+    rows: ((data ?? []) as unknown as AssignableQuizRow[]).map(mapAssignableQuizRow),
+    total,
+    page: totalPages === 0 ? 1 : requestedPage,
+    totalPages,
+  };
 }
 
 export type QuizOption = {
