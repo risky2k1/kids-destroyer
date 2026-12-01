@@ -41,8 +41,7 @@ export function buildPrompt(input: {
   note: string;
 }): { text: string; responseSchema: object } {
   const shapes = input.types.map((type) => `${type}: ${SHAPES[type] ?? ''}`).join('\n');
-  const topic =
-    input.topicNames.length > 0 ? ` Chủ đề: ${input.topicNames.join(', ')}.` : '';
+  const topic = input.topicNames.length > 0 ? ` Chủ đề: ${input.topicNames.join(', ')}.` : '';
   const topicInstruction =
     input.topicNames.length > 0
       ? `Mỗi câu đặt topic đúng bằng một trong các chủ đề đã nêu (phân bổ đều giữa các chủ đề) và difficulty là một trong easy|medium|hard.`

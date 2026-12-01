@@ -66,9 +66,7 @@ export function QuizPreview({ trigger, title, quizId, load }: QuizPreviewProps) 
         .then((res) => {
           if (cancelled) return;
           setState(
-            res.ok
-              ? { status: 'ready', items: res.items }
-              : { status: 'error', error: res.error },
+            res.ok ? { status: 'ready', items: res.items } : { status: 'error', error: res.error },
           );
         })
         .catch(() => {

@@ -8,7 +8,8 @@ const KID_BLOCK_STYLE: Record<
   { container: string; status: string | null }
 > = {
   success: {
-    container: 'border-green-600 bg-green-50 text-green-800 dark:bg-green-950/40 dark:text-green-300',
+    container:
+      'border-green-600 bg-green-50 text-green-800 dark:bg-green-950/40 dark:text-green-300',
     status: '✓ Đúng',
   },
   danger: {

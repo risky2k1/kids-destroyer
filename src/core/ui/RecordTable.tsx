@@ -352,7 +352,9 @@ export function RecordTable<T>({
       >
         <TableHeader
           className={
-            fill ? 'sticky top-0 z-10 bg-secondary-background [&_tr]:border-b-0!' : '[&_tr]:border-b-0!'
+            fill
+              ? 'sticky top-0 z-10 bg-secondary-background [&_tr]:border-b-0!'
+              : '[&_tr]:border-b-0!'
           }
         >
           <TableRow className={rowClass}>

@@ -79,7 +79,11 @@ export function QuizStepInfo({
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <form id="quiz-step-info-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
+              <form
+                id="quiz-step-info-form"
+                onSubmit={handleSubmit}
+                className="flex flex-col gap-4"
+              >
                 <fieldset disabled={disabled} className="m-0 flex flex-col gap-4 border-0 p-0">
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor="quiz-wizard-title">Tên đề</Label>

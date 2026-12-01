@@ -135,9 +135,7 @@ export function QuizStepReview({
       </div>
 
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
-        <h2 className="text-sm font-heading">
-          Câu trong đề · {items.length} câu · thang điểm 10
-        </h2>
+        <h2 className="text-sm font-heading">Câu trong đề · {items.length} câu · thang điểm 10</h2>
         <div className="flex flex-wrap items-center gap-2">
           {!disabled ? (
             <Button type="button" variant="neutral" size="sm" onClick={onAddMore}>

@@ -72,7 +72,9 @@ export function validateDraftItems(
     const topicName = typeof row.topic === 'string' ? row.topic.trim().toLowerCase() : '';
     const topicId = topicName ? (topicByName.get(topicName) ?? null) : null;
     const difficulty =
-      typeof row.difficulty === 'string' ? parseDifficulty(row.difficulty.trim().toLowerCase()) : 'medium';
+      typeof row.difficulty === 'string'
+        ? parseDifficulty(row.difficulty.trim().toLowerCase())
+        : 'medium';
     items.push({
       type: row.type,
       prompt,

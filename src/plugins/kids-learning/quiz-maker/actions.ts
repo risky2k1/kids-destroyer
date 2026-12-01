@@ -70,7 +70,10 @@ export async function generateQuizDraft(_: DraftState, fd: FormData): Promise<Dr
     sb.from('grades').select('name').eq('id', parsed.data.gradeId).maybeSingle(),
     uniqueTopicIds.length > 0
       ? sb.from('topics').select('id, name, subject_id, grade_id').in('id', uniqueTopicIds)
-      : Promise.resolve({ data: [] as { id: string; name: string; subject_id: string; grade_id: string }[], error: null }),
+      : Promise.resolve({
+          data: [] as { id: string; name: string; subject_id: string; grade_id: string }[],
+          error: null,
+        }),
   ]);
   if (!subject.data || !grade.data) return { ok: false, error: 'Không tìm thấy môn hoặc lớp' };
   const loadedTopics = topicsRes.data ?? [];
