@@ -22,6 +22,10 @@ const RATINGS: { value: number | null; label: string }[] = [
   { value: 5, label: '5★' },
 ];
 
+// Same raised + press-in feel as the kit Button (e.g. the shuffle button).
+const PRESSABLE =
+  'rounded-base border-2 border-border bg-secondary-background shadow-shadow transition-all hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none';
+
 const toggle = <T,>(list: T[], value: T) =>
   list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
 
@@ -39,7 +43,7 @@ function Chip({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-base border-2 border-border bg-secondary-background px-3 text-sm aria-pressed:bg-main aria-pressed:text-main-foreground"
+      className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 px-3 text-sm aria-pressed:bg-main aria-pressed:text-main-foreground aria-pressed:translate-x-boxShadowX aria-pressed:translate-y-boxShadowY aria-pressed:shadow-none ${PRESSABLE}`}
     >
       {children}
     </button>
@@ -85,7 +89,7 @@ export function FilterBar({ filters, onChange, tags, clockLabel }: Props) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div role="tablist" className="grid grid-cols-3 gap-1.5">
+      <div role="tablist" className="grid grid-cols-3 gap-2">
         {MODES.map((m) => (
           <button
             key={m.id}
@@ -93,7 +97,7 @@ export function FilterBar({ filters, onChange, tags, clockLabel }: Props) {
             role="tab"
             aria-selected={filters.mode === m.id}
             onClick={() => set({ mode: m.id })}
-            className="min-h-11 rounded-base border-2 border-border bg-secondary-background text-sm font-heading aria-selected:bg-main aria-selected:text-main-foreground"
+            className={`min-h-11 text-sm font-heading aria-selected:bg-main aria-selected:text-main-foreground aria-selected:translate-x-boxShadowX aria-selected:translate-y-boxShadowY aria-selected:shadow-none ${PRESSABLE}`}
           >
             {m.label}
           </button>
