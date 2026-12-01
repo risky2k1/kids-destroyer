@@ -81,7 +81,7 @@ describe('RLS: places', () => {
     const { data: lau } = await manager
       .from('plc_tags')
       .select('id')
-      .eq('kind', 'category')
+      .eq('kind', 'dish')
       .eq('name', 'Lẩu')
       .single();
     const { data: area, error: aErr } = await manager
