@@ -5,8 +5,8 @@ export const questionMeta = z.object({
   subjectId: z.uuid(),
   gradeId: z.uuid(),
   topicId: z.uuid().nullable().optional(),
-  lang: z.enum(['vi', 'en']),
-  difficulty: z.enum(['easy', 'medium', 'hard']).default('medium'),
+  lang: z.enum(['vi', 'en'], 'Chọn ngôn ngữ hợp lệ'),
+  difficulty: z.enum(['easy', 'medium', 'hard'], 'Độ khó không hợp lệ').default('medium'),
   prompt: z.string().trim().min(1, 'Nhập đề bài').max(500, 'Đề bài tối đa 500 ký tự'),
 });
 

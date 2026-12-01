@@ -8,7 +8,7 @@ import { DEFAULT_PAGE_SIZE, escapeLikePattern, type QuestionPageFilter } from '.
 import { questionImageUrl } from './lib/image';
 import { isQuestionLocked } from './lib/lock';
 import type { QuestionPreviewData, QuestionSummary } from './lib/questionRow';
-import { scopeFilter } from './lib/scope';
+import { canReadQuestionInScope, scopeFilter } from './lib/scope';
 
 const LIST =
   'id, prompt, type, subject_id, grade_id, topic_id, difficulty, origin, created_by, created_at, subjects!questions_subject_id_fkey(name), grades!questions_grade_id_fkey(name), topics!questions_topic_id_fkey(name)';
@@ -163,7 +163,7 @@ export async function getQuestion(id: string, scope: 'all' | 'systemOrMine' = 'a
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
-  if (scope === 'systemOrMine' && data.origin !== 'system' && data.created_by !== userId) {
+  if (!canReadQuestionInScope({ origin: data.origin, createdBy: data.created_by }, userId, scope)) {
     return null;
   }
   return {
@@ -206,7 +206,7 @@ export async function getQuestionPreview(
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
-  if (scope === 'systemOrMine' && data.origin !== 'system' && data.created_by !== userId) {
+  if (!canReadQuestionInScope({ origin: data.origin, createdBy: data.created_by }, userId, scope)) {
     return null;
   }
   return {

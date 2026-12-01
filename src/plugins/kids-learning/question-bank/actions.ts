@@ -300,9 +300,9 @@ export async function bulkUpdateQuestionsAction(
     const updateRes = await sb.from('questions').update(patch).in('id', eligibleIds).select('id');
     if (updateRes.error) return { ok: false, error: questionErrorMessage(updateRes.error) };
     updated = (updateRes.data ?? []).length;
-    refresh(fd);
     revalidatePath(PATHS.admin.questions);
     revalidatePath(PATHS.parent.questions);
+    if (parsed.data.op === 'archive') revalidatePath(PATHS.admin.plugins);
   }
 
   return {

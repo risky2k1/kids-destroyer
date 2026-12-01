@@ -22,6 +22,8 @@ import { summarizeBulkResult } from '../lib/bulk';
 import { DIFFICULTIES, type Difficulty } from '../lib/difficulty';
 import type { QuestionSummary } from '../lib/questionRow';
 
+type Option = { id: string; name: string };
+
 type TopicOption = {
   id: string;
   name: string;
@@ -32,14 +34,29 @@ type TopicOption = {
 const CLEAR_TOPIC = '__none__';
 const MAX_BULK = 50;
 
+function formatTopicLabel(
+  topic: TopicOption,
+  uniformSubjectGrade: boolean,
+  subjectNames: Map<string, string>,
+  gradeNames: Map<string, string>,
+): string {
+  if (uniformSubjectGrade) return topic.name;
+  const parts = [subjectNames.get(topic.subjectId), gradeNames.get(topic.gradeId)].filter(Boolean);
+  return parts.length > 0 ? `${topic.name} (${parts.join(' · ')})` : topic.name;
+}
+
 export function BulkQuestionBar({
   selectedRows,
   topics,
+  subjects = [],
+  grades = [],
   area = 'admin',
   onClear,
 }: {
   selectedRows: QuestionSummary[];
   topics: TopicOption[];
+  subjects?: Option[];
+  grades?: Option[];
   area?: 'admin' | 'parent';
   onClear: () => void;
 }) {
@@ -64,6 +81,17 @@ export function BulkQuestionBar({
       )
     : topics;
 
+  const subjectNames = new Map(subjects.map((item) => [item.id, item.name]));
+  const gradeNames = new Map(grades.map((item) => [item.id, item.name]));
+  for (const row of selectedRows) {
+    if (!subjectNames.has(row.subjectId) && row.subjectName) {
+      subjectNames.set(row.subjectId, row.subjectName);
+    }
+    if (!gradeNames.has(row.gradeId) && row.gradeName) {
+      gradeNames.set(row.gradeId, row.gradeName);
+    }
+  }
+
   const effectiveTopicChoice =
     topicChoice === CLEAR_TOPIC || availableTopics.some((t) => t.id === topicChoice)
       ? topicChoice
@@ -79,18 +107,26 @@ export function BulkQuestionBar({
 
   function submitBulk(fd: FormData, onSuccess?: () => void) {
     startTransition(async () => {
-      const res = await bulkUpdateQuestionsAction(initialActionState, fd);
-      if (!res.ok) {
-        toast.add({ title: res.error ?? 'Có lỗi, thử lại', type: 'error' });
-        return;
+      try {
+        const res = await bulkUpdateQuestionsAction(initialActionState, fd);
+        if (!res.ok) {
+          toast.add({ title: res.error ?? 'Có lỗi, thử lại', type: 'error' });
+          return;
+        }
+        const updated = res.updated ?? 0;
+        const skipped = res.skipped ?? 0;
+        toast.add({
+          title: summarizeBulkResult(updated, skipped),
+          type: updated === 0 ? 'warning' : 'success',
+        });
+        onSuccess?.();
+        if (updated > 0) {
+          onClear();
+          router.refresh();
+        }
+      } catch {
+        toast.add({ title: 'Có lỗi, thử lại', type: 'error' });
       }
-      toast.add({
-        title: summarizeBulkResult(res.updated ?? 0, res.skipped ?? 0),
-        type: 'success',
-      });
-      onSuccess?.();
-      onClear();
-      router.refresh();
     });
   }
 
@@ -170,14 +206,14 @@ export function BulkQuestionBar({
             aria-label="Chọn chủ đề hàng loạt"
             value={effectiveTopicChoice}
             disabled={isPending || overLimit}
-            className="h-7 w-40 py-0 text-xs"
+            className="h-7 w-48 py-0 text-xs"
             onChange={(event) => setTopicChoice(event.target.value)}
           >
             <option value="">Chủ đề...</option>
             <option value={CLEAR_TOPIC}>Không gắn chủ đề</option>
             {availableTopics.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.name}
+                {formatTopicLabel(item, uniformSubjectGrade, subjectNames, gradeNames)}
               </option>
             ))}
           </NativeSelect>
@@ -227,6 +263,12 @@ export function BulkQuestionBar({
           </DialogContent>
         </Dialog>
       </div>
+
+      {!uniformSubjectGrade && (
+        <p className="w-full text-[11px] text-foreground/75">
+          Đang chọn nhiều môn/lớp: các câu khác môn/lớp của chủ đề sẽ được bỏ qua.
+        </p>
+      )}
     </div>
   );
 }

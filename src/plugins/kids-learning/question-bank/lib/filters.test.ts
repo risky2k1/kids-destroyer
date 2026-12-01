@@ -82,6 +82,13 @@ describe('parseQuestionFilter', () => {
     expect(parsed.type).toBe('mcq');
     expect(parsed.pageSize).toBe(10);
   });
+
+  it('falls back to DEFAULT_PAGE_SIZE for invalid pageSize values', () => {
+    expect(parseQuestionFilter({}, 0).pageSize).toBe(DEFAULT_PAGE_SIZE);
+    expect(parseQuestionFilter({}, -1).pageSize).toBe(DEFAULT_PAGE_SIZE);
+    expect(parseQuestionFilter({}, 1.5).pageSize).toBe(DEFAULT_PAGE_SIZE);
+    expect(parseQuestionFilter({}, Number.NaN).pageSize).toBe(DEFAULT_PAGE_SIZE);
+  });
 });
 
 describe('escapeLikePattern', () => {

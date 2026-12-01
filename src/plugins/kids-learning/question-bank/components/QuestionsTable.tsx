@@ -30,6 +30,8 @@ import { buildQuestionFilterQuery, type QuestionPageFilter } from '../lib/filter
 import type { QuestionSummary } from '../lib/questionRow';
 import { BulkQuestionBar } from './BulkQuestionBar';
 
+type Option = { id: string; name: string };
+
 type TopicOption = {
   id: string;
   name: string;
@@ -70,6 +72,8 @@ export function QuestionsTable({
   totalPages,
   filter,
   topics,
+  subjects = [],
+  grades = [],
   header,
   area = 'admin',
 }: {
@@ -79,6 +83,8 @@ export function QuestionsTable({
   totalPages: number;
   filter: QuestionPageFilter;
   topics: TopicOption[];
+  subjects?: Option[];
+  grades?: Option[];
   header?: ReactNode;
   area?: 'admin' | 'parent';
 }) {
@@ -138,6 +144,8 @@ export function QuestionsTable({
         <BulkQuestionBar
           selectedRows={selectedRows}
           topics={topics}
+          subjects={subjects}
+          grades={grades}
           area={area}
           onClear={() => setSelected(new Set())}
         />
@@ -247,6 +255,7 @@ export function QuestionsTable({
                     className="block max-w-md truncate font-heading hover:underline"
                     title={row.prompt}
                     onClick={(event) => event.stopPropagation()}
+                    onKeyDown={(event) => event.stopPropagation()}
                   >
                     {row.prompt}
                   </Link>

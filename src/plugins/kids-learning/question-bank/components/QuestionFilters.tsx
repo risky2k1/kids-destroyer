@@ -45,11 +45,18 @@ export function QuestionFilters({
   const router = useRouter();
   const [searchText, setSearchText] = useState(q);
   const [prevQ, setPrevQ] = useState(q);
+  const [pendingQ, setPendingQ] = useState<string | null>(null);
+  const [isFocused, setIsFocused] = useState(false);
+  const [typingPending, setTypingPending] = useState(false);
   const debounceRef = useRef<number | null>(null);
 
   if (prevQ !== q) {
     setPrevQ(q);
-    setSearchText(q);
+    if (pendingQ !== null && q === pendingQ) {
+      setPendingQ(null);
+    } else if (pendingQ === null && !isFocused && !typingPending) {
+      setSearchText(q);
+    }
   }
 
   useEffect(() => {
@@ -65,7 +72,18 @@ export function QuestionFilters({
       window.clearTimeout(debounceRef.current);
       debounceRef.current = null;
     }
+    setTypingPending(false);
   }
+
+  const visibleTopics = topics.filter(
+    (item) => (!subject || item.subjectId === subject) && (!grade || item.gradeId === grade),
+  );
+  const fallbackTopic =
+    topic && !visibleTopics.some((item) => item.id === topic)
+      ? topics.find((item) => item.id === topic)
+      : undefined;
+  const activeTopicValue =
+    visibleTopics.some((item) => item.id === topic) || fallbackTopic ? topic : '';
 
   function push(next: {
     q?: string;
@@ -80,9 +98,11 @@ export function QuestionFilters({
     const subjectId = next.subject ?? subject;
     const gradeId = next.grade ?? grade;
     const resetTopic = next.subject !== undefined || next.grade !== undefined;
-    const topicId = next.topic ?? (resetTopic ? '' : topic);
+    const topicId = next.topic ?? (resetTopic ? '' : activeTopicValue);
+    const nextQ = (next.q ?? searchText).trim();
+    setPendingQ(nextQ !== q ? nextQ : null);
     const qs = buildQuestionFilterQuery({
-      q: next.q ?? searchText,
+      q: nextQ,
       subjectId,
       gradeId,
       topicId,
@@ -97,15 +117,13 @@ export function QuestionFilters({
   function handleSearchChange(value: string) {
     setSearchText(value);
     cancelDebounce();
+    setTypingPending(true);
     debounceRef.current = window.setTimeout(() => {
       debounceRef.current = null;
+      setTypingPending(false);
       push({ q: value });
     }, SEARCH_DEBOUNCE_MS);
   }
-
-  const visibleTopics = topics.filter(
-    (item) => (!subject || item.subjectId === subject) && (!grade || item.gradeId === grade),
-  );
 
   const selectClass = 'h-7 w-36 py-0 text-xs';
   return (
@@ -123,6 +141,8 @@ export function QuestionFilters({
           aria-label="Tìm câu hỏi"
           placeholder="Tìm đề bài..."
           value={searchText}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
           onChange={(event) => handleSearchChange(event.target.value)}
           className="h-7 w-44 py-0 pl-7 pr-6 text-xs"
         />
@@ -171,11 +191,12 @@ export function QuestionFilters({
 
       <NativeSelect
         aria-label="Chủ đề"
-        value={topic}
+        value={activeTopicValue}
         className={selectClass}
         onChange={(event) => push({ topic: event.target.value })}
       >
         <option value="">Tất cả chủ đề</option>
+        {fallbackTopic ? <option value={fallbackTopic.id}>{fallbackTopic.name}</option> : null}
         {visibleTopics.map((item) => (
           <option key={item.id} value={item.id}>
             {item.name}

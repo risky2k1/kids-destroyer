@@ -62,14 +62,19 @@ export function QuizStepReview({
   useEffect(() => {
     if (!previewTarget) return;
     let cancelled = false;
-    getQuestionPreviewAction(previewTarget.questionId, area).then((result) => {
-      if (cancelled) return;
-      setPreviewState(
-        result.ok
-          ? { status: 'ready', data: result.preview }
-          : { status: 'error', error: result.error },
-      );
-    });
+    getQuestionPreviewAction(previewTarget.questionId, area)
+      .then((result) => {
+        if (cancelled) return;
+        setPreviewState(
+          result.ok
+            ? { status: 'ready', data: result.preview }
+            : { status: 'error', error: result.error },
+        );
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setPreviewState({ status: 'error', error: 'Không tải được xem trước câu hỏi, thử lại' });
+      });
     return () => {
       cancelled = true;
     };
@@ -78,25 +83,30 @@ export function QuizStepReview({
   async function handleSwap(item: WizardItem) {
     if (disabled || swappingId) return;
     setSwappingId(item.questionId);
-    const result = await swapQuestionAction({
-      subjectId,
-      gradeId,
-      topicId: item.topicId,
-      type: item.type,
-      difficulty: item.difficulty,
-      excludeIds: items.map((entry) => entry.questionId),
-      area,
-    });
-    setSwappingId(null);
-    if (!result.ok) {
-      toast.add({ title: result.error, type: 'error' });
-      return;
+    try {
+      const result = await swapQuestionAction({
+        subjectId,
+        gradeId,
+        topicId: item.topicId,
+        type: item.type,
+        difficulty: item.difficulty,
+        excludeIds: items.map((entry) => entry.questionId),
+        area,
+      });
+      if (!result.ok) {
+        toast.add({ title: result.error, type: 'error' });
+        return;
+      }
+      onItemsChange((current) => {
+        const idx = current.findIndex((entry) => entry.questionId === item.questionId);
+        return idx === -1 ? current : swapItemAt(current, idx, result.item);
+      });
+      toast.add({ title: 'Đã đổi câu mới', type: 'success' });
+    } catch {
+      toast.add({ title: 'Không thể đổi câu, vui lòng thử lại', type: 'error' });
+    } finally {
+      setSwappingId(null);
     }
-    onItemsChange((current) => {
-      const idx = current.findIndex((entry) => entry.questionId === item.questionId);
-      return idx === -1 ? current : swapItemAt(current, idx, result.item);
-    });
-    toast.add({ title: 'Đã đổi câu mới', type: 'success' });
   }
 
   const totalPoints = Number(items.reduce((sum, item) => sum + item.points, 0).toFixed(2));
@@ -160,6 +170,12 @@ export function QuizStepReview({
         ) : null}
       </div>
 
+      {hasInvalidPoints ? (
+        <p className="rounded-base border-2 border-red-600 bg-red-50 px-3 py-2 text-xs text-red-700">
+          Điểm mỗi câu phải lớn hơn 0.
+        </p>
+      ) : null}
+
       {items.length === 0 ? (
         <div className="flex flex-col items-start gap-3 rounded-base border-2 border-border bg-secondary-background p-6">
           <p className="text-sm text-foreground/60">Chưa có câu nào trong đề.</p>
@@ -192,10 +208,13 @@ export function QuizStepReview({
                 type="number"
                 step={0.5}
                 min={0.5}
+                aria-invalid={!Number.isFinite(item.points) || item.points <= 0}
                 value={item.points === 0 ? '' : item.points}
                 aria-label={`Điểm câu ${index + 1}`}
                 disabled={disabled}
-                className="h-8 w-20 shrink-0 text-xs"
+                className={`h-8 w-20 shrink-0 text-xs ${
+                  !Number.isFinite(item.points) || item.points <= 0 ? 'border-red-600' : ''
+                }`}
                 onChange={(event) => {
                   const raw = event.target.value;
                   const points = raw === '' ? 0 : Number(raw);

@@ -63,6 +63,8 @@ export async function QuestionsView({
         totalPages={pageResult.totalPages}
         filter={activeFilter}
         topics={topics}
+        subjects={catalog.subjects}
+        grades={catalog.grades}
         area={area}
         header={
           <>

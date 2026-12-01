@@ -78,8 +78,16 @@ export function QuizStepManualPick({
   const [activeId, setActiveId] = useState<string | null>(null);
   const [preview, setPreview] = useState<PreviewState>({ status: 'idle' });
 
+  const unmountedRef = useRef(false);
   const listSeqRef = useRef(0);
   const previewSeqRef = useRef(0);
+
+  useEffect(() => {
+    unmountedRef.current = false;
+    return () => {
+      unmountedRef.current = true;
+    };
+  }, []);
 
   const existingSet = new Set(existingQuestionIds);
   const scopedTopics = topics.filter(
@@ -100,21 +108,30 @@ export function QuizStepManualPick({
       origin: filters.origin || undefined,
       page: filters.page,
       area,
-    }).then((result) => {
-      if (cancelled || listSeqRef.current !== seq) return;
-      setLoadingList(false);
-      if (!result.ok) {
-        setListError(result.error);
+    })
+      .then((result) => {
+        if (cancelled || listSeqRef.current !== seq) return;
+        setLoadingList(false);
+        if (!result.ok) {
+          setListError(result.error);
+          setRows([]);
+          setTotal(0);
+          setTotalPages(0);
+          return;
+        }
+        setListError('');
+        setRows(result.rows);
+        setTotal(result.total);
+        setTotalPages(result.totalPages);
+      })
+      .catch(() => {
+        if (cancelled || listSeqRef.current !== seq) return;
+        setLoadingList(false);
+        setListError('Không tải được danh sách câu hỏi, thử lại');
         setRows([]);
         setTotal(0);
         setTotalPages(0);
-        return;
-      }
-      setListError('');
-      setRows(result.rows);
-      setTotal(result.total);
-      setTotalPages(result.totalPages);
-    });
+      });
     return () => {
       cancelled = true;
     };
@@ -139,14 +156,19 @@ export function QuizStepManualPick({
     setActiveId(questionId);
     const seq = ++previewSeqRef.current;
     setPreview({ status: 'loading' });
-    getQuestionPreviewAction(questionId, area).then((result) => {
-      if (previewSeqRef.current !== seq) return;
-      setPreview(
-        result.ok
-          ? { status: 'ready', data: result.preview }
-          : { status: 'error', error: result.error },
-      );
-    });
+    getQuestionPreviewAction(questionId, area)
+      .then((result) => {
+        if (unmountedRef.current || previewSeqRef.current !== seq) return;
+        setPreview(
+          result.ok
+            ? { status: 'ready', data: result.preview }
+            : { status: 'error', error: result.error },
+        );
+      })
+      .catch(() => {
+        if (unmountedRef.current || previewSeqRef.current !== seq) return;
+        setPreview({ status: 'error', error: 'Không tải được xem trước câu hỏi, thử lại' });
+      });
   }
 
   const displayTotalPages = Math.max(totalPages, 1);
@@ -181,12 +203,11 @@ export function QuizStepManualPick({
                   return (
                     <li
                       key={row.id}
-                      onClick={() => openPreview(row.id)}
-                      className={`flex cursor-pointer items-start gap-3 px-3 py-2.5 text-sm transition-colors ${
+                      className={`flex items-start gap-3 px-3 py-2.5 text-sm transition-colors ${
                         isActive ? 'bg-main/15' : 'hover:bg-foreground/[0.03]'
                       }`}
                     >
-                      <span className="pt-0.5" onClick={(event) => event.stopPropagation()}>
+                      <span className="pt-0.5">
                         <Checkbox
                           aria-label={`Chọn câu: ${row.prompt}`}
                           checked={checked}
@@ -194,11 +215,16 @@ export function QuizStepManualPick({
                           onCheckedChange={(value) => toggleRow(row, value)}
                         />
                       </span>
-                      <div className="flex min-w-0 flex-1 flex-col gap-1">
+                      <button
+                        type="button"
+                        aria-pressed={isActive}
+                        onClick={() => openPreview(row.id)}
+                        className="flex min-w-0 flex-1 cursor-pointer flex-col gap-1 rounded-sm text-left focus-visible:ring-2 focus-visible:ring-border focus-visible:outline-none"
+                      >
                         <span className="line-clamp-2 font-heading" title={row.prompt}>
                           {row.prompt}
                         </span>
-                        <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="flex flex-wrap items-center gap-1.5">
                           <Badge variant="neutral" className="px-1.5 py-0 text-[11px]">
                             {row.typeName}
                           </Badge>
@@ -215,8 +241,8 @@ export function QuizStepManualPick({
                               Đã trong đề
                             </Badge>
                           ) : null}
-                        </div>
-                      </div>
+                        </span>
+                      </button>
                     </li>
                   );
                 })}

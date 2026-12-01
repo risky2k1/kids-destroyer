@@ -1,5 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { filterEligibleQuestionIds } from '@/plugins/kids-learning/question-bank/lib/bulk';
+import {
+  canReadQuestionInScope,
+  scopeFilter,
+} from '@/plugins/kids-learning/question-bank/lib/scope';
 import { adminClient, anonClient, seedTwoFamilies } from './db';
 
 let s: Awaited<ReturnType<typeof seedTwoFamilies>>;
@@ -355,6 +359,63 @@ describe('question bank scale migration & RPCs', () => {
       p_grade_id: gradeId,
     });
     expect(anonPick.error).not.toBeNull();
+  });
+
+  it('enforces systemOrMine parity via scopeFilter and canReadQuestionInScope', async () => {
+    const { data: listRows, error: listErr } = await s.parentA.client
+      .from('questions')
+      .select('id, origin, created_by')
+      .is('archived_at', null)
+      .eq('subject_id', subjectId)
+      .eq('grade_id', gradeId)
+      .or(scopeFilter(s.parentA.id));
+    expect(listErr).toBeNull();
+
+    const listIds = (listRows ?? []).map((r) => r.id);
+    expect(listIds).toContain(sysIds.easyMcqTopicA);
+    expect(listIds).toContain(parentAQuestionId);
+    expect(listIds).not.toContain(parentBQuestionId);
+    expect(listIds).not.toContain(sysIds.archived);
+
+    const { data: targetRows, error: targetErr } = await adminClient()
+      .from('questions')
+      .select('id, origin, created_by')
+      .in('id', [sysIds.easyMcqTopicA, parentAQuestionId, parentBQuestionId]);
+    expect(targetErr).toBeNull();
+
+    const byId = new Map((targetRows ?? []).map((r) => [r.id, r]));
+    const sysRow = byId.get(sysIds.easyMcqTopicA)!;
+    const ownRow = byId.get(parentAQuestionId)!;
+    const otherRow = byId.get(parentBQuestionId)!;
+
+    expect(
+      canReadQuestionInScope(
+        { origin: sysRow.origin, createdBy: sysRow.created_by },
+        s.parentA.id,
+        'systemOrMine',
+      ),
+    ).toBe(true);
+    expect(
+      canReadQuestionInScope(
+        { origin: ownRow.origin, createdBy: ownRow.created_by },
+        s.parentA.id,
+        'systemOrMine',
+      ),
+    ).toBe(true);
+    expect(
+      canReadQuestionInScope(
+        { origin: otherRow.origin, createdBy: otherRow.created_by },
+        s.parentA.id,
+        'systemOrMine',
+      ),
+    ).toBe(false);
+    expect(
+      canReadQuestionInScope(
+        { origin: sysRow.origin, createdBy: sysRow.created_by },
+        null,
+        'systemOrMine',
+      ),
+    ).toBe(false);
   });
 
   it('handles > 500 matching rows via UUID pivot wrap-around without duplicates and clamps limit to 50', async () => {

@@ -24,6 +24,7 @@ export function AutoPickRuleRow({
   canRemove,
   onChange,
   onRemove,
+  onRetry,
 }: {
   rule: AutoPickRule;
   index: number;
@@ -33,8 +34,11 @@ export function AutoPickRuleRow({
   canRemove: boolean;
   onChange: (patch: Partial<AutoPickRule>) => void;
   onRemove: () => void;
+  onRetry: () => void;
 }) {
   const insufficient = availability.status === 'ready' && rule.count > availability.count;
+  const invalidCount = !Number.isInteger(rule.count) || rule.count < 1 || rule.count > 50;
+  const invalidPoints = !Number.isFinite(rule.points) || rule.points <= 0;
 
   return (
     <div className="grid items-end gap-2 rounded-base border-2 border-border/20 bg-background p-3 md:grid-cols-[1.2fr_1fr_0.9fr_5.5rem_5.5rem_auto_auto]">
@@ -107,8 +111,9 @@ export function AutoPickRuleRow({
           min={1}
           max={50}
           step={1}
+          aria-invalid={invalidCount}
           value={rule.count === 0 ? '' : rule.count}
-          className="h-8 text-xs"
+          className={`h-8 text-xs ${invalidCount ? 'border-red-600' : ''}`}
           onChange={(event) => {
             const raw = event.target.value;
             if (raw === '') {
@@ -130,8 +135,9 @@ export function AutoPickRuleRow({
           type="number"
           min={0.5}
           step={0.5}
+          aria-invalid={invalidPoints}
           value={rule.points === 0 ? '' : rule.points}
-          className="h-8 text-xs"
+          className={`h-8 text-xs ${invalidPoints ? 'border-red-600' : ''}`}
           onChange={(event) => {
             const raw = event.target.value;
             if (raw === '') {
@@ -144,13 +150,18 @@ export function AutoPickRuleRow({
         />
       </div>
 
-      <div className="flex h-8 items-center">
+      <div className="flex h-8 items-center gap-1.5">
         {availability.status === 'loading' ? (
           <Badge variant="neutral">Đang đếm…</Badge>
         ) : availability.status === 'error' ? (
-          <Badge variant="neutral" className="border-red-600 text-red-600">
-            Lỗi đếm
-          </Badge>
+          <>
+            <Badge variant="neutral" className="border-red-600 text-red-600">
+              Lỗi đếm
+            </Badge>
+            <Button type="button" variant="neutral" size="xs" className="h-7" onClick={onRetry}>
+              Thử lại
+            </Button>
+          </>
         ) : insufficient ? (
           <Badge className="border-red-600 bg-red-50 text-red-700">
             Có {availability.count} câu (thiếu)
@@ -170,6 +181,14 @@ export function AutoPickRuleRow({
       >
         <Trash2 className="size-3.5" />
       </Button>
+
+      {availability.status === 'error' || invalidCount || invalidPoints ? (
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-red-600 md:col-span-full">
+          {availability.status === 'error' ? <span>{availability.error}</span> : null}
+          {invalidCount ? <span>Số lượng phải từ 1 đến 50.</span> : null}
+          {invalidPoints ? <span>Điểm/câu phải lớn hơn 0.</span> : null}
+        </div>
+      ) : null}
     </div>
   );
 }

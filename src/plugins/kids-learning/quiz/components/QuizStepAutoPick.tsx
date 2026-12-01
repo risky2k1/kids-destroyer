@@ -52,8 +52,9 @@ function ruleSignature(
   scope: WizardScope,
   rule: AutoPickRule,
   excludeKey: string,
+  retryNonce: number,
 ): string {
-  return `${subjectId}|${gradeId}|${scope}|${rule.topicId ?? ''}|${rule.type ?? ''}|${rule.difficulty ?? ''}|${excludeKey}`;
+  return `${subjectId}|${gradeId}|${scope}|${rule.topicId ?? ''}|${rule.type ?? ''}|${rule.difficulty ?? ''}|${excludeKey}|${retryNonce}`;
 }
 
 /** Step 2A: Rule-based random auto-pick builder with realtime bank availability checks. */
@@ -85,6 +86,7 @@ export function QuizStepAutoPick({
   const nextIdRef = useRef(2);
   const [rules, setRules] = useState<AutoPickRule[]>(() => [createRule(1)]);
   const [availability, setAvailability] = useState<Record<string, CachedAvailability>>({});
+  const [retryNonce, setRetryNonce] = useState<Record<string, number>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
 
@@ -114,7 +116,14 @@ export function QuizStepAutoPick({
     }
 
     for (const rule of rules) {
-      const sig = ruleSignature(subjectId, gradeId, scope, rule, excludeKey);
+      const sig = ruleSignature(
+        subjectId,
+        gradeId,
+        scope,
+        rule,
+        excludeKey,
+        retryNonce[rule.id] ?? 0,
+      );
       if (lastSigRef.current[rule.id] === sig) continue;
       lastSigRef.current[rule.id] = sig;
       const nextSeq = (seqRef.current[rule.id] ?? 0) + 1;
@@ -128,25 +137,45 @@ export function QuizStepAutoPick({
         difficulty: rule.difficulty,
         scope,
         excludeIds: existingQuestionIds,
-      }).then((result) => {
-        if (unmountedRef.current || seqRef.current[rule.id] !== nextSeq) return;
-        setAvailability((current) => ({
-          ...current,
-          [rule.id]: result.ok
-            ? { sig, status: 'ready', count: result.count }
-            : { sig, status: 'error', error: result.error },
-        }));
-      });
+      })
+        .then((result) => {
+          if (unmountedRef.current || seqRef.current[rule.id] !== nextSeq) return;
+          setAvailability((current) => ({
+            ...current,
+            [rule.id]: result.ok
+              ? { sig, status: 'ready', count: result.count }
+              : { sig, status: 'error', error: result.error },
+          }));
+        })
+        .catch(() => {
+          if (unmountedRef.current || seqRef.current[rule.id] !== nextSeq) return;
+          setAvailability((current) => ({
+            ...current,
+            [rule.id]: { sig, status: 'error', error: 'Không kiểm tra được số câu, thử lại' },
+          }));
+        });
     }
-  }, [rules, scope, subjectId, gradeId, excludeKey, existingQuestionIds]);
+  }, [rules, scope, subjectId, gradeId, excludeKey, existingQuestionIds, retryNonce]);
 
   function getRuleAvailability(rule: AutoPickRule): RuleAvailability {
-    const sig = ruleSignature(subjectId, gradeId, scope, rule, excludeKey);
+    const sig = ruleSignature(
+      subjectId,
+      gradeId,
+      scope,
+      rule,
+      excludeKey,
+      retryNonce[rule.id] ?? 0,
+    );
     const cached = availability[rule.id];
     if (!cached || cached.sig !== sig) return { status: 'loading' };
     return cached.status === 'ready'
       ? { status: 'ready', count: cached.count }
       : { status: 'error', error: cached.error };
+  }
+
+  function retryRule(id: string) {
+    setSubmitError('');
+    setRetryNonce((current) => ({ ...current, [id]: (current[id] ?? 0) + 1 }));
   }
 
   function updateRule(id: string, patch: Partial<AutoPickRule>) {
@@ -171,6 +200,11 @@ export function QuizStepAutoPick({
       delete next[id];
       return next;
     });
+    setRetryNonce((current) => {
+      const next = { ...current };
+      delete next[id];
+      return next;
+    });
   }
 
   const ruleStates = rules.map((rule) => ({ rule, av: getRuleAvailability(rule) }));
@@ -179,7 +213,7 @@ export function QuizStepAutoPick({
     (sum, rule) => sum + (Number.isInteger(rule.count) && rule.count > 0 ? rule.count : 0),
     0,
   );
-  const anyLoading = ruleStates.some(({ av }) => av.status !== 'ready');
+  const anyLoading = ruleStates.some(({ av }) => av.status === 'loading');
   const anyInsufficient = ruleStates.some(
     ({ rule, av }) => av.status === 'ready' && rule.count > av.count,
   );
@@ -197,19 +231,24 @@ export function QuizStepAutoPick({
     if (!canSubmit) return;
     setSubmitting(true);
     setSubmitError('');
-    const result = await pickAutoQuestionsAction({
-      subjectId,
-      gradeId,
-      scope,
-      excludeIds: existingQuestionIds,
-      rules,
-    });
-    setSubmitting(false);
-    if (!result.ok) {
-      setSubmitError(result.error);
-      return;
+    try {
+      const result = await pickAutoQuestionsAction({
+        subjectId,
+        gradeId,
+        scope,
+        excludeIds: existingQuestionIds,
+        rules,
+      });
+      if (!result.ok) {
+        setSubmitError(result.error);
+        return;
+      }
+      onPicked(result.items);
+    } catch {
+      setSubmitError('Không thể bốc câu hỏi, vui lòng thử lại');
+    } finally {
+      if (!unmountedRef.current) setSubmitting(false);
     }
-    onPicked(result.items);
   }
 
   return (
@@ -271,6 +310,7 @@ export function QuizStepAutoPick({
               canRemove={rules.length > 1}
               onChange={(patch) => updateRule(rule.id, patch)}
               onRemove={() => removeRule(rule.id)}
+              onRetry={() => retryRule(rule.id)}
             />
           ))}
 
