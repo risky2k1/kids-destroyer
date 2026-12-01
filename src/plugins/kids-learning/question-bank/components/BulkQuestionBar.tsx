@@ -154,7 +154,7 @@ export function BulkQuestionBar({
     <div
       role="region"
       aria-label="Thao tác hàng loạt"
-      className="flex flex-wrap items-center gap-2 border-b border-border/15 bg-main/15 px-3 py-2 text-xs"
+      className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border/15 bg-main/15 px-3 py-2 text-xs"
     >
       <span className="font-heading text-foreground">Đã chọn {selectedIds.length} câu</span>
       <Button

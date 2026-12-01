@@ -82,6 +82,7 @@ export function RecordTable<T>({
   addRow,
   empty,
   view,
+  fill = false,
 }: {
   columns: Column<T>[];
   rows: T[];
@@ -90,6 +91,7 @@ export function RecordTable<T>({
   addRow?: ReactNode;
   empty?: string;
   view?: RecordTableViewConfig<T>;
+  fill?: boolean;
 }) {
   const router = useRouter();
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
@@ -177,7 +179,7 @@ export function RecordTable<T>({
     });
   }
 
-  return (
+  const content = (
     <>
       {view && (
         <ViewBar
@@ -344,8 +346,15 @@ export function RecordTable<T>({
           {view.header}
         </ViewBar>
       )}
-      <Table className="w-max min-w-full border-0! bg-secondary-background text-sm">
-        <TableHeader className="[&_tr]:border-b-0!">
+      <Table
+        containerClassName={fill ? 'min-h-0 flex-1' : undefined}
+        className="w-max min-w-full border-0! bg-secondary-background text-sm"
+      >
+        <TableHeader
+          className={
+            fill ? 'sticky top-0 z-10 bg-secondary-background [&_tr]:border-b-0!' : '[&_tr]:border-b-0!'
+          }
+        >
           <TableRow className={rowClass}>
             <TableHead className={`${headClass} w-8`}>
               <Checkbox
@@ -443,4 +452,6 @@ export function RecordTable<T>({
       </Table>
     </>
   );
+
+  return fill ? <div className="flex min-h-0 flex-1 flex-col">{content}</div> : content;
 }

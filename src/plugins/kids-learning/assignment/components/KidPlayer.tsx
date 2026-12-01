@@ -97,8 +97,8 @@ export function KidPlayer({
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
+    <div className="flex h-full min-h-0 flex-col gap-4">
+      <div className="flex shrink-0 flex-col gap-2">
         <h1 className="text-2xl font-black">{quizTitle}</h1>
         {round === 2 && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-base border-2 border-border bg-chart-4/20 p-4">
@@ -122,13 +122,13 @@ export function KidPlayer({
       </div>
 
       {(state.error || skipState.error) && (
-        <div className="rounded-base border-2 border-red-500 bg-red-100 p-4 text-lg font-bold text-red-700">
+        <div className="shrink-0 rounded-base border-2 border-red-500 bg-red-100 p-4 text-lg font-bold text-red-700">
           {state.error || skipState.error}
         </div>
       )}
 
-      <div className="flex flex-col gap-5 rounded-base border-2 border-border bg-background p-6 shadow-[3px_3px_0_0_var(--color-border)]">
-        <div className="flex items-center justify-between border-b-2 border-border pb-3">
+      <div className="flex min-h-0 flex-1 flex-col rounded-base border-2 border-border bg-background shadow-[3px_3px_0_0_var(--color-border)]">
+        <div className="flex shrink-0 items-center justify-between border-b-2 border-border px-4 py-3 sm:px-6">
           <span className="font-heading text-xl font-bold">
             Câu {currentIndex + 1}/{questions.length}
           </span>
@@ -137,38 +137,40 @@ export function KidPlayer({
           </span>
         </div>
 
-        <div className="flex items-start gap-3">
-          <h2 className="flex-1 text-xl font-bold">{currentQuestion.prompt}</h2>
-          <SpeakButton
-            key={currentQuestion.id}
-            text={currentQuestion.prompt}
-            lang={currentQuestion.lang}
-          />
-        </div>
-        {currentQuestion.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={currentQuestion.imageUrl} alt="" className="max-h-60 object-contain" />
-        ) : null}
-
-        <div className="min-h-36 py-2 text-lg">
-          {PluginPlayer ? (
-            <PluginPlayer
-              content={currentQuestion.content}
-              value={responses[currentQuestion.id]}
-              disabled={isPending || isSkipping}
-              onChange={(val: unknown) => {
-                setResponses((prev) => ({
-                  ...prev,
-                  [currentQuestion.id]: val,
-                }));
-              }}
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-4 sm:p-6">
+          <div className="flex items-start gap-3">
+            <h2 className="flex-1 text-xl font-bold">{currentQuestion.prompt}</h2>
+            <SpeakButton
+              key={currentQuestion.id}
+              text={currentQuestion.prompt}
+              lang={currentQuestion.lang}
             />
-          ) : (
-            <p className="text-lg text-red-500">Dạng câu hỏi chưa được hỗ trợ</p>
-          )}
+          </div>
+          {currentQuestion.imageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={currentQuestion.imageUrl} alt="" className="max-h-60 object-contain" />
+          ) : null}
+
+          <div className="min-h-36 py-2 text-lg">
+            {PluginPlayer ? (
+              <PluginPlayer
+                content={currentQuestion.content}
+                value={responses[currentQuestion.id]}
+                disabled={isPending || isSkipping}
+                onChange={(val: unknown) => {
+                  setResponses((prev) => ({
+                    ...prev,
+                    [currentQuestion.id]: val,
+                  }));
+                }}
+              />
+            ) : (
+              <p className="text-lg text-red-500">Dạng câu hỏi chưa được hỗ trợ</p>
+            )}
+          </div>
         </div>
 
-        <div className="flex items-center justify-between gap-4 pt-4">
+        <div className="flex shrink-0 items-center justify-between gap-4 border-t-2 border-border bg-background px-4 py-3 sm:px-6">
           {currentIndex > 0 ? (
             <Button
               type="button"
