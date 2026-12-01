@@ -16,6 +16,7 @@ import {
 } from '@/plugins/kids-learning/question-bank';
 import {
   getQuestionPreview,
+  getQuestionPreviews,
   listQuestionsPage,
 } from '@/plugins/kids-learning/question-bank/server';
 import { getPlugin } from '@/plugins/kids-learning/question-types';
@@ -400,6 +401,50 @@ export async function getQuestionPreviewAction(
     const preview = await getQuestionPreview(parsed.data.questionId, scope);
     if (!preview) return { ok: false, error: 'Không tìm thấy câu hỏi' };
     return { ok: true, preview };
+  } catch (err) {
+    return { ok: false, error: unknownErrorMessage(err) };
+  }
+}
+
+const previewDraftQuizSchema = z.object({
+  questionIds: z.array(z.uuid()).min(1).max(200),
+  quizId: z.uuid().optional(),
+  area: z.enum(['admin', 'parent']),
+});
+
+/** Batch-loads previews for all questions in a draft quiz while enforcing scope and quiz membership. */
+export async function previewDraftQuizAction(input: {
+  questionIds: string[];
+  quizId?: string;
+  area: Area;
+}): Promise<{ ok: true; items: QuestionPreviewData[] } | { ok: false; error: string }> {
+  const user = await requireAnyPermission(AUTHOR_QUIZ);
+  const parsed = previewDraftQuizSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Danh sách câu không hợp lệ' };
+  }
+
+  const scope =
+    can(user, 'questions.manage') && parsed.data.area === 'admin' ? 'all' : 'systemOrMine';
+  try {
+    let allowIds: Set<string> | undefined;
+    if (parsed.data.quizId) {
+      const sb = await createClient();
+      const { data, error } = await sb
+        .from('quiz_questions')
+        .select('question_id')
+        .eq('quiz_id', parsed.data.quizId);
+      if (error) throw error;
+      allowIds = new Set((data ?? []).map((row) => row.question_id));
+    }
+
+    const items = await getQuestionPreviews(parsed.data.questionIds, scope, allowIds);
+    const uniqueRequested = new Set(parsed.data.questionIds).size;
+    const uniqueReturned = new Set(items.map((item) => item.id)).size;
+    if (uniqueReturned < uniqueRequested) {
+      return { ok: false, error: 'Có câu không xem được' };
+    }
+    return { ok: true, items };
   } catch (err) {
     return { ok: false, error: unknownErrorMessage(err) };
   }

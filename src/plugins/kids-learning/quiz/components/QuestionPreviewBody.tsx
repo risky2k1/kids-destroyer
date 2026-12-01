@@ -14,25 +14,15 @@ export type PreviewableQuestion = {
   answer: unknown;
 };
 
-function mcqAnswer(content: unknown, answer: unknown): string | null {
-  if (!content || !answer || typeof content !== 'object' || typeof answer !== 'object') return null;
-  if (!('options' in content) || !Array.isArray(content.options)) return null;
-  if (!('correct' in answer) || !Array.isArray(answer.correct)) return null;
-  const options: unknown[] = content.options;
-  const text = answer.correct
-    .filter((index): index is number => typeof index === 'number')
-    .map((index) => options[index])
-    .filter((option) => typeof option === 'string' && option.length > 0);
-  return text.length > 0 ? `Đáp án: ${text.join(', ')}` : null;
-}
-
 /** Shared read-only question preview body for QuizPreview and wizard dialogs. */
 export function QuestionPreviewBody({
   question,
   index,
+  points,
 }: {
   question: PreviewableQuestion;
   index?: number;
+  points?: number;
 }) {
   const plugin = getPlugin(question.type);
   const content = plugin?.contentSchema.safeParse(question.content);
@@ -54,10 +44,6 @@ export function QuestionPreviewBody({
         result: undefined;
       }>
     | undefined;
-  const mcq =
-    question.type === 'mcq' && content?.success && answer?.success
-      ? mcqAnswer(content.data, answer.data)
-      : null;
 
   return (
     <>
@@ -66,7 +52,10 @@ export function QuestionPreviewBody({
           {index !== undefined ? `${index + 1}. ` : ''}
           {question.prompt}
         </p>
-        <Badge variant="neutral">{difficultyLabel(question.difficulty)}</Badge>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <Badge variant="neutral">{difficultyLabel(question.difficulty)}</Badge>
+          {points !== undefined ? <Badge variant="neutral">{points} điểm</Badge> : null}
+        </div>
       </div>
       {question.imageUrl ? (
         // Storage host is not configured for next/image.
@@ -89,7 +78,6 @@ export function QuestionPreviewBody({
           result={undefined}
         />
       ) : null}
-      {mcq ? <p className="text-sm">{mcq}</p> : null}
     </>
   );
 }

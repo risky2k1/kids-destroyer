@@ -96,6 +96,13 @@ export function QuizWizard({
   const existingQuestionIds = items.map((item) => item.questionId);
   const activeStage = disabled ? 3 : step === 'info' ? 1 : step === 'review' ? 3 : 2;
   const hasTitle = title.trim().length > 0;
+  const dirty =
+    !quiz ||
+    title !== quiz.title ||
+    subjectId !== quiz.subjectId ||
+    gradeId !== quiz.gradeId ||
+    items.length !== quiz.items.length ||
+    items.some((item, index) => item.questionId !== quiz.items[index]?.questionId);
 
   const steps: { stage: 1 | 2 | 3; label: string; enabled: boolean; target: WizardStep }[] = [
     { stage: 1, label: '1. Thông tin', enabled: !disabled, target: 'info' },
@@ -150,6 +157,7 @@ export function QuizWizard({
       {disabled || step === 'review' ? (
         <QuizStepReview
           quizId={quiz?.id}
+          dirty={dirty}
           area={area}
           title={title}
           subjectId={subjectId}

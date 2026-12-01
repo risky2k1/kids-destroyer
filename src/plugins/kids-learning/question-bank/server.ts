@@ -5,6 +5,7 @@ export { QuestionEditView } from './QuestionEditView';
 export { PluginsView } from './PluginsView';
 export {
   getQuestionPreview,
+  getQuestionPreviews,
   listEnabledTypes,
   listQuestionsPage,
   type QuestionsPageResult,

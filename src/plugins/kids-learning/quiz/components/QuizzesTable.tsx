@@ -73,6 +73,7 @@ export function QuizzesTable({ rows, area = 'admin' }: { rows: Row[]; area?: Are
             >
               <QuizPreview
                 quizId={row.id}
+                title={row.title}
                 trigger={
                   <Button type="button" variant="neutral" size="xs" className="h-7">
                     Xem trước

@@ -184,6 +184,36 @@ export async function getQuestion(id: string, scope: 'all' | 'systemOrMine' = 'a
 
 export type QuestionDetail = NonNullable<Awaited<ReturnType<typeof getQuestion>>>;
 
+const PREVIEW_COLS =
+  'id, prompt, type, difficulty, origin, created_by, image_path, content, answer, topics!questions_topic_id_fkey(name)';
+
+type PreviewRow = {
+  id: string;
+  prompt: string;
+  type: string;
+  difficulty: string;
+  origin: string;
+  created_by: string;
+  image_path: string | null;
+  content: unknown;
+  answer: unknown;
+  topics: { name: string } | { name: string }[] | null;
+};
+
+function mapPreviewRow(row: PreviewRow): QuestionPreviewData {
+  return {
+    id: row.id,
+    prompt: row.prompt,
+    type: row.type,
+    typeName: getPlugin(row.type)?.name ?? row.type,
+    difficulty: parseDifficulty(row.difficulty),
+    topicName: oneName(row.topics),
+    imageUrl: questionImageUrl(row.image_path),
+    content: row.content,
+    answer: row.answer,
+  };
+}
+
 /** Fetches a single question's preview payload while enforcing scope visibility. */
 export async function getQuestionPreview(
   id: string,
@@ -199,9 +229,7 @@ export async function getQuestionPreview(
   }
   const { data, error } = await sb
     .from('questions')
-    .select(
-      'id, prompt, type, difficulty, origin, created_by, image_path, content, answer, topics!questions_topic_id_fkey(name)',
-    )
+    .select(PREVIEW_COLS)
     .eq('id', id)
     .maybeSingle();
   if (error) throw error;
@@ -209,17 +237,38 @@ export async function getQuestionPreview(
   if (!canReadQuestionInScope({ origin: data.origin, createdBy: data.created_by }, userId, scope)) {
     return null;
   }
-  return {
-    id: data.id,
-    prompt: data.prompt,
-    type: data.type,
-    typeName: getPlugin(data.type)?.name ?? data.type,
-    difficulty: parseDifficulty(data.difficulty),
-    topicName: oneName(data.topics),
-    imageUrl: questionImageUrl(data.image_path),
-    content: data.content,
-    answer: data.answer,
-  };
+  return mapPreviewRow(data as PreviewRow);
+}
+
+/** Batch-fetches question previews in input order, omitting missing or out-of-scope rows. */
+export async function getQuestionPreviews(
+  ids: string[],
+  scope: 'all' | 'systemOrMine',
+  allowIds?: ReadonlySet<string>,
+): Promise<QuestionPreviewData[]> {
+  const validIds = [...new Set(ids.filter((id) => uuid.safeParse(id).success))];
+  if (validIds.length === 0) return [];
+  const sb = await createClient();
+  let userId: string | null = null;
+  if (scope === 'systemOrMine') {
+    const { data: auth } = await sb.auth.getUser();
+    userId = auth.user?.id ?? null;
+  }
+  const { data, error } = await sb.from('questions').select(PREVIEW_COLS).in('id', validIds);
+  if (error) throw error;
+  const byId = new Map<string, QuestionPreviewData>();
+  for (const raw of (data ?? []) as PreviewRow[]) {
+    if (
+      allowIds?.has(raw.id) ||
+      canReadQuestionInScope({ origin: raw.origin, createdBy: raw.created_by }, userId, scope)
+    ) {
+      byId.set(raw.id, mapPreviewRow(raw));
+    }
+  }
+  return ids.flatMap((id) => {
+    const item = byId.get(id);
+    return item ? [item] : [];
+  });
 }
 
 export async function listEnabledTypes() {

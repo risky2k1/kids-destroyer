@@ -99,6 +99,7 @@ export function AssignForm({ quizzes, kids }: { quizzes: QuizOption[]; kids: Ass
             {quizId ? (
               <QuizPreview
                 quizId={quizId}
+                title={quizzes.find((quiz) => quiz.id === quizId)?.title ?? 'Xem trước đề'}
                 trigger={
                   <Button
                     type="button"

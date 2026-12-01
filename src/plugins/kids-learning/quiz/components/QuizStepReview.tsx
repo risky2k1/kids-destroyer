@@ -1,30 +1,24 @@
 'use client';
 
-import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
+import { useState, type Dispatch, type SetStateAction } from 'react';
 import { Eye, RefreshCw } from 'lucide-react';
 import { useActionToast } from '@/core/ui/useActionToast';
-import { difficultyLabel, type QuestionPreviewData } from '@/plugins/kids-learning/question-bank';
+import { difficultyLabel } from '@/plugins/kids-learning/question-bank';
 import { Badge } from '@/themes/neobrutal/ui/badge';
 import { Button } from '@/themes/neobrutal/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/themes/neobrutal/ui/dialog';
 import { toast } from '@/themes/neobrutal/ui/toast';
-import { getQuestionPreviewAction, saveQuiz, swapQuestionAction } from '../actions';
+import { previewDraftQuizAction, saveQuiz, swapQuestionAction } from '../actions';
 import type { Area } from '../lib/area';
 import { move } from '../lib/order';
 import { swapItemAt, type WizardItem } from '../lib/wizard';
-import { QuestionPreviewBody } from './QuestionPreviewBody';
-
-type PreviewTarget = { questionId: string; index: number } | null;
-type PreviewState =
-  | { status: 'loading' }
-  | { status: 'ready'; data: QuestionPreviewData }
-  | { status: 'error'; error: string };
+import { QuizPreview } from './QuizPreview';
 
 const rowBtn = 'h-7 border shadow-none hover:translate-x-0 hover:translate-y-0';
 
 /** Step 3: Reviews selected questions, reorders/swaps/scores items, and saves the quiz. */
 export function QuizStepReview({
   quizId,
+  dirty,
   area,
   title,
   subjectId,
@@ -39,6 +33,7 @@ export function QuizStepReview({
   onAddMore,
 }: {
   quizId?: string;
+  dirty: boolean;
   area: Area;
   title: string;
   subjectId: string;
@@ -55,29 +50,6 @@ export function QuizStepReview({
   const disabled = locked || readOnly;
   const [, formAction, pending] = useActionToast(saveQuiz, 'Đã lưu');
   const [swappingId, setSwappingId] = useState<string | null>(null);
-  const [previewTarget, setPreviewTarget] = useState<PreviewTarget>(null);
-  const [previewState, setPreviewState] = useState<PreviewState>({ status: 'loading' });
-
-  useEffect(() => {
-    if (!previewTarget) return;
-    let cancelled = false;
-    getQuestionPreviewAction(previewTarget.questionId, area)
-      .then((result) => {
-        if (cancelled) return;
-        setPreviewState(
-          result.ok
-            ? { status: 'ready', data: result.preview }
-            : { status: 'error', error: result.error },
-        );
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setPreviewState({ status: 'error', error: 'Không tải được xem trước câu hỏi, thử lại' });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [previewTarget, area]);
 
   async function handleSwap(item: WizardItem) {
     if (disabled || swappingId) return;
@@ -109,6 +81,31 @@ export function QuizStepReview({
   }
 
   const serializedItems = JSON.stringify(items.map(({ questionId }) => ({ questionId })));
+  const previewTitle = title.trim() || 'Xem trước đề';
+  const previewTrigger = (
+    <Button type="button" variant="neutral" size="sm" disabled={items.length === 0}>
+      <Eye />
+      Xem trước cả đề
+    </Button>
+  );
+  const wholePreview =
+    items.length === 0 ? (
+      previewTrigger
+    ) : quizId && (!dirty || disabled) ? (
+      <QuizPreview quizId={quizId} title={previewTitle} trigger={previewTrigger} />
+    ) : (
+      <QuizPreview
+        title={previewTitle}
+        load={() =>
+          previewDraftQuizAction({
+            questionIds: items.map((item) => item.questionId),
+            quizId,
+            area,
+          })
+        }
+        trigger={previewTrigger}
+      />
+    );
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-4">
@@ -141,11 +138,14 @@ export function QuizStepReview({
         <h2 className="text-sm font-heading">
           Câu trong đề · {items.length} câu · thang điểm 10
         </h2>
-        {!disabled ? (
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {!disabled ? (
             <Button type="button" variant="neutral" size="sm" onClick={onAddMore}>
               + Bốc / Tìm thêm
             </Button>
+          ) : null}
+          {wholePreview}
+          {!disabled ? (
             <form action={formAction}>
               {quizId ? <input type="hidden" name="id" value={quizId} /> : null}
               <input type="hidden" name="area" value={area} />
@@ -161,8 +161,8 @@ export function QuizStepReview({
                 {pending ? 'Đang lưu…' : 'Lưu đề'}
               </Button>
             </form>
-          </div>
-        ) : null}
+          ) : null}
+        </div>
       </div>
 
       {items.length === 0 ? (
@@ -193,19 +193,6 @@ export function QuizStepReview({
                   {difficultyLabel(item.difficulty)}
                 </Badge>
               </div>
-              <Button
-                type="button"
-                variant="neutral"
-                size="icon-xs"
-                className={`${rowBtn} w-7`}
-                aria-label={`Xem trước câu ${index + 1}`}
-                onClick={() => {
-                  setPreviewState({ status: 'loading' });
-                  setPreviewTarget({ questionId: item.questionId, index });
-                }}
-              >
-                <Eye className="size-3.5" />
-              </Button>
               {!disabled ? (
                 <>
                   <Button
@@ -258,30 +245,6 @@ export function QuizStepReview({
           ))}
         </ul>
       )}
-
-      <Dialog
-        open={previewTarget !== null}
-        onOpenChange={(open) => {
-          if (!open) setPreviewTarget(null);
-        }}
-      >
-        <DialogContent className="max-h-[80vh] overflow-y-auto sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>
-              {previewTarget ? `Xem trước câu ${previewTarget.index + 1}` : 'Xem trước'}
-            </DialogTitle>
-          </DialogHeader>
-          {previewState.status === 'loading' ? (
-            <p className="text-sm text-foreground/60">Đang tải…</p>
-          ) : previewState.status === 'error' ? (
-            <p className="text-sm text-red-600">{previewState.error}</p>
-          ) : (
-            <div className="flex flex-col gap-3">
-              <QuestionPreviewBody question={previewState.data} index={previewTarget?.index} />
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
