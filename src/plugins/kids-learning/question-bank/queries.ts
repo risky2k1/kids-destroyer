@@ -146,35 +146,6 @@ export async function listQuestionsPage(
   };
 }
 
-/** @deprecated Use `listQuestionsPage` instead; retained temporarily until QuizEditView switches in Task 6. */
-export async function listQuestions(filter: {
-  subjectId?: string;
-  gradeId?: string;
-  type?: string;
-  scope?: 'all' | 'systemOrMine';
-}): Promise<QuestionSummary[]> {
-  const sb = await createClient();
-  let query = sb
-    .from('questions')
-    .select(LIST)
-    .is('archived_at', null)
-    .order('created_at', { ascending: false });
-  if (filter.scope === 'systemOrMine') {
-    const { data: auth } = await sb.auth.getUser();
-    if (!auth.user) return [];
-    query = query.or(scopeFilter(auth.user.id));
-  }
-  if (filter.subjectId && uuid.safeParse(filter.subjectId).success) {
-    query = query.eq('subject_id', filter.subjectId);
-  }
-  if (filter.gradeId && uuid.safeParse(filter.gradeId).success) {
-    query = query.eq('grade_id', filter.gradeId);
-  }
-  if (filter.type) query = query.eq('type', filter.type);
-  const { data } = await query;
-  return ((data ?? []) as ListRow[]).map(mapListRow);
-}
-
 export async function getQuestion(id: string, scope: 'all' | 'systemOrMine' = 'all') {
   const sb = await createClient();
   let userId: string | null = null;
