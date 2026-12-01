@@ -13,3 +13,14 @@ export function parseDifficulty(value: string): Difficulty {
 export function difficultyLabel(value: string): string {
   return DIFFICULTIES.find((item) => item.id === value)?.label ?? 'Trung bình';
 }
+
+const DIFFICULTY_POINTS: Record<Difficulty, 1 | 2 | 3> = {
+  easy: 1,
+  medium: 2,
+  hard: 3,
+};
+
+/** Derives question weight from difficulty: easy 1, medium 2, hard 3. */
+export function pointsFor(difficulty: Difficulty): 1 | 2 | 3 {
+  return DIFFICULTY_POINTS[difficulty];
+}

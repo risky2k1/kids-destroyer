@@ -12,7 +12,7 @@ describe('quizInput', () => {
         title: ' Ôn tập ',
         subjectId,
         gradeId,
-        items: [{ questionId, points: 1 }],
+        items: [{ questionId }],
       }).title,
     ).toBe('Ôn tập');
   });
@@ -28,10 +28,7 @@ describe('quizInput', () => {
       title: 'Đề 1',
       subjectId,
       gradeId,
-      items: [
-        { questionId, points: 1 },
-        { questionId, points: 2 },
-      ],
+      items: [{ questionId }, { questionId }],
     });
     expect(parsed.success).toBe(false);
     if (!parsed.success)

@@ -7,7 +7,6 @@ import { difficultyLabel, type QuestionPreviewData } from '@/plugins/kids-learni
 import { Badge } from '@/themes/neobrutal/ui/badge';
 import { Button } from '@/themes/neobrutal/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/themes/neobrutal/ui/dialog';
-import { Input } from '@/themes/neobrutal/ui/input';
 import { toast } from '@/themes/neobrutal/ui/toast';
 import { getQuestionPreviewAction, saveQuiz, swapQuestionAction } from '../actions';
 import type { Area } from '../lib/area';
@@ -109,11 +108,7 @@ export function QuizStepReview({
     }
   }
 
-  const totalPoints = Number(items.reduce((sum, item) => sum + item.points, 0).toFixed(2));
-  const hasInvalidPoints = items.some((item) => !Number.isFinite(item.points) || item.points <= 0);
-  const serializedItems = JSON.stringify(
-    items.map(({ questionId, points }) => ({ questionId, points })),
-  );
+  const serializedItems = JSON.stringify(items.map(({ questionId }) => ({ questionId })));
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-4">
@@ -144,7 +139,7 @@ export function QuizStepReview({
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-sm font-heading">
-          Câu trong đề · {items.length} câu · Tổng {totalPoints} điểm
+          Câu trong đề · {items.length} câu · thang điểm 10
         </h2>
         {!disabled ? (
           <div className="flex flex-wrap items-center gap-2">
@@ -161,7 +156,7 @@ export function QuizStepReview({
               <Button
                 type="submit"
                 size="sm"
-                disabled={pending || items.length === 0 || !title.trim() || hasInvalidPoints}
+                disabled={pending || items.length === 0 || !title.trim()}
               >
                 {pending ? 'Đang lưu…' : 'Lưu đề'}
               </Button>
@@ -169,12 +164,6 @@ export function QuizStepReview({
           </div>
         ) : null}
       </div>
-
-      {hasInvalidPoints ? (
-        <p className="rounded-base border-2 border-red-600 bg-red-50 px-3 py-2 text-xs text-red-700">
-          Điểm mỗi câu phải lớn hơn 0.
-        </p>
-      ) : null}
 
       {items.length === 0 ? (
         <div className="flex flex-col items-start gap-3 rounded-base border-2 border-border bg-secondary-background p-6">
@@ -204,26 +193,6 @@ export function QuizStepReview({
                   {difficultyLabel(item.difficulty)}
                 </Badge>
               </div>
-              <Input
-                type="number"
-                step={0.5}
-                min={0.5}
-                aria-invalid={!Number.isFinite(item.points) || item.points <= 0}
-                value={item.points === 0 ? '' : item.points}
-                aria-label={`Điểm câu ${index + 1}`}
-                disabled={disabled}
-                className={`h-8 w-20 shrink-0 text-xs ${
-                  !Number.isFinite(item.points) || item.points <= 0 ? 'border-red-600' : ''
-                }`}
-                onChange={(event) => {
-                  const raw = event.target.value;
-                  const points = raw === '' ? 0 : Number(raw);
-                  if (!Number.isFinite(points) || points < 0) return;
-                  onItemsChange((current) =>
-                    current.map((row, i) => (i === index ? { ...row, points } : row)),
-                  );
-                }}
-              />
               <Button
                 type="button"
                 variant="neutral"

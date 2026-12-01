@@ -42,7 +42,6 @@ function createRule(seq: number): AutoPickRule {
     type: null,
     difficulty: null,
     count: 5,
-    points: 1,
   };
 }
 
@@ -218,12 +217,7 @@ export function QuizStepAutoPick({
     ({ rule, av }) => av.status === 'ready' && rule.count > av.count,
   );
   const anyInvalidInput = rules.some(
-    (rule) =>
-      !Number.isInteger(rule.count) ||
-      rule.count < 1 ||
-      rule.count > 50 ||
-      !Number.isFinite(rule.points) ||
-      rule.points <= 0,
+    (rule) => !Number.isInteger(rule.count) || rule.count < 1 || rule.count > 50,
   );
   const canSubmit = !submitting && !anyLoading && !anyInsufficient && !anyInvalidInput;
 

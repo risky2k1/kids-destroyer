@@ -32,7 +32,6 @@ function toWizardItem(row: QuestionSummary): WizardItem {
     typeName: row.typeName,
     topicId: row.topicId,
     difficulty: row.difficulty,
-    points: 1,
   };
 }
 

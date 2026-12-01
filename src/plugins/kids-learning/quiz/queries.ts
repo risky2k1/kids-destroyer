@@ -9,7 +9,7 @@ const LIST =
   'id, title, origin, created_by, subjects!quizzes_subject_id_fkey(name), grades!quizzes_grade_id_fkey(name), quiz_questions(points)';
 
 const DETAIL =
-  'id, title, subject_id, grade_id, created_by, quiz_questions(position, points, question_id, questions!quiz_questions_question_id_fkey(prompt, type, topic_id, difficulty))';
+  'id, title, subject_id, grade_id, created_by, quiz_questions(position, question_id, questions!quiz_questions_question_id_fkey(prompt, type, topic_id, difficulty))';
 
 type Named = { name: string } | { name: string }[] | null;
 
@@ -80,7 +80,6 @@ type DetailRow = {
   quiz_questions:
     | {
         position: number;
-        points: number;
         question_id: string;
         questions: QuestionRel;
       }[]
@@ -112,7 +111,6 @@ export async function getQuiz(id: string) {
           typeName: getPlugin(question.type)?.name ?? question.type,
           topicId: question.topic_id,
           difficulty: parseDifficulty(question.difficulty),
-          points: Number(item.points),
         },
       ];
     });

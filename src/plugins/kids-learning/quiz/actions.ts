@@ -22,6 +22,7 @@ import { getPlugin } from '@/plugins/kids-learning/question-types';
 import { AUTHOR_QUIZ, type Area, areaPaths, readArea } from './lib/area';
 import { quizErrorMessage } from './lib/errors';
 import { isQuizLocked } from './lib/lock';
+import { itemsWithPoints } from './lib/points';
 import { quizInput, type QuizInput } from './lib/schemas';
 import {
   autoPickRequestSchema,
@@ -54,7 +55,7 @@ function readInput(fd: FormData) {
 async function replaceItems(
   sb: Awaited<ReturnType<typeof createClient>>,
   quizId: string,
-  items: QuizInput['items'],
+  items: { questionId: string; points: number }[],
 ): Promise<ActionState | null> {
   const deleted = await sb.from('quiz_questions').delete().eq('quiz_id', quizId);
   if (deleted.error) return { ok: false, error: quizErrorMessage(deleted.error) };
@@ -73,21 +74,25 @@ async function replaceItems(
 async function questionsMatch(
   sb: Awaited<ReturnType<typeof createClient>>,
   data: QuizInput,
-): Promise<string | null> {
+): Promise<
+  { ok: true; items: { questionId: string; points: number }[] } | { ok: false; error: string }
+> {
   const ids = data.items.map((item) => item.questionId);
   const { data: rows, error } = await sb
     .from('questions')
-    .select('id, subject_id, grade_id, archived_at')
+    .select('id, subject_id, grade_id, archived_at, difficulty')
     .in('id', ids);
-  if (error) return quizErrorMessage(error);
-  if ((rows ?? []).length !== ids.length) return 'Có câu không còn trong ngân hàng';
+  if (error) return { ok: false, error: quizErrorMessage(error) };
+  if ((rows ?? []).length !== ids.length)
+    return { ok: false, error: 'Có câu không còn trong ngân hàng' };
   const mismatch = (rows ?? []).some(
     (row) =>
       row.archived_at !== null ||
       row.subject_id !== data.subjectId ||
       row.grade_id !== data.gradeId,
   );
-  return mismatch ? 'Câu không cùng môn và lớp với đề' : null;
+  if (mismatch) return { ok: false, error: 'Câu không cùng môn và lớp với đề' };
+  return { ok: true, items: itemsWithPoints(rows ?? [], ids) };
 }
 
 const OWN_ROW = 'Bạn chỉ sửa được đề/câu của mình';
@@ -116,8 +121,8 @@ export async function saveQuiz(_: ActionState, fd: FormData): Promise<ActionStat
   const parsed = readInput(fd);
   if (!parsed.ok) return { ok: false, error: parsed.error };
   const sb = await createClient();
-  const mismatch = await questionsMatch(sb, parsed.data);
-  if (mismatch) return { ok: false, error: mismatch };
+  const match = await questionsMatch(sb, parsed.data);
+  if (!match.ok) return { ok: false, error: match.error };
   const row = {
     title: parsed.data.title,
     subject_id: parsed.data.subjectId,
@@ -129,7 +134,7 @@ export async function saveQuiz(_: ActionState, fd: FormData): Promise<ActionStat
     const created = await sb.from('quizzes').insert(row).select('id').single();
     if (created.error || !created.data)
       return { ok: false, error: quizErrorMessage(created.error) };
-    const failed = await replaceItems(sb, created.data.id, parsed.data.items);
+    const failed = await replaceItems(sb, created.data.id, match.items);
     if (failed) {
       await sb.from('quizzes').delete().eq('id', created.data.id);
       return failed;
@@ -144,7 +149,7 @@ export async function saveQuiz(_: ActionState, fd: FormData): Promise<ActionStat
   const updated = await sb.from('quizzes').update(row).eq('id', id.data).select('id');
   if (updated.error) return { ok: false, error: quizErrorMessage(updated.error) };
   if ((updated.data ?? []).length === 0) return { ok: false, error: OWN_ROW };
-  const failed = await replaceItems(sb, id.data, parsed.data.items);
+  const failed = await replaceItems(sb, id.data, match.items);
   if (failed) return failed;
   refresh(fd, id.data);
   return { ok: true };
@@ -208,10 +213,13 @@ function clampWizardScope(user: Principal, scope: WizardScope): WizardScope {
   return scope === 'all' || scope === 'parent' ? 'systemOrMine' : scope;
 }
 
-function mapPickedRow(
-  row: { id: string; prompt: string; type: string; difficulty: string; topic_id: string | null },
-  points: number,
-): WizardItem {
+function mapPickedRow(row: {
+  id: string;
+  prompt: string;
+  type: string;
+  difficulty: string;
+  topic_id: string | null;
+}): WizardItem {
   return {
     questionId: row.id,
     prompt: row.prompt,
@@ -219,7 +227,6 @@ function mapPickedRow(
     typeName: getPlugin(row.type)?.name ?? row.type,
     topicId: row.topic_id ?? null,
     difficulty: parseDifficulty(row.difficulty),
-    points,
   };
 }
 
@@ -300,7 +307,7 @@ export async function pickAutoQuestionsAction(
       };
     }
 
-    const mapped = rows.map((row) => mapPickedRow(row, rule.points));
+    const mapped = rows.map((row) => mapPickedRow(row));
     pickedByRuleIndex.set(index, mapped);
     for (const row of rows) accumulatedExclude.push(row.id);
   }
@@ -439,5 +446,5 @@ export async function swapQuestionAction(input: {
 
   const row = (data ?? [])[0];
   if (!row) return { ok: false, error: 'Không còn câu khác cùng điều kiện' };
-  return { ok: true, item: mapPickedRow(row, 1) };
+  return { ok: true, item: mapPickedRow(row) };
 }

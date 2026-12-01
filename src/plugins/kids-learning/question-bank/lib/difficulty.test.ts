@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DIFFICULTIES, difficultyLabel, parseDifficulty } from './difficulty';
+import { DIFFICULTIES, difficultyLabel, parseDifficulty, pointsFor } from './difficulty';
 
 describe('difficulty', () => {
   it('exposes the three difficulty levels in order', () => {
@@ -27,5 +27,11 @@ describe('difficulty', () => {
     expect(parseDifficulty('hard')).toBe('hard');
     expect(parseDifficulty('extreme')).toBe('medium');
     expect(parseDifficulty('')).toBe('medium');
+  });
+
+  it('derives points from difficulty (easy 1, medium 2, hard 3)', () => {
+    expect(pointsFor('easy')).toBe(1);
+    expect(pointsFor('medium')).toBe(2);
+    expect(pointsFor('hard')).toBe(3);
   });
 });

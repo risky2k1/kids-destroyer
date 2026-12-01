@@ -38,10 +38,9 @@ export function AutoPickRuleRow({
 }) {
   const insufficient = availability.status === 'ready' && rule.count > availability.count;
   const invalidCount = !Number.isInteger(rule.count) || rule.count < 1 || rule.count > 50;
-  const invalidPoints = !Number.isFinite(rule.points) || rule.points <= 0;
 
   return (
-    <div className="grid items-end gap-2 rounded-base border-2 border-border/20 bg-background p-3 md:grid-cols-[1.2fr_1fr_0.9fr_5.5rem_5.5rem_auto_auto]">
+    <div className="grid items-end gap-2 rounded-base border-2 border-border/20 bg-background p-3 md:grid-cols-[1.2fr_1fr_0.9fr_5.5rem_auto_auto]">
       <div className="flex flex-col gap-1">
         <Label htmlFor={`rule-topic-${rule.id}`} className="text-xs">
           Chủ đề ({index + 1})
@@ -126,30 +125,6 @@ export function AutoPickRuleRow({
         />
       </div>
 
-      <div className="flex flex-col gap-1">
-        <Label htmlFor={`rule-points-${rule.id}`} className="text-xs">
-          Điểm/câu
-        </Label>
-        <Input
-          id={`rule-points-${rule.id}`}
-          type="number"
-          min={0.5}
-          step={0.5}
-          aria-invalid={invalidPoints}
-          value={rule.points === 0 ? '' : rule.points}
-          className={`h-8 text-xs ${invalidPoints ? 'border-red-600' : ''}`}
-          onChange={(event) => {
-            const raw = event.target.value;
-            if (raw === '') {
-              onChange({ points: 0 });
-              return;
-            }
-            const parsed = Number(raw);
-            if (Number.isFinite(parsed)) onChange({ points: parsed });
-          }}
-        />
-      </div>
-
       <div className="flex h-8 items-center gap-1.5">
         {availability.status === 'loading' ? (
           <Badge variant="neutral">Đang đếm…</Badge>
@@ -182,11 +157,10 @@ export function AutoPickRuleRow({
         <Trash2 className="size-3.5" />
       </Button>
 
-      {availability.status === 'error' || invalidCount || invalidPoints ? (
+      {availability.status === 'error' || invalidCount ? (
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-red-600 md:col-span-full">
           {availability.status === 'error' ? <span>{availability.error}</span> : null}
           {invalidCount ? <span>Số lượng phải từ 1 đến 50.</span> : null}
-          {invalidPoints ? <span>Điểm/câu phải lớn hơn 0.</span> : null}
         </div>
       ) : null}
     </div>

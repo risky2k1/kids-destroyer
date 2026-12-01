@@ -9,7 +9,6 @@ export const quizInput = z
       .array(
         z.object({
           questionId: z.uuid(),
-          points: z.number().positive(),
         }),
       )
       .min(1, 'Đề cần ít nhất 1 câu'),

@@ -8,7 +8,6 @@ export type WizardItem = {
   typeName: string;
   topicId: string | null;
   difficulty: Difficulty;
-  points: number;
 };
 
 export type AutoPickRule = {
@@ -17,7 +16,6 @@ export type AutoPickRule = {
   type: string | null;
   difficulty: Difficulty | null;
   count: number;
-  points: number;
 };
 
 export const wizardScopeSchema = z.enum(['all', 'system', 'parent', 'systemOrMine', 'mine']);
@@ -31,7 +29,6 @@ export const autoPickRuleSchema = z.object({
   type: z.string().min(1).nullable(),
   difficulty: difficultySchema.nullable(),
   count: z.number().int().min(1, 'Số câu tối thiểu là 1').max(50, 'Tối đa 50 câu mỗi dòng'),
-  points: z.number().positive('Điểm phải lớn hơn 0'),
 });
 
 export const autoPickRequestSchema = z.object({
@@ -96,7 +93,7 @@ export function appendUniqueItems(current: WizardItem[], incoming: WizardItem[])
   return added.length === 0 ? current : [...current, ...added];
 }
 
-/** Replaces the item at index while preserving the slot's points; ignores out-of-bounds index. */
+/** Replaces the item at index; ignores out-of-bounds index. */
 export function swapItemAt(
   current: WizardItem[],
   index: number,
@@ -104,6 +101,6 @@ export function swapItemAt(
 ): WizardItem[] {
   if (!Number.isInteger(index) || index < 0 || index >= current.length) return current;
   const next = current.slice();
-  next[index] = { ...replacement, points: current[index].points };
+  next[index] = replacement;
   return next;
 }

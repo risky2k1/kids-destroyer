@@ -1,5 +1,11 @@
 export { QuestionImageField } from './components/QuestionImageField';
-export { DIFFICULTIES, difficultyLabel, parseDifficulty, type Difficulty } from './lib/difficulty';
+export {
+  DIFFICULTIES,
+  difficultyLabel,
+  parseDifficulty,
+  pointsFor,
+  type Difficulty,
+} from './lib/difficulty';
 export {
   DEFAULT_PAGE_SIZE,
   buildQuestionFilterQuery,

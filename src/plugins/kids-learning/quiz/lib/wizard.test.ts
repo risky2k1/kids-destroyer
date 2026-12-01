@@ -13,7 +13,7 @@ const UUID_1 = '11111111-1111-4111-8111-111111111111';
 const UUID_2 = '22222222-2222-4222-8222-222222222222';
 const UUID_3 = '33333333-3333-4333-8333-333333333333';
 
-function makeItem(id: string, points = 1): WizardItem {
+function makeItem(id: string): WizardItem {
   return {
     questionId: id,
     prompt: `Prompt ${id}`,
@@ -21,7 +21,6 @@ function makeItem(id: string, points = 1): WizardItem {
     typeName: 'Trắc nghiệm',
     topicId: null,
     difficulty: 'medium',
-    points,
   };
 }
 
@@ -109,18 +108,18 @@ describe('appendUniqueItems', () => {
 });
 
 describe('swapItemAt', () => {
-  it('replaces the item at index while preserving original points and not mutating current', () => {
-    const original = [makeItem(UUID_1, 2), makeItem(UUID_2, 5)];
-    const replacement = makeItem(UUID_3, 1);
+  it('replaces the item at index without mutating current', () => {
+    const original = [makeItem(UUID_1), makeItem(UUID_2)];
+    const replacement = makeItem(UUID_3);
 
     const result = swapItemAt(original, 1, replacement);
-    expect(result).toEqual([original[0], { ...replacement, points: 5 }]);
+    expect(result).toEqual([original[0], replacement]);
     expect(original[1].questionId).toBe(UUID_2);
   });
 
   it('ignores out-of-bounds indices', () => {
-    const original = [makeItem(UUID_1, 2)];
-    const replacement = makeItem(UUID_3, 1);
+    const original = [makeItem(UUID_1)];
+    const replacement = makeItem(UUID_3);
 
     expect(swapItemAt(original, -1, replacement)).toBe(original);
     expect(swapItemAt(original, 1, replacement)).toBe(original);
@@ -135,7 +134,6 @@ describe('autoPickRequestSchema', () => {
     type: 'mcq',
     difficulty: 'medium' as const,
     count: 5,
-    points: 1,
   };
 
   const validRequest = {
