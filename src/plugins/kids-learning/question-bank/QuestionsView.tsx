@@ -7,27 +7,22 @@ import { getPlugin, PLUGIN_IDS } from '@/plugins/kids-learning/question-types';
 import { buttonVariants } from '@/themes/neobrutal/ui/button';
 import { QuestionFilters } from './components/QuestionFilters';
 import { QuestionsTable } from './components/QuestionsTable';
-import { listQuestions } from './queries';
+import type { QuestionPageFilter } from './lib/filters';
+import { listQuestionsPage } from './queries';
 
 const hardShadow = 'shadow-[2px_2px_0_0_var(--color-border)]';
 
 export async function QuestionsView({
-  subject,
-  grade,
-  type,
+  filter,
   area = 'admin',
 }: {
-  subject: string;
-  grade: string;
-  type: string;
+  filter: QuestionPageFilter;
   area?: 'admin' | 'parent';
 }) {
   const root = area === 'parent' ? PATHS.parent : PATHS.admin;
-  const [questions, catalog] = await Promise.all([
-    listQuestions({
-      subjectId: subject || undefined,
-      gradeId: grade || undefined,
-      type: type || undefined,
+  const [pageResult, catalog] = await Promise.all([
+    listQuestionsPage({
+      ...filter,
       scope: area === 'parent' ? 'systemOrMine' : 'all',
     }),
     listCatalog(),
@@ -36,6 +31,17 @@ export async function QuestionsView({
     const plugin = getPlugin(id);
     return plugin ? [{ id, name: plugin.name }] : [];
   });
+  const topics = catalog.topics.map((topic) => ({
+    id: topic.id,
+    name: topic.name,
+    subjectId: topic.subject_id,
+    gradeId: topic.grade_id,
+  }));
+  const activeFilter: QuestionPageFilter = {
+    ...filter,
+    page: pageResult.page,
+  };
+
   return (
     <>
       <PageHeader
@@ -51,20 +57,31 @@ export async function QuestionsView({
         }
       />
       <QuestionsTable
-        rows={questions}
+        rows={pageResult.rows}
+        total={pageResult.total}
+        page={pageResult.page}
+        totalPages={pageResult.totalPages}
+        filter={activeFilter}
+        topics={topics}
         area={area}
         header={
           <>
             <QuestionFilters
               subjects={catalog.subjects}
               grades={catalog.grades}
+              topics={topics}
               types={types}
-              subject={subject}
-              grade={grade}
-              type={type}
+              q={filter.q}
+              subject={filter.subjectId}
+              grade={filter.gradeId}
+              topic={filter.topicId}
+              type={filter.type}
+              difficulty={filter.difficulty}
+              origin={filter.origin}
+              area={area}
               listPath={root.questions}
             />
-            <span className="text-foreground/60">· {questions.length}</span>
+            <span className="text-foreground/60">· {pageResult.total}</span>
           </>
         }
       />

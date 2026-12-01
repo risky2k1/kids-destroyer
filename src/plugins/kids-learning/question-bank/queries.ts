@@ -112,7 +112,10 @@ export async function listQuestionsPage(
       query = query.ilike('prompt', `%${escapeLikePattern(trimmedQuery)}%`);
     }
 
-    return query.order('created_at', { ascending: false }).range(from, to);
+    return query
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .range(from, to);
   };
 
   const { data, count, error } = await buildPageQuery(requestedPage);

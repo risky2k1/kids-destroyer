@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { filterEligibleQuestionIds } from '@/plugins/kids-learning/question-bank/lib/bulk';
 import { adminClient, anonClient, seedTwoFamilies } from './db';
 
 let s: Awaited<ReturnType<typeof seedTwoFamilies>>;
@@ -405,5 +406,315 @@ describe('question bank scale migration & RPCs', () => {
       const uniqueIds = new Set(picked.data!.map((r) => r.id));
       expect(uniqueIds.size).toBe(50);
     }
+  });
+});
+
+describe('bulk question update DB rules', () => {
+  let sub1Id = '';
+  let sub2Id = '';
+  let grade1Id = '';
+  let topicSub1Id = '';
+  let ownUnlockedId = '';
+  let ownOtherSubId = '';
+  let ownLockedId = '';
+  let ownArchivedId = '';
+  let otherParentId = '';
+  let sysUnlockedId = '';
+
+  beforeAll(async () => {
+    const admin = adminClient();
+    const run = Math.random().toString(36).slice(2, 8);
+
+    const [sub1, sub2, grd] = await Promise.all([
+      admin
+        .from('subjects')
+        .insert({ name: `BulkActSub1-${run}`, sort: 101 })
+        .select('id')
+        .single(),
+      admin
+        .from('subjects')
+        .insert({ name: `BulkActSub2-${run}`, sort: 102 })
+        .select('id')
+        .single(),
+      admin
+        .from('grades')
+        .insert({ name: `BulkActGrd-${run}`, sort: 101 })
+        .select('id')
+        .single(),
+    ]);
+    if (sub1.error) throw sub1.error;
+    if (sub2.error) throw sub2.error;
+    if (grd.error) throw grd.error;
+    sub1Id = sub1.data.id;
+    sub2Id = sub2.data.id;
+    grade1Id = grd.data.id;
+
+    const topic = await admin
+      .from('topics')
+      .insert({ subject_id: sub1Id, grade_id: grade1Id, name: `BulkTopic-${run}` })
+      .select('id')
+      .single();
+    if (topic.error) throw topic.error;
+    topicSub1Id = topic.data.id;
+
+    const [qOwn1, qOwnOtherSub, qOwnLocked, qOwnArchived, qOtherParent, qSys] = await Promise.all([
+      s.parentA.client
+        .from('questions')
+        .insert({
+          type: 'mcq',
+          subject_id: sub1Id,
+          grade_id: grade1Id,
+          difficulty: 'easy',
+          prompt: 'bulk own unlocked',
+        })
+        .select('id')
+        .single(),
+      s.parentA.client
+        .from('questions')
+        .insert({
+          type: 'mcq',
+          subject_id: sub2Id,
+          grade_id: grade1Id,
+          difficulty: 'easy',
+          prompt: 'bulk own other subject',
+        })
+        .select('id')
+        .single(),
+      s.parentA.client
+        .from('questions')
+        .insert({
+          type: 'mcq',
+          subject_id: sub1Id,
+          grade_id: grade1Id,
+          difficulty: 'easy',
+          prompt: 'bulk own locked',
+        })
+        .select('id')
+        .single(),
+      s.parentA.client
+        .from('questions')
+        .insert({
+          type: 'mcq',
+          subject_id: sub1Id,
+          grade_id: grade1Id,
+          difficulty: 'easy',
+          prompt: 'bulk own archived',
+          archived_at: new Date().toISOString(),
+        })
+        .select('id')
+        .single(),
+      s.parentB.client
+        .from('questions')
+        .insert({
+          type: 'mcq',
+          subject_id: sub1Id,
+          grade_id: grade1Id,
+          difficulty: 'easy',
+          prompt: 'bulk other parent',
+        })
+        .select('id')
+        .single(),
+      s.admin.client
+        .from('questions')
+        .insert({
+          type: 'mcq',
+          subject_id: sub1Id,
+          grade_id: grade1Id,
+          difficulty: 'easy',
+          prompt: 'bulk sys unlocked',
+        })
+        .select('id')
+        .single(),
+    ]);
+    for (const res of [qOwn1, qOwnOtherSub, qOwnLocked, qOwnArchived, qOtherParent, qSys]) {
+      if (res.error) throw res.error;
+    }
+
+    ownUnlockedId = qOwn1.data!.id;
+    ownOtherSubId = qOwnOtherSub.data!.id;
+    ownLockedId = qOwnLocked.data!.id;
+    ownArchivedId = qOwnArchived.data!.id;
+    otherParentId = qOtherParent.data!.id;
+    sysUnlockedId = qSys.data!.id;
+
+    // Lock ownLockedId by attaching it to an assigned quiz
+    const quiz = await s.parentA.client
+      .from('quizzes')
+      .insert({ title: `BulkLockedQuiz-${run}`, subject_id: sub1Id, grade_id: grade1Id })
+      .select('id')
+      .single();
+    if (quiz.error) throw quiz.error;
+
+    const link = await s.parentA.client.from('quiz_questions').insert({
+      quiz_id: quiz.data.id,
+      question_id: ownLockedId,
+      position: 0,
+    });
+    if (link.error) throw link.error;
+
+    const assign = await s.parentA.client
+      .from('assignments')
+      .insert({ quiz_id: quiz.data.id, kid_id: s.kidA });
+    if (assign.error) throw assign.error;
+  });
+
+  it('skips locked, archived, and non-owned questions for parent while updating own unlocked', async () => {
+    const requestedIds = [ownUnlockedId, ownLockedId, ownArchivedId, otherParentId, sysUnlockedId];
+    const { data: rows, error } = await s.parentA.client
+      .from('questions')
+      .select('id, subject_id, grade_id, created_by, archived_at')
+      .in('id', requestedIds);
+    expect(error).toBeNull();
+
+    const lockChecks = await Promise.all(
+      (rows ?? []).map(async (r) => {
+        const res = await s.parentA.client.rpc('question_in_use', { p_question_id: r.id });
+        if (res.error) throw res.error;
+        return [r.id, res.data === true] as const;
+      }),
+    );
+    const lockedIds = new Set(lockChecks.filter(([, locked]) => locked).map(([id]) => id));
+    expect(lockedIds.has(ownLockedId)).toBe(true);
+    expect(lockedIds.has(ownUnlockedId)).toBe(false);
+
+    const eligible = filterEligibleQuestionIds({
+      requestedIds,
+      rows: (rows ?? []).map((r) => ({
+        id: r.id,
+        subjectId: r.subject_id,
+        gradeId: r.grade_id,
+        createdBy: r.created_by,
+        archivedAt: r.archived_at,
+      })),
+      userId: s.parentA.id,
+      canManage: false,
+      lockedIds,
+      op: 'difficulty',
+    });
+    expect(eligible).toEqual([ownUnlockedId]);
+
+    const upd = await s.parentA.client
+      .from('questions')
+      .update({ difficulty: 'hard' })
+      .in('id', eligible)
+      .select('id, difficulty');
+    expect(upd.error).toBeNull();
+    expect(upd.data).toEqual([{ id: ownUnlockedId, difficulty: 'hard' }]);
+
+    // RLS also blocks parentA from updating parentB or system questions directly
+    const rlsBlocked = await s.parentA.client
+      .from('questions')
+      .update({ difficulty: 'hard' })
+      .in('id', [otherParentId, sysUnlockedId])
+      .select('id');
+    expect(rlsBlocked.data ?? []).toEqual([]);
+  });
+
+  it('enforces topic subject_id and grade_id match on bulk topic update and allows clearing topic', async () => {
+    const requestedIds = [ownUnlockedId, ownOtherSubId];
+    const [{ data: rows }, { data: topicRow }] = await Promise.all([
+      s.parentA.client
+        .from('questions')
+        .select('id, subject_id, grade_id, created_by, archived_at')
+        .in('id', requestedIds),
+      s.parentA.client.from('topics').select('subject_id, grade_id').eq('id', topicSub1Id).single(),
+    ]);
+
+    const eligibleForTopic = filterEligibleQuestionIds({
+      requestedIds,
+      rows: (rows ?? []).map((r) => ({
+        id: r.id,
+        subjectId: r.subject_id,
+        gradeId: r.grade_id,
+        createdBy: r.created_by,
+        archivedAt: r.archived_at,
+      })),
+      userId: s.parentA.id,
+      canManage: false,
+      lockedIds: new Set(),
+      op: 'topic',
+      targetTopic: topicRow ? { subjectId: topicRow.subject_id, gradeId: topicRow.grade_id } : null,
+    });
+    expect(eligibleForTopic).toEqual([ownUnlockedId]);
+
+    const updTopic = await s.parentA.client
+      .from('questions')
+      .update({ topic_id: topicSub1Id })
+      .in('id', eligibleForTopic)
+      .select('id, topic_id');
+    expect(updTopic.error).toBeNull();
+    expect(updTopic.data).toEqual([{ id: ownUnlockedId, topic_id: topicSub1Id }]);
+
+    // Clear topic (topicId = null) applies to both matching and non-matching subjects
+    const eligibleForClear = filterEligibleQuestionIds({
+      requestedIds,
+      rows: (rows ?? []).map((r) => ({
+        id: r.id,
+        subjectId: r.subject_id,
+        gradeId: r.grade_id,
+        createdBy: r.created_by,
+        archivedAt: r.archived_at,
+      })),
+      userId: s.parentA.id,
+      canManage: false,
+      lockedIds: new Set(),
+      op: 'topic',
+      targetTopic: null,
+    });
+    expect(eligibleForClear).toEqual([ownUnlockedId, ownOtherSubId]);
+
+    const cleared = await s.parentA.client
+      .from('questions')
+      .update({ topic_id: null })
+      .in('id', eligibleForClear)
+      .select('id, topic_id');
+    expect(cleared.error).toBeNull();
+    expect(cleared.data).toHaveLength(2);
+    expect(cleared.data?.every((r) => r.topic_id === null)).toBe(true);
+  });
+
+  it('allows admin (questions.manage) to batch update unlocked system and parent questions while skipping locked', async () => {
+    const requestedIds = [sysUnlockedId, otherParentId, ownLockedId];
+    const { data: rows, error } = await s.admin.client
+      .from('questions')
+      .select('id, subject_id, grade_id, created_by, archived_at')
+      .in('id', requestedIds);
+    expect(error).toBeNull();
+
+    const lockChecks = await Promise.all(
+      (rows ?? []).map(async (r) => {
+        const res = await s.admin.client.rpc('question_in_use', { p_question_id: r.id });
+        if (res.error) throw res.error;
+        return [r.id, res.data === true] as const;
+      }),
+    );
+    const lockedIds = new Set(lockChecks.filter(([, locked]) => locked).map(([id]) => id));
+    expect(lockedIds.has(ownLockedId)).toBe(true);
+
+    const eligible = filterEligibleQuestionIds({
+      requestedIds,
+      rows: (rows ?? []).map((r) => ({
+        id: r.id,
+        subjectId: r.subject_id,
+        gradeId: r.grade_id,
+        createdBy: r.created_by,
+        archivedAt: r.archived_at,
+      })),
+      userId: s.admin.id,
+      canManage: true,
+      lockedIds,
+      op: 'archive',
+    });
+    expect(eligible).toEqual([sysUnlockedId, otherParentId]);
+
+    const archivedAt = new Date().toISOString();
+    const archived = await s.admin.client
+      .from('questions')
+      .update({ archived_at: archivedAt })
+      .in('id', eligible)
+      .select('id, archived_at');
+    expect(archived.error).toBeNull();
+    expect(archived.data).toHaveLength(2);
+    expect(archived.data?.every((r) => r.archived_at !== null)).toBe(true);
   });
 });
