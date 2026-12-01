@@ -4,6 +4,7 @@ import { getCurrentKid } from '@/plugins/kids-learning/family';
 import { Badge } from '@/themes/neobrutal/ui/badge';
 import { Button } from '@/themes/neobrutal/ui/button';
 import { listKidAssignments } from './kidQueries';
+import { isOverdue } from './lib/status';
 
 function formatDate(iso: string): string {
   const d = new Date(iso);
@@ -24,7 +25,7 @@ export async function KidAssignmentsView() {
     });
 
   const completed = assignments.filter((a) => a.step === 'done');
-  const now = new Date();
+  const nowMs = new Date().getTime();
 
   return (
     <div className="flex flex-col gap-8 py-2">
@@ -53,7 +54,7 @@ export async function KidAssignmentsView() {
         ) : (
           <div className="flex flex-col gap-4">
             {pending.map((a) => {
-              const isOverdue = a.dueAt ? new Date(a.dueAt) < now : false;
+              const overdue = isOverdue(a.dueAt, 'assigned', nowMs);
               const isRetry = a.step === 'play2';
 
               return (
@@ -65,12 +66,12 @@ export async function KidAssignmentsView() {
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-2xl font-bold">{a.quizTitle}</span>
                       {isRetry && (
-                        <Badge className="bg-chart-4/30 px-2 py-0.5 text-sm font-bold">
+                        <Badge variant="info" className="px-2 py-0.5 text-sm font-bold">
                           Làm lại câu sai
                         </Badge>
                       )}
-                      {isOverdue && (
-                        <Badge className="border-red-500 bg-red-100 text-sm font-bold text-red-700">
+                      {overdue && (
+                        <Badge variant="danger" className="text-sm font-bold">
                           Quá hạn
                         </Badge>
                       )}

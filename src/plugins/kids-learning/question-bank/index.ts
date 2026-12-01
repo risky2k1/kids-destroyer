@@ -2,6 +2,7 @@ export { QuestionImageField } from './components/QuestionImageField';
 export {
   DIFFICULTIES,
   difficultyLabel,
+  difficultyTone,
   parseDifficulty,
   pointsFor,
   type Difficulty,

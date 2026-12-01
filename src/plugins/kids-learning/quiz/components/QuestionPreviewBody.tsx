@@ -1,7 +1,11 @@
 'use client';
 
 import type { ComponentType } from 'react';
-import { difficultyLabel } from '@/plugins/kids-learning/question-bank';
+import {
+  difficultyLabel,
+  difficultyTone,
+  parseDifficulty,
+} from '@/plugins/kids-learning/question-bank';
 import { getPlugin } from '@/plugins/kids-learning/question-types';
 import { Badge } from '@/themes/neobrutal/ui/badge';
 
@@ -53,8 +57,10 @@ export function QuestionPreviewBody({
           {question.prompt}
         </p>
         <div className="flex shrink-0 items-center gap-1.5">
-          <Badge variant="neutral">{difficultyLabel(question.difficulty)}</Badge>
-          {points !== undefined ? <Badge variant="neutral">{points} điểm</Badge> : null}
+          <Badge variant={difficultyTone(parseDifficulty(question.difficulty))}>
+            {difficultyLabel(question.difficulty)}
+          </Badge>
+          {points !== undefined ? <Badge variant="muted">{points} điểm</Badge> : null}
         </div>
       </div>
       {question.imageUrl ? (

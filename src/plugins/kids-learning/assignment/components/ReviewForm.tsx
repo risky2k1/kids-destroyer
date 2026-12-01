@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { getPlugin } from '@/plugins/kids-learning/question-types';
 import { useActionToast } from '@/core/ui/useActionToast';
-import { Badge } from '@/themes/neobrutal/ui/badge';
+import { Badge, type Tone } from '@/themes/neobrutal/ui/badge';
 import { Button } from '@/themes/neobrutal/ui/button';
 import { Input } from '@/themes/neobrutal/ui/input';
 import { Label } from '@/themes/neobrutal/ui/label';
@@ -11,6 +11,12 @@ import { Textarea } from '@/themes/neobrutal/ui/textarea';
 import { deleteAssignment, saveReview } from '../actions';
 import { itemScore } from '../lib/scoring';
 import type { AssignmentResultDetail } from '../queries';
+
+function roundScoreTone(score: number): Tone {
+  if (score === 1) return 'success';
+  if (score === 0) return 'danger';
+  return 'warning';
+}
 
 export function ReviewForm({
   assignment,
@@ -83,7 +89,7 @@ export function ReviewForm({
                 </span>
                 <div className="flex flex-wrap items-center gap-1.5">
                   {item.r1Score !== undefined && (
-                    <Badge className="px-1.5 py-0 text-xs">
+                    <Badge variant={roundScoreTone(item.r1Score)} className="px-1.5 py-0 text-xs">
                       Vòng 1:{' '}
                       {item.r1Score === 1
                         ? 'Đúng'
@@ -93,7 +99,7 @@ export function ReviewForm({
                     </Badge>
                   )}
                   {item.r2Score !== undefined && (
-                    <Badge className="px-1.5 py-0 text-xs">
+                    <Badge variant={roundScoreTone(item.r2Score)} className="px-1.5 py-0 text-xs">
                       Vòng 2:{' '}
                       {item.r2Score === 1
                         ? 'Đúng'
@@ -103,7 +109,7 @@ export function ReviewForm({
                     </Badge>
                   )}
                   {item.needsManual && (
-                    <Badge className="border-chart-4/30 bg-chart-4/10 px-1.5 py-0 text-xs text-foreground">
+                    <Badge variant="info" className="px-1.5 py-0 text-xs">
                       Chấm tay
                     </Badge>
                   )}

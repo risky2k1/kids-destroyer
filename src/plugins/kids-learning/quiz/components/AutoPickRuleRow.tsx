@@ -130,17 +130,13 @@ export function AutoPickRuleRow({
           <Badge variant="neutral">Đang đếm…</Badge>
         ) : availability.status === 'error' ? (
           <>
-            <Badge variant="neutral" className="border-red-600 text-red-600">
-              Lỗi đếm
-            </Badge>
+            <Badge variant="danger">Lỗi đếm</Badge>
             <Button type="button" variant="neutral" size="xs" className="h-7" onClick={onRetry}>
               Thử lại
             </Button>
           </>
         ) : insufficient ? (
-          <Badge className="border-red-600 bg-red-50 text-red-700">
-            Có {availability.count} câu (thiếu)
-          </Badge>
+          <Badge variant="danger">Có {availability.count} câu (thiếu)</Badge>
         ) : (
           <Badge variant="neutral">Có {availability.count} câu</Badge>
         )}

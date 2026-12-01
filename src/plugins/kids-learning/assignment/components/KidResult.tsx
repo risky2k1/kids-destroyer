@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { PATHS } from '@/core/routes';
 import { getPlugin } from '@/plugins/kids-learning/question-types';
-import { Badge } from '@/themes/neobrutal/ui/badge';
+import { Badge, type Tone } from '@/themes/neobrutal/ui/badge';
 import { Button } from '@/themes/neobrutal/ui/button';
 import type { KidQuestion } from '../kidQueries';
 
@@ -59,13 +59,17 @@ export function KidResult({
             const PluginReview = plugin?.Review;
 
             let statusBadge = 'Chưa làm';
+            let statusBadgeTone: Tone = 'warning';
             if (res?.needsManual) {
               statusBadge = 'Chờ ba mẹ chấm';
+              statusBadgeTone = 'info';
             } else if (res?.r2 !== undefined) {
               const best = Math.max(res.r1 ?? 0, res.r2);
               statusBadge = best === 1 ? 'Đúng' : 'Sai';
+              statusBadgeTone = best === 1 ? 'success' : 'danger';
             } else if (res?.r1 !== undefined) {
               statusBadge = res.r1 === 1 ? 'Đúng' : 'Sai';
+              statusBadgeTone = res.r1 === 1 ? 'success' : 'danger';
             }
 
             const itemScoreVal =
@@ -86,7 +90,9 @@ export function KidResult({
                         (V1: {res.r1 === 1 ? 'Đúng' : 'Sai'}, V2: {res.r2 === 1 ? 'Đúng' : 'Sai'})
                       </span>
                     )}
-                    <Badge className="px-2.5 py-1 text-base font-bold">{statusBadge}</Badge>
+                    <Badge variant={statusBadgeTone} className="px-2.5 py-1 text-base font-bold">
+                      {statusBadge}
+                    </Badge>
                   </div>
                 </div>
 
