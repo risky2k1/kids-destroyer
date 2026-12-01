@@ -84,10 +84,10 @@ export function QuizWizard({
 
   if (!quiz && (subjects.length === 0 || grades.length === 0)) {
     return (
-      <>
+      <div className="flex h-full min-h-0 flex-col">
         {header}
         <p className="p-4 text-sm">Hãy tạo môn và lớp trước.</p>
-      </>
+      </div>
     );
   }
 
@@ -121,11 +121,11 @@ export function QuizWizard({
   }
 
   return (
-    <>
+    <div className="flex h-full min-h-0 flex-col">
       {header}
       <nav
         aria-label="Các bước tạo đề"
-        className="flex flex-wrap items-center gap-2 border-b border-border/15 bg-background px-4 py-2.5"
+        className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border/15 bg-background px-4 py-2.5"
       >
         {steps.map((item, idx) => {
           const isCurrent = activeStage === item.stage;
@@ -226,6 +226,6 @@ export function QuizWizard({
           onBack={() => setStep('pick-mode')}
         />
       )}
-    </>
+    </div>
   );
 }

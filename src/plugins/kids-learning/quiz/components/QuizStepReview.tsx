@@ -108,18 +108,18 @@ export function QuizStepReview({
     );
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-4">
+    <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col gap-4 p-4">
       {locked ? (
-        <div className="rounded-base border-2 border-border bg-main/20 px-4 py-2.5 text-sm font-heading">
+        <div className="shrink-0 rounded-base border-2 border-border bg-main/20 px-4 py-2.5 text-sm font-heading">
           Đề đã được giao. Nhân bản để sửa.
         </div>
       ) : readOnly ? (
-        <div className="rounded-base border-2 border-border bg-secondary-background px-4 py-2.5 text-sm font-heading">
+        <div className="shrink-0 rounded-base border-2 border-border bg-secondary-background px-4 py-2.5 text-sm font-heading">
           Bạn chỉ xem được đề này.
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-base border-2 border-border bg-secondary-background px-4 py-2.5 text-sm">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-base border-2 border-border bg-secondary-background px-4 py-2.5 text-sm">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-heading">{title.trim() || '(Chưa đặt tên)'}</span>
           <span className="text-foreground/40">·</span>
@@ -134,7 +134,7 @@ export function QuizStepReview({
         ) : null}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h2 className="text-sm font-heading">
           Câu trong đề · {items.length} câu · thang điểm 10
         </h2>
@@ -166,7 +166,7 @@ export function QuizStepReview({
       </div>
 
       {items.length === 0 ? (
-        <div className="flex flex-col items-start gap-3 rounded-base border-2 border-border bg-secondary-background p-6">
+        <div className="flex shrink-0 flex-col items-start gap-3 rounded-base border-2 border-border bg-secondary-background p-6">
           <p className="text-sm text-foreground/60">Chưa có câu nào trong đề.</p>
           {!disabled ? (
             <Button type="button" variant="neutral" size="sm" onClick={onAddMore}>
@@ -175,7 +175,7 @@ export function QuizStepReview({
           ) : null}
         </div>
       ) : (
-        <ul className="divide-y divide-border/15 rounded-base border-2 border-border bg-secondary-background">
+        <ul className="min-h-0 flex-1 divide-y divide-border/15 overflow-auto rounded-base border-2 border-border bg-secondary-background">
           {items.map((item, index) => (
             <li
               key={item.questionId}

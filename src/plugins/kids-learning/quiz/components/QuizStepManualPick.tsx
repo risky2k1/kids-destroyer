@@ -76,6 +76,7 @@ export function QuizStepManualPick({
   const [selectedMap, setSelectedMap] = useState<Record<string, WizardItem>>({});
   const [activeId, setActiveId] = useState<string | null>(null);
   const [preview, setPreview] = useState<PreviewState>({ status: 'idle' });
+  const [mobilePane, setMobilePane] = useState<'list' | 'preview'>('list');
 
   const unmountedRef = useRef(false);
   const listSeqRef = useRef(0);
@@ -153,6 +154,7 @@ export function QuizStepManualPick({
 
   function openPreview(questionId: string) {
     setActiveId(questionId);
+    setMobilePane('preview');
     const seq = ++previewSeqRef.current;
     setPreview({ status: 'loading' });
     getQuestionPreviewAction(questionId, area)
@@ -173,7 +175,7 @@ export function QuizStepManualPick({
   const displayTotalPages = Math.max(totalPages, 1);
 
   return (
-    <div className="flex min-h-[calc(100vh-8rem)] flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       <ManualPickFilters
         area={area}
         subjectName={subjectName}
@@ -184,9 +186,34 @@ export function QuizStepManualPick({
         onChange={updateFilters}
       />
 
-      <div className="grid flex-1 gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <div className="flex min-w-0 flex-col justify-between rounded-base border-2 border-border bg-secondary-background">
-          <div>
+      <div className="flex shrink-0 items-center gap-2 border-b border-border/15 bg-background px-4 py-2 md:hidden">
+        <Button
+          type="button"
+          size="xs"
+          variant={mobilePane === 'list' ? 'default' : 'neutral'}
+          aria-pressed={mobilePane === 'list'}
+          onClick={() => setMobilePane('list')}
+        >
+          Danh sách
+        </Button>
+        <Button
+          type="button"
+          size="xs"
+          variant={mobilePane === 'preview' ? 'default' : 'neutral'}
+          aria-pressed={mobilePane === 'preview'}
+          onClick={() => setMobilePane('preview')}
+        >
+          Xem trước
+        </Button>
+      </div>
+
+      <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] gap-4 p-4 md:grid-cols-[minmax(0,1fr)_16rem] lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div
+          className={`${
+            mobilePane === 'list' ? 'flex' : 'hidden'
+          } min-h-0 min-w-0 flex-col rounded-base border-2 border-border bg-secondary-background md:flex`}
+        >
+          <div className="min-h-0 flex-1 overflow-auto">
             {loadingList ? (
               <p className="p-4 text-sm text-foreground/60">Đang tìm câu hỏi…</p>
             ) : listError ? (
@@ -249,7 +276,7 @@ export function QuizStepManualPick({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/15 px-3 py-2 text-xs text-foreground/70">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border/15 px-3 py-2 text-xs text-foreground/70">
             <span>
               Trang <b className="font-heading text-foreground">{filters.page}</b> /{' '}
               {displayTotalPages} · <b className="font-heading text-foreground">{total}</b> câu
@@ -279,8 +306,12 @@ export function QuizStepManualPick({
           </div>
         </div>
 
-        <aside className="self-start rounded-base border-2 border-border bg-secondary-background p-4 lg:sticky lg:top-4">
-          <h3 className="mb-3 text-sm font-heading">Xem trước câu hỏi</h3>
+        <aside
+          className={`${
+            mobilePane === 'preview' ? 'flex' : 'hidden'
+          } min-h-0 min-w-0 flex-col overflow-auto rounded-base border-2 border-border bg-secondary-background p-4 md:flex`}
+        >
+          <h3 className="mb-3 shrink-0 text-sm font-heading">Xem trước câu hỏi</h3>
           {preview.status === 'idle' ? (
             <p className="text-sm text-foreground/60">
               Chọn một câu ở danh sách bên trái để xem đề bài, hình ảnh và đáp án.
@@ -303,7 +334,7 @@ export function QuizStepManualPick({
         </aside>
       </div>
 
-      <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t-2 border-border bg-background px-4 py-3">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t-2 border-border bg-background px-4 py-3">
         <div className="flex items-center gap-3">
           <Button type="button" variant="neutral" onClick={onBack}>
             ← Quay lại

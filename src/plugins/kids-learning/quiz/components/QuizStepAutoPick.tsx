@@ -246,8 +246,8 @@ export function QuizStepAutoPick({
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col gap-4 p-4">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="neutral">{subjectName}</Badge>
           <Badge variant="neutral">{gradeName}</Badge>
@@ -278,8 +278,8 @@ export function QuizStepAutoPick({
         </div>
       </div>
 
-      <Card size="sm" className="bg-secondary-background">
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+      <Card size="sm" className="flex min-h-0 flex-1 flex-col bg-secondary-background">
+        <CardHeader className="flex shrink-0 flex-row flex-wrap items-center justify-between gap-2">
           <CardTitle className="text-base">Quy tắc bốc câu hỏi</CardTitle>
           <Button
             type="button"
@@ -292,7 +292,7 @@ export function QuizStepAutoPick({
             Thêm dòng
           </Button>
         </CardHeader>
-        <CardContent className="flex flex-col gap-3">
+        <CardContent className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto">
           {ruleStates.map(({ rule, av }, index) => (
             <AutoPickRuleRow
               key={rule.id}
@@ -307,32 +307,34 @@ export function QuizStepAutoPick({
               onRetry={() => retryRule(rule.id)}
             />
           ))}
-
-          {hasOverlap ? (
-            <div className="flex items-start gap-2 rounded-base border-2 border-border bg-main/15 p-3 text-xs">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-              <span>
-                Một số dòng có điều kiện giao nhau. Hệ thống sẽ ưu tiên bốc dòng chi tiết trước để
-                tránh trùng câu; nếu ngân hàng không đủ, hãy giảm số lượng hoặc thu hẹp điều kiện.
-              </span>
-            </div>
-          ) : null}
-
-          {submitError ? (
-            <p className="rounded-base border-2 border-red-600 bg-red-50 p-3 text-xs text-red-700">
-              {submitError}
-            </p>
-          ) : null}
         </CardContent>
       </Card>
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Button type="button" variant="neutral" onClick={onBack} disabled={submitting}>
-          ← Quay lại
-        </Button>
-        <Button type="button" disabled={!canSubmit} onClick={handleSubmit}>
-          {submitting ? 'Đang bốc câu…' : `Bốc ${totalCount} câu & sang Bước 3 →`}
-        </Button>
+      <div className="flex shrink-0 flex-col gap-2">
+        {hasOverlap ? (
+          <div className="flex items-start gap-2 rounded-base border-2 border-border bg-main/15 p-3 text-xs">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+            <span>
+              Một số dòng có điều kiện giao nhau. Hệ thống sẽ ưu tiên bốc dòng chi tiết trước để
+              tránh trùng câu; nếu ngân hàng không đủ, hãy giảm số lượng hoặc thu hẹp điều kiện.
+            </span>
+          </div>
+        ) : null}
+
+        {submitError ? (
+          <p className="rounded-base border-2 border-red-600 bg-red-50 p-3 text-xs text-red-700">
+            {submitError}
+          </p>
+        ) : null}
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Button type="button" variant="neutral" onClick={onBack} disabled={submitting}>
+            ← Quay lại
+          </Button>
+          <Button type="button" disabled={!canSubmit} onClick={handleSubmit}>
+            {submitting ? 'Đang bốc câu…' : `Bốc ${totalCount} câu & sang Bước 3 →`}
+          </Button>
+        </div>
       </div>
     </div>
   );

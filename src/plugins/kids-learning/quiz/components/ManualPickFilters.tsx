@@ -58,7 +58,7 @@ export function ManualPickFilters({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-border/15 bg-secondary-background px-4 py-2.5">
+    <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border/15 bg-secondary-background px-4 py-2.5">
       <Badge variant="neutral">{subjectName}</Badge>
       <Badge variant="neutral">{gradeName}</Badge>
       <form
