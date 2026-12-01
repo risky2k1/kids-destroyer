@@ -4,6 +4,8 @@ import { ArrowDown, ArrowUp } from 'lucide-react';
 import { Button } from '@/themes/neobrutal/ui/button';
 import { Input } from '@/themes/neobrutal/ui/input';
 import { Label } from '@/themes/neobrutal/ui/label';
+import { SortableList } from './components/SortableList';
+import { moveTo } from './lib/reorder';
 import { scramble } from './lib/scramble';
 import type { OrderAnswer, OrderContent } from './schema';
 
@@ -40,11 +42,11 @@ export function Editor({
   function moveItem(index: number, direction: 'up' | 'down') {
     const targetIndex = direction === 'up' ? index - 1 : index + 1;
     if (targetIndex < 0 || targetIndex >= correctItems.length) return;
-    const next = [...correctItems];
-    const temp = next[index]!;
-    next[index] = next[targetIndex]!;
-    next[targetIndex] = temp;
-    commit(next);
+    commit(moveTo(correctItems, index, targetIndex));
+  }
+
+  function handleReorder(from: number, to: number) {
+    commit(moveTo(correctItems, from, to));
   }
 
   function addItem() {
@@ -58,6 +60,8 @@ export function Editor({
     commit(next);
   }
 
+  const itemIds = correctItems.map((_, index) => String(index));
+
   return (
     <div className="flex flex-col gap-3">
       <div className="text-xs text-foreground/70">
@@ -65,11 +69,15 @@ export function Editor({
         cho bé.
       </div>
 
-      <ul className="flex flex-col gap-2">
-        {correctItems.map((item, index) => {
+      <SortableList
+        ids={itemIds}
+        onReorder={handleReorder}
+        renderItem={(_, index, handle) => {
           const id = `order-item-${index}`;
+          const item = correctItems[index] ?? '';
           return (
-            <li key={index} className="flex items-center gap-2">
+            <div className="flex items-center gap-2">
+              {handle}
               <span className="flex size-6 shrink-0 items-center justify-center rounded-base border border-border bg-secondary-background text-xs font-bold">
                 {index + 1}
               </span>
@@ -117,10 +125,10 @@ export function Editor({
                   Bỏ
                 </Button>
               </div>
-            </li>
+            </div>
           );
-        })}
-      </ul>
+        }}
+      />
 
       <Button
         type="button"
