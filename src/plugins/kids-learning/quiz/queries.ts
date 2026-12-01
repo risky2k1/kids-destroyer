@@ -1,5 +1,6 @@
 import 'server-only';
-import { questionImageUrl } from '@/plugins/kids-learning/question-bank/server';
+import type { Difficulty } from '@/plugins/kids-learning/question-bank';
+import { parseDifficulty, questionImageUrl } from '@/plugins/kids-learning/question-bank/server';
 import { getPlugin } from '@/plugins/kids-learning/question-types';
 import { createClient } from '@/core/supabase/server';
 import { isQuizLocked } from './lib/lock';
@@ -8,7 +9,7 @@ const LIST =
   'id, title, origin, created_by, subjects!quizzes_subject_id_fkey(name), grades!quizzes_grade_id_fkey(name), quiz_questions(points)';
 
 const DETAIL =
-  'id, title, subject_id, grade_id, created_by, quiz_questions(position, points, question_id, questions!quiz_questions_question_id_fkey(prompt, type))';
+  'id, title, subject_id, grade_id, created_by, quiz_questions(position, points, question_id, questions!quiz_questions_question_id_fkey(prompt, type, topic_id, difficulty))';
 
 type Named = { name: string } | { name: string }[] | null;
 
@@ -62,7 +63,13 @@ export async function listQuizzes(): Promise<QuizSummary[]> {
   });
 }
 
-type QuestionRel = { prompt: string; type: string } | { prompt: string; type: string }[] | null;
+type QuestionRelItem = {
+  prompt: string;
+  type: string;
+  topic_id: string | null;
+  difficulty: string;
+};
+type QuestionRel = QuestionRelItem | QuestionRelItem[] | null;
 
 type DetailRow = {
   id: string;
@@ -101,7 +108,10 @@ export async function getQuiz(id: string) {
         {
           questionId: item.question_id,
           prompt: question.prompt,
+          type: question.type,
           typeName: getPlugin(question.type)?.name ?? question.type,
+          topicId: question.topic_id,
+          difficulty: parseDifficulty(question.difficulty),
           points: Number(item.points),
         },
       ];
@@ -120,11 +130,12 @@ export async function getQuiz(id: string) {
 export type QuizDetail = NonNullable<Awaited<ReturnType<typeof getQuiz>>>;
 
 const PREVIEW =
-  'id, title, subjects!quizzes_subject_id_fkey(name), grades!quizzes_grade_id_fkey(name), quiz_questions(position, points, question_id, questions!quiz_questions_question_id_fkey(type, prompt, image_path, content, answer))';
+  'id, title, subjects!quizzes_subject_id_fkey(name), grades!quizzes_grade_id_fkey(name), quiz_questions(position, points, question_id, questions!quiz_questions_question_id_fkey(type, prompt, difficulty, image_path, content, answer))';
 
 type PreviewQuestion = {
   type: string;
   prompt: string;
+  difficulty: string;
   image_path: string | null;
   content: unknown;
   answer: unknown;
@@ -154,6 +165,7 @@ export type QuizPreviewData = {
     questionId: string;
     type: string;
     prompt: string;
+    difficulty: Difficulty;
     imageUrl: string | null;
     content: unknown;
     answer: unknown;
@@ -178,6 +190,7 @@ export async function getQuizPreview(id: string): Promise<QuizPreviewData | null
           questionId: item.question_id,
           type: question.type,
           prompt: question.prompt,
+          difficulty: parseDifficulty(question.difficulty),
           imageUrl: questionImageUrl(question.image_path),
           content: question.content,
           answer: question.answer,

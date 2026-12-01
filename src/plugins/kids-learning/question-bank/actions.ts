@@ -21,12 +21,14 @@ const optionalId = z.uuid();
 
 function readMeta(fd: FormData) {
   const topic = fd.get('topicId');
+  const difficulty = fd.get('difficulty');
   return questionMeta.safeParse({
     type: fd.get('type'),
     subjectId: fd.get('subjectId'),
     gradeId: fd.get('gradeId'),
     topicId: topic ? topic : null,
     lang: fd.get('lang'),
+    difficulty: difficulty || undefined,
     prompt: fd.get('prompt'),
   });
 }
@@ -98,6 +100,7 @@ export async function saveQuestion(_: ActionState, fd: FormData): Promise<Action
     grade_id: meta.data.gradeId,
     topic_id: meta.data.topicId ?? null,
     lang: meta.data.lang,
+    difficulty: meta.data.difficulty,
     prompt: meta.data.prompt,
     content: content.data as NonNullable<Json>,
     answer: answer.data as NonNullable<Json>,
@@ -161,7 +164,9 @@ export async function duplicateQuestion(_: ActionState, fd: FormData): Promise<A
   const sb = await createClient();
   const existing = await sb
     .from('questions')
-    .select('type, subject_id, grade_id, topic_id, lang, prompt, content, answer, image_path')
+    .select(
+      'type, subject_id, grade_id, topic_id, lang, difficulty, prompt, content, answer, image_path',
+    )
     .eq('id', id.data)
     .maybeSingle();
   if (existing.error) return { ok: false, error: questionErrorMessage(existing.error) };

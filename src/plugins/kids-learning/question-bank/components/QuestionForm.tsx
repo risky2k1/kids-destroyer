@@ -12,6 +12,7 @@ import { Label } from '@/themes/neobrutal/ui/label';
 import { NativeSelect } from '@/themes/neobrutal/ui/native-select';
 import { Textarea } from '@/themes/neobrutal/ui/textarea';
 import { duplicateQuestion, saveQuestion } from '../actions';
+import { DIFFICULTIES, parseDifficulty, type Difficulty } from '../lib/difficulty';
 import { ArchiveQuestionButton } from './ArchiveQuestionButton';
 import { QuestionImageField } from './QuestionImageField';
 
@@ -24,6 +25,7 @@ type Question = {
   gradeId: string;
   topicId: string | null;
   lang: 'vi' | 'en';
+  difficulty: Difficulty;
   prompt: string;
   content: Json;
   answer: Json;
@@ -64,6 +66,7 @@ export function QuestionForm({
   const [gradeId, setGradeId] = useState(question?.gradeId ?? grades[0]?.id ?? '');
   const [topicId, setTopicId] = useState(question?.topicId ?? '');
   const [lang, setLang] = useState<'vi' | 'en'>(question?.lang ?? 'vi');
+  const [difficulty, setDifficulty] = useState<Difficulty>(question?.difficulty ?? 'medium');
   const [prompt, setPrompt] = useState(question?.prompt ?? '');
   const [content, setContent] = useState<unknown>(question?.content ?? plugin0?.emptyContent);
   const [answer, setAnswer] = useState<unknown>(question?.answer ?? plugin0?.emptyAnswer);
@@ -261,6 +264,22 @@ export function QuestionForm({
             >
               <option value="vi">Tiếng Việt</option>
               <option value="en">Tiếng Anh</option>
+            </NativeSelect>
+          </div>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="q-difficulty">Độ khó</Label>
+            <NativeSelect
+              id="q-difficulty"
+              name="difficulty"
+              value={difficulty}
+              className={field}
+              onChange={(event) => setDifficulty(parseDifficulty(event.target.value))}
+            >
+              {DIFFICULTIES.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label}
+                </option>
+              ))}
             </NativeSelect>
           </div>
           <div className="flex flex-col gap-1">

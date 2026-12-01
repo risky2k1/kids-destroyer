@@ -3,12 +3,13 @@ import { z } from 'zod';
 import { enabledMap } from '@/plugins/kids-learning/question-types/server';
 import { getPlugin, PLUGIN_IDS } from '@/plugins/kids-learning/question-types';
 import { createClient } from '@/core/supabase/server';
+import { parseDifficulty } from './lib/difficulty';
 import { isQuestionLocked } from './lib/lock';
 import type { QuestionSummary } from './lib/questionRow';
 import { scopeFilter } from './lib/scope';
 
 const LIST =
-  'id, prompt, type, subject_id, grade_id, created_at, subjects!questions_subject_id_fkey(name), grades!questions_grade_id_fkey(name), topics!questions_topic_id_fkey(name)';
+  'id, prompt, type, subject_id, grade_id, topic_id, difficulty, origin, created_by, created_at, subjects!questions_subject_id_fkey(name), grades!questions_grade_id_fkey(name), topics!questions_topic_id_fkey(name)';
 
 type ListRow = {
   id: string;
@@ -16,6 +17,10 @@ type ListRow = {
   type: string;
   subject_id: string;
   grade_id: string;
+  topic_id: string | null;
+  difficulty: string;
+  origin: string;
+  created_by: string;
   created_at: string;
   subjects: { name: string } | { name: string }[] | null;
   grades: { name: string } | { name: string }[] | null;
@@ -61,22 +66,37 @@ export async function listQuestions(filter: {
     typeName: getPlugin(row.type)?.name ?? row.type,
     subjectId: row.subject_id,
     gradeId: row.grade_id,
+    topicId: row.topic_id,
     subjectName: oneName(row.subjects),
     gradeName: oneName(row.grades),
     topicName: oneName(row.topics),
+    difficulty: parseDifficulty(row.difficulty),
+    origin: row.origin === 'parent' ? 'parent' : 'system',
+    createdBy: row.created_by,
     createdAt: row.created_at,
   }));
 }
 
-export async function getQuestion(id: string) {
+export async function getQuestion(id: string, scope: 'all' | 'systemOrMine' = 'all') {
   const sb = await createClient();
+  let userId: string | null = null;
+  if (scope === 'systemOrMine') {
+    const { data: auth } = await sb.auth.getUser();
+    if (!auth.user) return null;
+    userId = auth.user.id;
+  }
   const { data, error } = await sb
     .from('questions')
-    .select('id, type, subject_id, grade_id, topic_id, lang, prompt, content, answer, image_path')
+    .select(
+      'id, type, subject_id, grade_id, topic_id, lang, difficulty, origin, created_by, prompt, content, answer, image_path',
+    )
     .eq('id', id)
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
+  if (scope === 'systemOrMine' && data.origin !== 'system' && data.created_by !== userId) {
+    return null;
+  }
   return {
     id: data.id,
     type: data.type,
@@ -84,6 +104,7 @@ export async function getQuestion(id: string) {
     gradeId: data.grade_id,
     topicId: data.topic_id,
     lang: data.lang,
+    difficulty: parseDifficulty(data.difficulty),
     prompt: data.prompt,
     imagePath: data.image_path,
     content: data.content,

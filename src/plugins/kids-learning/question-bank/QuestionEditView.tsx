@@ -15,7 +15,7 @@ export async function QuestionEditView({
   const [catalog, enabled, question, user] = await Promise.all([
     listCatalog(),
     listEnabledTypes(),
-    id ? getQuestion(id) : Promise.resolve(null),
+    id ? getQuestion(id, area === 'parent' ? 'systemOrMine' : 'all') : Promise.resolve(null),
     getCurrentUser(),
   ]);
   if (id && !question) notFound();

@@ -24,4 +24,15 @@ describe('questionMeta', () => {
   it('rejects an unknown language', () => {
     expect(questionMeta.safeParse({ ...valid, lang: 'fr' }).success).toBe(false);
   });
+
+  it('defaults difficulty to medium', () => {
+    expect(questionMeta.parse(valid).difficulty).toBe('medium');
+  });
+
+  it('accepts easy, medium, hard and rejects extreme', () => {
+    expect(questionMeta.parse({ ...valid, difficulty: 'easy' }).difficulty).toBe('easy');
+    expect(questionMeta.parse({ ...valid, difficulty: 'medium' }).difficulty).toBe('medium');
+    expect(questionMeta.parse({ ...valid, difficulty: 'hard' }).difficulty).toBe('hard');
+    expect(questionMeta.safeParse({ ...valid, difficulty: 'extreme' }).success).toBe(false);
+  });
 });
