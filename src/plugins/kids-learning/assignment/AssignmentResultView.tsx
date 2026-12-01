@@ -2,13 +2,8 @@ import { notFound } from 'next/navigation';
 import { Award, Calendar, ClipboardList, Clock } from 'lucide-react';
 import { Badge } from '@/themes/neobrutal/ui/badge';
 import { ReviewForm } from './components/ReviewForm';
+import { STATUS_LABELS, statusTone } from './lib/status';
 import { getAssignmentResult } from './queries';
-
-const STATUS_LABELS = {
-  assigned: 'Chưa làm',
-  submitted: 'Chờ chấm',
-  reviewed: 'Đã xong',
-} as const;
 
 export async function AssignmentResultView({
   id,
@@ -27,7 +22,10 @@ export async function AssignmentResultView({
           <div className="flex items-center gap-2">
             <span className="text-2xl">{assignment.kid.avatar}</span>
             <span className="text-xl font-heading">{assignment.kid.displayName}</span>
-            <Badge className="ml-2 px-2 py-0.5 text-xs font-base">
+            <Badge
+              variant={statusTone(assignment.status)}
+              className="ml-2 px-2 py-0.5 text-xs font-base"
+            >
               {STATUS_LABELS[assignment.status] ?? assignment.status}
             </Badge>
           </div>

@@ -8,16 +8,15 @@ const KID_BLOCK_STYLE: Record<
   { container: string; status: string | null }
 > = {
   success: {
-    container:
-      'border-green-600 bg-green-50 text-green-800 dark:bg-green-950/40 dark:text-green-300',
+    container: 'border-success-line bg-success-tint text-success-ink',
     status: '✓ Đúng',
   },
   danger: {
-    container: 'border-red-600 bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300',
+    container: 'border-danger-line bg-danger-tint text-danger-ink',
     status: '✗ Sai',
   },
   partial: {
-    container: 'border-red-600 bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300',
+    container: 'border-warning-line bg-warning-tint text-warning-ink',
     status: 'Đúng một phần',
   },
   unanswered: {

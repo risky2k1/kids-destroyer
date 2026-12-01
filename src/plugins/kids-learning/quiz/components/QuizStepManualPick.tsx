@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   difficultyLabel,
+  difficultyTone,
+  parseDifficulty,
   type QuestionPreviewData,
   type QuestionSummary,
 } from '@/plugins/kids-learning/question-bank';
@@ -251,19 +253,22 @@ export function QuizStepManualPick({
                           {row.prompt}
                         </span>
                         <span className="flex flex-wrap items-center gap-1.5">
-                          <Badge variant="neutral" className="px-1.5 py-0 text-[11px]">
+                          <Badge variant="muted" className="px-1.5 py-0 text-[11px]">
                             {row.typeName}
                           </Badge>
-                          <Badge variant="neutral" className="px-1.5 py-0 text-[11px]">
+                          <Badge
+                            variant={difficultyTone(parseDifficulty(row.difficulty))}
+                            className="px-1.5 py-0 text-[11px]"
+                          >
                             {difficultyLabel(row.difficulty)}
                           </Badge>
                           {row.topicName ? (
-                            <Badge variant="neutral" className="px-1.5 py-0 text-[11px]">
+                            <Badge variant="muted" className="px-1.5 py-0 text-[11px]">
                               {row.topicName}
                             </Badge>
                           ) : null}
                           {inQuiz ? (
-                            <Badge className="bg-main/25 px-1.5 py-0 text-[11px]">
+                            <Badge variant="info" className="px-1.5 py-0 text-[11px]">
                               Đã trong đề
                             </Badge>
                           ) : null}
@@ -323,9 +328,9 @@ export function QuizStepManualPick({
           ) : (
             <div className="flex flex-col gap-3">
               <div className="flex flex-wrap items-center gap-1.5">
-                <Badge variant="neutral">{preview.data.typeName}</Badge>
+                <Badge variant="muted">{preview.data.typeName}</Badge>
                 {preview.data.topicName ? (
-                  <Badge variant="neutral">{preview.data.topicName}</Badge>
+                  <Badge variant="muted">{preview.data.topicName}</Badge>
                 ) : null}
               </div>
               <QuestionPreviewBody question={preview.data} />

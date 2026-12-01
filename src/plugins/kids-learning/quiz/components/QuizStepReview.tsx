@@ -3,7 +3,11 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { Eye, RefreshCw } from 'lucide-react';
 import { useActionToast } from '@/core/ui/useActionToast';
-import { difficultyLabel } from '@/plugins/kids-learning/question-bank';
+import {
+  difficultyLabel,
+  difficultyTone,
+  parseDifficulty,
+} from '@/plugins/kids-learning/question-bank';
 import { Badge } from '@/themes/neobrutal/ui/badge';
 import { Button } from '@/themes/neobrutal/ui/button';
 import { toast } from '@/themes/neobrutal/ui/toast';
@@ -184,10 +188,13 @@ export function QuizStepReview({
                 {item.prompt}
               </span>
               <div className="flex shrink-0 items-center gap-1.5">
-                <Badge variant="neutral" className="px-1.5 py-0 text-[11px]">
+                <Badge variant="muted" className="px-1.5 py-0 text-[11px]">
                   {item.typeName}
                 </Badge>
-                <Badge variant="neutral" className="px-1.5 py-0 text-[11px]">
+                <Badge
+                  variant={difficultyTone(parseDifficulty(item.difficulty))}
+                  className="px-1.5 py-0 text-[11px]"
+                >
                   {difficultyLabel(item.difficulty)}
                 </Badge>
               </div>

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { DIFFICULTIES, difficultyLabel, parseDifficulty, pointsFor } from './difficulty';
+import {
+  DIFFICULTIES,
+  difficultyLabel,
+  difficultyTone,
+  parseDifficulty,
+  pointsFor,
+} from './difficulty';
 
 describe('difficulty', () => {
   it('exposes the three difficulty levels in order', () => {
@@ -33,5 +39,11 @@ describe('difficulty', () => {
     expect(pointsFor('easy')).toBe(1);
     expect(pointsFor('medium')).toBe(2);
     expect(pointsFor('hard')).toBe(3);
+  });
+
+  it('maps difficulty to semantic badge tone', () => {
+    expect(difficultyTone('easy')).toBe('success');
+    expect(difficultyTone('medium')).toBe('warning');
+    expect(difficultyTone('hard')).toBe('danger');
   });
 });

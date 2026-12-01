@@ -25,7 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/themes/neobrutal/ui/table';
-import { difficultyLabel, type Difficulty } from '../lib/difficulty';
+import { difficultyLabel, difficultyTone } from '../lib/difficulty';
 import { buildQuestionFilterQuery, type QuestionPageFilter } from '../lib/filters';
 import type { QuestionSummary } from '../lib/questionRow';
 import { BulkQuestionBar } from './BulkQuestionBar';
@@ -47,18 +47,6 @@ const headClass =
   'h-8 border-b border-r border-border/10 px-2 py-0 text-left text-[13px] font-base text-foreground/60';
 const cellClass = 'h-8 border-b border-r border-border/10 px-2 py-0 text-[13px] whitespace-nowrap';
 const checkClass = 'size-3.5 rounded-sm outline-1 outline-border/40';
-const chipClass =
-  'rounded-sm! border! border-border/15! bg-foreground/5 px-1.5 py-0 font-base shadow-none';
-
-function difficultyChipClass(difficulty: Difficulty): string {
-  if (difficulty === 'hard') {
-    return 'rounded-sm! border! border-border! bg-main px-1.5 py-0 font-heading text-main-foreground shadow-none';
-  }
-  if (difficulty === 'easy') {
-    return 'rounded-sm! border! border-border/20! bg-secondary-background px-1.5 py-0 font-base shadow-none';
-  }
-  return chipClass;
-}
 
 function originLabel(origin: 'system' | 'parent', area: 'admin' | 'parent'): string {
   if (origin === 'system') return 'Hệ thống';
@@ -264,18 +252,22 @@ export function QuestionsTable({
                   </Link>
                 </TableCell>
                 <TableCell className={cellClass}>
-                  <Badge className={chipClass}>{row.typeName}</Badge>
+                  <Badge variant="muted" className="px-1.5 py-0">
+                    {row.typeName}
+                  </Badge>
                 </TableCell>
                 <TableCell className={cellClass}>{row.subjectName}</TableCell>
                 <TableCell className={cellClass}>{row.gradeName}</TableCell>
                 <TableCell className={cellClass}>{row.topicName || '—'}</TableCell>
                 <TableCell className={cellClass}>
-                  <Badge className={difficultyChipClass(row.difficulty)}>
+                  <Badge variant={difficultyTone(row.difficulty)} className="px-1.5 py-0">
                     {difficultyLabel(row.difficulty)}
                   </Badge>
                 </TableCell>
                 <TableCell className={cellClass}>
-                  <Badge className={chipClass}>{originLabel(row.origin, area)}</Badge>
+                  <Badge variant="muted" className="px-1.5 py-0">
+                    {originLabel(row.origin, area)}
+                  </Badge>
                 </TableCell>
                 <TableCell className={cellClass}>{when.format(new Date(row.createdAt))}</TableCell>
               </TableRow>
