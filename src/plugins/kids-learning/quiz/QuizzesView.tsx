@@ -22,7 +22,7 @@ export async function QuizzesView({
   const rows = area === 'parent' ? quizzes.filter((quiz) => quiz.origin === tab) : quizzes;
   const showAi = area === 'parent' && Boolean(process.env.GEMINI_API_KEY);
   return (
-    <>
+    <div className="flex min-h-0 flex-1 flex-col">
       <PageHeader
         icon={ClipboardList}
         title="Đề"
@@ -50,7 +50,7 @@ export async function QuizzesView({
         }
       />
       {area === 'parent' ? (
-        <nav className="flex gap-2 px-4 pt-4">
+        <nav className="flex shrink-0 gap-2 px-4 pt-4">
           <Link
             href={`${paths.quizzes}?origin=system`}
             className={buttonVariants({
@@ -74,6 +74,6 @@ export async function QuizzesView({
         </nav>
       ) : null}
       <QuizzesTable rows={rows} area={area} />
-    </>
+    </div>
   );
 }

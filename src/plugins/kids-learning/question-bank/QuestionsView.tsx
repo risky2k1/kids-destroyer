@@ -43,7 +43,7 @@ export async function QuestionsView({
   };
 
   return (
-    <>
+    <div className="flex min-h-0 flex-1 flex-col">
       <PageHeader
         icon={CircleHelp}
         title="Câu hỏi"
@@ -87,6 +87,6 @@ export async function QuestionsView({
           </>
         }
       />
-    </>
+    </div>
   );
 }

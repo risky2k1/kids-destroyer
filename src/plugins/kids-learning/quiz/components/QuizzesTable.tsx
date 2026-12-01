@@ -20,6 +20,7 @@ export function QuizzesTable({ rows, area = 'admin' }: { rows: Row[]; area?: Are
   const paths = areaPaths(area);
   return (
     <RecordTable
+      fill
       view={{ label: 'đề' }}
       columns={[
         {

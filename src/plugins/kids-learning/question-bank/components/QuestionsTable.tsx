@@ -133,9 +133,9 @@ export function QuestionsTable({
   const displayTotalPages = Math.max(totalPages, 1);
 
   return (
-    <div className="flex flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       {header ? (
-        <div className="flex min-h-9 flex-wrap items-center gap-2 border-b border-border/10 px-3 py-2 text-[13px]">
+        <div className="flex min-h-9 shrink-0 flex-wrap items-center gap-2 border-b border-border/10 px-3 py-2 text-[13px]">
           {header}
         </div>
       ) : null}
@@ -151,8 +151,11 @@ export function QuestionsTable({
         />
       ) : null}
 
-      <Table className="w-max min-w-full border-0! bg-secondary-background text-sm">
-        <TableHeader className="[&_tr]:border-b-0!">
+      <Table
+        containerClassName="min-h-0 flex-1"
+        className="w-max min-w-full border-0! bg-secondary-background text-sm"
+      >
+        <TableHeader className="sticky top-0 z-10 bg-secondary-background [&_tr]:border-b-0!">
           <TableRow className={rowClass}>
             <TableHead className={`${headClass} w-8`}>
               <Checkbox
@@ -290,7 +293,7 @@ export function QuestionsTable({
         </TableBody>
       </Table>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/10 bg-secondary-background px-3 py-2 text-xs text-foreground/70">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border/10 bg-secondary-background px-3 py-2 text-xs text-foreground/70">
         <span>
           Trang <b className="font-heading text-foreground">{page}</b> / {displayTotalPages} ·{' '}
           <b className="font-heading text-foreground">{total}</b> câu

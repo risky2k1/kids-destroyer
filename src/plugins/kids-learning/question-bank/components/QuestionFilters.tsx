@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search, X } from 'lucide-react';
+import { Filter, Search, X } from 'lucide-react';
+import { Button } from '@/themes/neobrutal/ui/button';
 import { Input } from '@/themes/neobrutal/ui/input';
 import { NativeSelect } from '@/themes/neobrutal/ui/native-select';
 import { DIFFICULTIES, type Difficulty } from '../lib/difficulty';
@@ -48,6 +49,7 @@ export function QuestionFilters({
   const [pendingQ, setPendingQ] = useState<string | null>(null);
   const [isFocused, setIsFocused] = useState(false);
   const [typingPending, setTypingPending] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const debounceRef = useRef<number | null>(null);
 
   if (prevQ !== q) {
@@ -126,6 +128,10 @@ export function QuestionFilters({
   }
 
   const selectClass = 'h-7 w-36 py-0 text-xs';
+  const activeFilterCount = [subject, grade, activeTopicValue, type, difficulty, origin].filter(
+    Boolean,
+  ).length;
+
   return (
     <div className="inline-flex flex-wrap items-center gap-2">
       <form
@@ -161,97 +167,117 @@ export function QuestionFilters({
         )}
       </form>
 
-      <NativeSelect
-        aria-label="Môn"
-        value={subject}
-        className={selectClass}
-        onChange={(event) => push({ subject: event.target.value })}
+      <Button
+        type="button"
+        variant={activeFilterCount > 0 ? 'default' : 'neutral'}
+        size="xs"
+        aria-expanded={filtersOpen}
+        className="h-7 md:hidden"
+        onClick={() => setFiltersOpen((open) => !open)}
       >
-        <option value="">Tất cả môn</option>
-        {subjects.map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.name}
-          </option>
-        ))}
-      </NativeSelect>
+        <Filter className="size-3" />
+        {activeFilterCount > 0 ? `Bộ lọc (${activeFilterCount})` : 'Bộ lọc'}
+      </Button>
 
-      <NativeSelect
-        aria-label="Lớp"
-        value={grade}
-        className={selectClass}
-        onChange={(event) => push({ grade: event.target.value })}
+      <div
+        className={
+          filtersOpen
+            ? 'flex w-full flex-wrap items-center gap-2 md:inline-flex md:w-auto'
+            : 'hidden md:inline-flex md:flex-wrap md:items-center md:gap-2'
+        }
       >
-        <option value="">Tất cả lớp</option>
-        {grades.map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.name}
-          </option>
-        ))}
-      </NativeSelect>
+        <NativeSelect
+          aria-label="Môn"
+          value={subject}
+          className={selectClass}
+          onChange={(event) => push({ subject: event.target.value })}
+        >
+          <option value="">Tất cả môn</option>
+          {subjects.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.name}
+            </option>
+          ))}
+        </NativeSelect>
 
-      <NativeSelect
-        aria-label="Chủ đề"
-        value={activeTopicValue}
-        className={selectClass}
-        onChange={(event) => push({ topic: event.target.value })}
-      >
-        <option value="">Tất cả chủ đề</option>
-        {fallbackTopic ? <option value={fallbackTopic.id}>{fallbackTopic.name}</option> : null}
-        {visibleTopics.map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.name}
-          </option>
-        ))}
-      </NativeSelect>
+        <NativeSelect
+          aria-label="Lớp"
+          value={grade}
+          className={selectClass}
+          onChange={(event) => push({ grade: event.target.value })}
+        >
+          <option value="">Tất cả lớp</option>
+          {grades.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.name}
+            </option>
+          ))}
+        </NativeSelect>
 
-      <NativeSelect
-        aria-label="Dạng"
-        value={type}
-        className={selectClass}
-        onChange={(event) => push({ type: event.target.value })}
-      >
-        <option value="">Tất cả dạng</option>
-        {types.map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.name}
-          </option>
-        ))}
-      </NativeSelect>
+        <NativeSelect
+          aria-label="Chủ đề"
+          value={activeTopicValue}
+          className={selectClass}
+          onChange={(event) => push({ topic: event.target.value })}
+        >
+          <option value="">Tất cả chủ đề</option>
+          {fallbackTopic ? <option value={fallbackTopic.id}>{fallbackTopic.name}</option> : null}
+          {visibleTopics.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.name}
+            </option>
+          ))}
+        </NativeSelect>
 
-      <NativeSelect
-        aria-label="Độ khó"
-        value={difficulty}
-        className="h-7 w-32 py-0 text-xs"
-        onChange={(event) => push({ difficulty: event.target.value as '' | Difficulty })}
-      >
-        <option value="">Tất cả độ khó</option>
-        {DIFFICULTIES.map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.label}
-          </option>
-        ))}
-      </NativeSelect>
+        <NativeSelect
+          aria-label="Dạng"
+          value={type}
+          className={selectClass}
+          onChange={(event) => push({ type: event.target.value })}
+        >
+          <option value="">Tất cả dạng</option>
+          {types.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.name}
+            </option>
+          ))}
+        </NativeSelect>
 
-      <NativeSelect
-        aria-label="Nguồn"
-        value={origin}
-        className="h-7 w-36 py-0 text-xs"
-        onChange={(event) => push({ origin: event.target.value as QuestionOriginFilter })}
-      >
-        {area === 'parent' ? (
-          <>
-            <option value="">Tất cả khả dụng</option>
-            <option value="system">Hệ thống</option>
-            <option value="mine">Của tôi</option>
-          </>
-        ) : (
-          <>
-            <option value="">Tất cả</option>
-            <option value="system">Hệ thống</option>
-            <option value="parent">Phụ huynh</option>
-          </>
-        )}
-      </NativeSelect>
+        <NativeSelect
+          aria-label="Độ khó"
+          value={difficulty}
+          className="h-7 w-32 py-0 text-xs"
+          onChange={(event) => push({ difficulty: event.target.value as '' | Difficulty })}
+        >
+          <option value="">Tất cả độ khó</option>
+          {DIFFICULTIES.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.label}
+            </option>
+          ))}
+        </NativeSelect>
+
+        <NativeSelect
+          aria-label="Nguồn"
+          value={origin}
+          className="h-7 w-36 py-0 text-xs"
+          onChange={(event) => push({ origin: event.target.value as QuestionOriginFilter })}
+        >
+          {area === 'parent' ? (
+            <>
+              <option value="">Tất cả khả dụng</option>
+              <option value="system">Hệ thống</option>
+              <option value="mine">Của tôi</option>
+            </>
+          ) : (
+            <>
+              <option value="">Tất cả</option>
+              <option value="system">Hệ thống</option>
+              <option value="parent">Phụ huynh</option>
+            </>
+          )}
+        </NativeSelect>
+      </div>
     </div>
   );
 }
