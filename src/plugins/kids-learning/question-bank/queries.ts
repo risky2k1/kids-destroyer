@@ -5,8 +5,9 @@ import { getPlugin, PLUGIN_IDS } from '@/plugins/kids-learning/question-types';
 import { createClient } from '@/core/supabase/server';
 import { parseDifficulty } from './lib/difficulty';
 import { DEFAULT_PAGE_SIZE, escapeLikePattern, type QuestionPageFilter } from './lib/filters';
+import { questionImageUrl } from './lib/image';
 import { isQuestionLocked } from './lib/lock';
-import type { QuestionSummary } from './lib/questionRow';
+import type { QuestionPreviewData, QuestionSummary } from './lib/questionRow';
 import { scopeFilter } from './lib/scope';
 
 const LIST =
@@ -211,6 +212,44 @@ export async function getQuestion(id: string, scope: 'all' | 'systemOrMine' = 'a
 }
 
 export type QuestionDetail = NonNullable<Awaited<ReturnType<typeof getQuestion>>>;
+
+/** Fetches a single question's preview payload while enforcing scope visibility. */
+export async function getQuestionPreview(
+  id: string,
+  scope: 'all' | 'systemOrMine' = 'all',
+): Promise<QuestionPreviewData | null> {
+  if (!uuid.safeParse(id).success) return null;
+  const sb = await createClient();
+  let userId: string | null = null;
+  if (scope === 'systemOrMine') {
+    const { data: auth } = await sb.auth.getUser();
+    if (!auth.user) return null;
+    userId = auth.user.id;
+  }
+  const { data, error } = await sb
+    .from('questions')
+    .select(
+      'id, prompt, type, difficulty, origin, created_by, image_path, content, answer, topics!questions_topic_id_fkey(name)',
+    )
+    .eq('id', id)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  if (scope === 'systemOrMine' && data.origin !== 'system' && data.created_by !== userId) {
+    return null;
+  }
+  return {
+    id: data.id,
+    prompt: data.prompt,
+    type: data.type,
+    typeName: getPlugin(data.type)?.name ?? data.type,
+    difficulty: parseDifficulty(data.difficulty),
+    topicName: oneName(data.topics),
+    imageUrl: questionImageUrl(data.image_path),
+    content: data.content,
+    answer: data.answer,
+  };
+}
 
 export async function listEnabledTypes() {
   const map = await enabledMap();

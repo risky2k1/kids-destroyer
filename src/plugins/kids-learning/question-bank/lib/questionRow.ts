@@ -16,3 +16,15 @@ export type QuestionSummary = {
   createdBy: string;
   createdAt: string;
 };
+
+export type QuestionPreviewData = {
+  id: string;
+  prompt: string;
+  type: string;
+  typeName: string;
+  difficulty: Difficulty;
+  topicName: string;
+  imageUrl: string | null;
+  content: unknown;
+  answer: unknown;
+};

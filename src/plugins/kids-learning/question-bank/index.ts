@@ -7,4 +7,4 @@ export {
   type QuestionOriginFilter,
   type QuestionPageFilter,
 } from './lib/filters';
-export type { QuestionSummary } from './lib/questionRow';
+export type { QuestionPreviewData, QuestionSummary } from './lib/questionRow';
