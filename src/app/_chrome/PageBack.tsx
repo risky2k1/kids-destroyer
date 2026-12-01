@@ -8,7 +8,7 @@ export function PageBack({ canAdmin }: { canAdmin?: boolean }) {
   const target = backTarget(usePathname(), canAdmin);
   if (!target) return null;
   return (
-    <div className="mb-4 shrink-0">
+    <div className="mb-3 shrink-0 sm:mb-4">
       <BackLink href={target.href} label={target.label} />
     </div>
   );

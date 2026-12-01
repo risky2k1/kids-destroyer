@@ -8,7 +8,7 @@ export function BackLink({ href, label }: { href: string; label: string }) {
       nativeButton={false}
       variant="neutral"
       size="sm"
-      className="w-fit"
+      className="h-8 w-fit px-2.5 text-xs sm:h-9 sm:px-3 sm:text-sm"
     >
       ← {label}
     </Button>

@@ -19,7 +19,11 @@ export async function AssignmentsView({ basePath }: { basePath: 'admin' | 'paren
       subjects={catalog.subjects}
       grades={catalog.grades}
       trigger={
-        <Button type="button" size="sm" className="shadow-[2px_2px_0_0_var(--color-border)]">
+        <Button
+          type="button"
+          size="sm"
+          className="h-8 px-2.5 text-xs shadow-[2px_2px_0_0_var(--color-border)] sm:h-9 sm:px-3 sm:text-sm"
+        >
           + Giao bài
         </Button>
       }
@@ -27,7 +31,7 @@ export async function AssignmentsView({ basePath }: { basePath: 'admin' | 'paren
   );
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-6">
+    <div className="flex min-h-0 flex-1 flex-col gap-3 sm:gap-6">
       {basePath === 'admin' ? <PageHeader icon={Send} title="Giao bài" /> : null}
       <div className="flex min-h-64 flex-1 flex-col gap-3">
         <div className="flex shrink-0 items-center justify-between">

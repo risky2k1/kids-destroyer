@@ -10,14 +10,14 @@ import { Button } from '@/themes/neobrutal/ui/button';
 export default async function ParentHome() {
   const user = await getCurrentUser();
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-6">
-      <h1 className="shrink-0 text-2xl">Xin chào {user?.displayName}</h1>
+    <div className="flex min-h-0 flex-1 flex-col gap-3 sm:gap-6">
+      <h1 className="shrink-0 text-xl sm:text-2xl">Xin chào {user?.displayName}</h1>
       {user && canEnter('kid', user) && (
         <Button
           render={<Link href={PATHS.parent.kidMode} />}
           nativeButton={false}
-          size="lg"
-          className="self-start"
+          size="sm"
+          className="self-start sm:h-11 sm:px-8 sm:text-base"
         >
           Cho bé làm bài
         </Button>
@@ -26,9 +26,9 @@ export default async function ParentHome() {
         <Button
           render={<Link href={PATHS.parent.quizzes} />}
           nativeButton={false}
-          size="lg"
+          size="sm"
           variant="neutral"
-          className="self-start"
+          className="self-start sm:h-11 sm:px-8 sm:text-base"
         >
           Kho đề
         </Button>
@@ -36,9 +36,9 @@ export default async function ParentHome() {
           <Button
             render={<Link href={PATHS.parent.aiQuiz} />}
             nativeButton={false}
-            size="lg"
+            size="sm"
             variant="neutral"
-            className="self-start"
+            className="self-start sm:h-11 sm:px-8 sm:text-base"
           >
             Tạo đề bằng AI
           </Button>
