@@ -2,7 +2,10 @@
 
 import { useActionState, useState } from 'react';
 import { Button } from '@/themes/neobrutal/ui/button';
+import { Checkbox } from '@/themes/neobrutal/ui/checkbox';
+import { Input } from '@/themes/neobrutal/ui/input';
 import { Label } from '@/themes/neobrutal/ui/label';
+import { MultiSelect } from '@/themes/neobrutal/ui/multi-select';
 import { NativeSelect } from '@/themes/neobrutal/ui/native-select';
 import { Textarea } from '@/themes/neobrutal/ui/textarea';
 import { generateQuizDraft, type DraftState } from '../actions';
@@ -30,15 +33,15 @@ export function DraftRequestForm({
   const [state, action, pending] = useActionState(generateQuizDraft, initial);
   const [subjectId, setSubjectId] = useState(subjects[0]?.id ?? '');
   const [gradeId, setGradeId] = useState(grades[0]?.id ?? '');
-  const [topicId, setTopicId] = useState('');
+  const [topicIds, setTopicIds] = useState<string[]>([]);
   const [count, setCount] = useState(10);
   const [picked, setPicked] = useState<string[]>(types.map((type) => type.id));
   const [lang, setLang] = useState<'vi' | 'en'>('vi');
   const [note, setNote] = useState('');
   const [dismissedKey, setDismissedKey] = useState('');
-  const topicChoices = topics.filter(
-    (topic) => topic.subjectId === subjectId && topic.gradeId === gradeId,
-  );
+  const topicChoices = topics
+    .filter((topic) => topic.subjectId === subjectId && topic.gradeId === gradeId)
+    .map((topic) => ({ value: topic.id, label: topic.name }));
   const draftKey = state.draft
     ? `${state.left ?? ''}:${state.dropped ?? ''}:${state.draft.title}:${state.draft.items.map((item) => item.prompt).join('|')}`
     : '';
@@ -50,9 +53,9 @@ export function DraftRequestForm({
         uid={uid}
         title={state.draft.title}
         items={state.draft.items}
+        topics={state.draft.topics}
         subjectId={subjectId}
         gradeId={gradeId}
-        topicId={topicId}
         lang={lang}
         dropped={state.dropped ?? 0}
         left={state.left ?? 0}
@@ -70,7 +73,10 @@ export function DraftRequestForm({
           id="ai-subject"
           name="subjectId"
           value={subjectId}
-          onChange={(event) => setSubjectId(event.target.value)}
+          onChange={(event) => {
+            setSubjectId(event.target.value);
+            setTopicIds([]);
+          }}
         >
           {subjects.map((item) => (
             <option key={item.id} value={item.id}>
@@ -85,7 +91,10 @@ export function DraftRequestForm({
           id="ai-grade"
           name="gradeId"
           value={gradeId}
-          onChange={(event) => setGradeId(event.target.value)}
+          onChange={(event) => {
+            setGradeId(event.target.value);
+            setTopicIds([]);
+          }}
         >
           {grades.map((item) => (
             <option key={item.id} value={item.id}>
@@ -95,24 +104,22 @@ export function DraftRequestForm({
         </NativeSelect>
       </div>
       <div className="flex flex-col gap-1">
-        <Label htmlFor="ai-topic">Chủ đề</Label>
-        <NativeSelect
-          id="ai-topic"
-          name="topicId"
-          value={topicId}
-          onChange={(event) => setTopicId(event.target.value)}
-        >
-          <option value="">Không chọn</option>
-          {topicChoices.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-            </option>
-          ))}
-        </NativeSelect>
+        <Label>Chủ đề</Label>
+        <MultiSelect
+          options={topicChoices}
+          value={topicIds}
+          onChange={setTopicIds}
+          placeholder="Chọn chủ đề (không bắt buộc)…"
+          emptyText="Không có chủ đề phù hợp."
+          itemLabel="chủ đề"
+        />
+        {topicIds.map((id) => (
+          <input key={id} type="hidden" name="topicIds" value={id} />
+        ))}
       </div>
       <div className="flex flex-col gap-1">
         <Label htmlFor="ai-count">Số câu</Label>
-        <input
+        <Input
           id="ai-count"
           name="count"
           type="number"
@@ -120,28 +127,33 @@ export function DraftRequestForm({
           max={20}
           value={count}
           onChange={(event) => setCount(Number(event.target.value))}
-          className="h-8 rounded-base border-2 border-border px-2"
+          className="h-9"
         />
       </div>
-      <fieldset className="flex flex-col gap-1">
-        <legend className="text-sm font-heading">Dạng câu</legend>
-        {types.map((type) => (
-          <label key={type.id} className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              name="types"
-              value={type.id}
-              checked={picked.includes(type.id)}
-              onChange={(event) =>
-                setPicked((current) =>
-                  event.target.checked
-                    ? [...current, type.id]
-                    : current.filter((id) => id !== type.id),
-                )
-              }
-            />
-            {type.name}
-          </label>
+      <fieldset className="flex flex-col gap-1.5">
+        <legend className="mb-1 text-sm font-heading">Dạng câu</legend>
+        {types.map((type) => {
+          const checked = picked.includes(type.id);
+          const inputId = `ai-type-${type.id}`;
+          return (
+            <div key={type.id} className="flex items-center gap-2">
+              <Checkbox
+                id={inputId}
+                checked={checked}
+                onCheckedChange={(next) =>
+                  setPicked((current) =>
+                    next ? [...current, type.id] : current.filter((id) => id !== type.id),
+                  )
+                }
+              />
+              <Label htmlFor={inputId} className="font-base cursor-pointer">
+                {type.name}
+              </Label>
+            </div>
+          );
+        })}
+        {picked.map((id) => (
+          <input key={id} type="hidden" name="types" value={id} />
         ))}
       </fieldset>
       <div className="flex flex-col gap-1">

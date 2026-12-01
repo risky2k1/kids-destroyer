@@ -2,12 +2,19 @@
 
 import { useActionState, useState, type ReactNode } from 'react';
 import { getPlugin } from '@/plugins/kids-learning/question-types';
-import { QuestionImageField } from '@/plugins/kids-learning/question-bank';
+import {
+  DIFFICULTIES,
+  parseDifficulty,
+  QuestionImageField,
+} from '@/plugins/kids-learning/question-bank';
 import { Button } from '@/themes/neobrutal/ui/button';
 import { Input } from '@/themes/neobrutal/ui/input';
+import { Label } from '@/themes/neobrutal/ui/label';
+import { NativeSelect } from '@/themes/neobrutal/ui/native-select';
 import { saveDraftQuiz } from '../actions';
 import type { DraftItem } from '../lib/draft';
 
+type Option = { id: string; name: string };
 type TypeOption = { id: string; name: string };
 type Item = DraftItem & { imagePath?: string };
 
@@ -15,9 +22,9 @@ export function DraftEditor({
   uid,
   title: initialTitle,
   items: initialItems,
+  topics,
   subjectId,
   gradeId,
-  topicId,
   lang,
   dropped,
   left,
@@ -27,9 +34,9 @@ export function DraftEditor({
   uid: string;
   title: string;
   items: DraftItem[];
+  topics: Option[];
   subjectId: string;
   gradeId: string;
-  topicId: string;
   lang: 'vi' | 'en';
   dropped: number;
   left: number;
@@ -56,7 +63,14 @@ export function DraftEditor({
     if (!plugin) return;
     setItems((current) => [
       ...current,
-      { type, prompt: '', content: plugin.emptyContent, answer: plugin.emptyAnswer },
+      {
+        type,
+        prompt: '',
+        content: plugin.emptyContent,
+        answer: plugin.emptyAnswer,
+        topicId: null,
+        difficulty: 'medium',
+      },
     ]);
   }
 
@@ -64,7 +78,6 @@ export function DraftEditor({
     <form action={action} className="flex flex-col gap-4 p-4">
       <input type="hidden" name="subjectId" value={subjectId} />
       <input type="hidden" name="gradeId" value={gradeId} />
-      <input type="hidden" name="topicId" value={topicId} />
       <input type="hidden" name="lang" value={lang} />
       <input type="hidden" name="items" value={JSON.stringify(items)} />
       <Input
@@ -124,6 +137,57 @@ export function DraftEditor({
                   }
                 />
               ) : null}
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-1.5">
+                  <Label htmlFor={`draft-topic-${index}`} className="text-xs">
+                    Chủ đề
+                  </Label>
+                  <NativeSelect
+                    id={`draft-topic-${index}`}
+                    className="h-8 w-auto min-w-36 py-1 text-xs"
+                    value={item.topicId ?? ''}
+                    onChange={(event) => {
+                      const nextTopicId = event.target.value || null;
+                      setItems((current) =>
+                        current.map((row, i) =>
+                          i === index ? { ...row, topicId: nextTopicId } : row,
+                        ),
+                      );
+                    }}
+                  >
+                    <option value="">Không chủ đề</option>
+                    {topics.map((topic) => (
+                      <option key={topic.id} value={topic.id}>
+                        {topic.name}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Label htmlFor={`draft-diff-${index}`} className="text-xs">
+                    Độ khó
+                  </Label>
+                  <NativeSelect
+                    id={`draft-diff-${index}`}
+                    className="h-8 w-auto min-w-28 py-1 text-xs"
+                    value={item.difficulty}
+                    onChange={(event) => {
+                      const nextDifficulty = parseDifficulty(event.target.value);
+                      setItems((current) =>
+                        current.map((row, i) =>
+                          i === index ? { ...row, difficulty: nextDifficulty } : row,
+                        ),
+                      );
+                    }}
+                  >
+                    {DIFFICULTIES.map((diff) => (
+                      <option key={diff.id} value={diff.id}>
+                        {diff.label}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </div>
+              </div>
               <div className="flex gap-2">
                 <Button
                   type="button"

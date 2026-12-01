@@ -21,6 +21,8 @@ const responseSchema = {
           prompt: { type: 'STRING' },
           content: { type: 'STRING' },
           answer: { type: 'STRING' },
+          topic: { type: 'STRING' },
+          difficulty: { type: 'STRING' },
         },
         required: ['type', 'prompt', 'content', 'answer'],
       },
@@ -32,18 +34,24 @@ const responseSchema = {
 export function buildPrompt(input: {
   subjectName: string;
   gradeName: string;
-  topicName: string | null;
+  topicNames: string[];
   count: number;
   types: string[];
   lang: string;
   note: string;
 }): { text: string; responseSchema: object } {
   const shapes = input.types.map((type) => `${type}: ${SHAPES[type] ?? ''}`).join('\n');
-  const topic = input.topicName ? ` Chủ đề: ${input.topicName}.` : '';
+  const topic =
+    input.topicNames.length > 0 ? ` Chủ đề: ${input.topicNames.join(', ')}.` : '';
+  const topicInstruction =
+    input.topicNames.length > 0
+      ? `Mỗi câu đặt topic đúng bằng một trong các chủ đề đã nêu (phân bổ đều giữa các chủ đề) và difficulty là một trong easy|medium|hard.`
+      : `Mỗi câu đặt difficulty là một trong easy|medium|hard.`;
   const note = input.note.trim() ? ` Ghi chú: ${input.note.trim()}.` : '';
   const text = [
     `Soạn ${input.count} câu ${input.lang === 'en' ? 'tiếng Anh' : 'tiếng Việt'} cho ${input.gradeName}, môn ${input.subjectName}.${topic}${note}`,
     'Nội dung hợp lứa tuổi. Không nhắc tên bé hay gia đình.',
+    topicInstruction,
     'content và answer là chuỗi JSON đúng dạng sau:',
     shapes,
     'Chỉ dùng các dạng đã nêu.',

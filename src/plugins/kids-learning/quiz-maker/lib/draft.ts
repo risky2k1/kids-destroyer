@@ -1,6 +1,14 @@
+import { parseDifficulty, type Difficulty } from '@/plugins/kids-learning/question-bank';
 import { getPlugin } from '@/plugins/kids-learning/question-types';
 
-export type DraftItem = { type: string; prompt: string; content: unknown; answer: unknown };
+export type DraftItem = {
+  type: string;
+  prompt: string;
+  content: unknown;
+  answer: unknown;
+  topicId: string | null;
+  difficulty: Difficulty;
+};
 
 function parsedJson(value: unknown): { ok: true; value: unknown } | { ok: false } {
   if (typeof value !== 'string') return { ok: true, value };
@@ -14,8 +22,10 @@ function parsedJson(value: unknown): { ok: true; value: unknown } | { ok: false 
 export function validateDraftItems(
   raw: unknown,
   allowedTypes: string[],
+  topics: { id: string; name: string }[],
 ): { items: DraftItem[]; dropped: number } {
   if (!Array.isArray(raw)) return { items: [], dropped: 0 };
+  const topicByName = new Map(topics.map((t) => [t.name.trim().toLowerCase(), t.id]));
   const items: DraftItem[] = [];
   let dropped = 0;
   for (const entry of raw) {
@@ -23,7 +33,14 @@ export function validateDraftItems(
       dropped += 1;
       continue;
     }
-    const row = entry as { type?: unknown; prompt?: unknown; content?: unknown; answer?: unknown };
+    const row = entry as {
+      type?: unknown;
+      prompt?: unknown;
+      content?: unknown;
+      answer?: unknown;
+      topic?: unknown;
+      difficulty?: unknown;
+    };
     const prompt = typeof row.prompt === 'string' ? row.prompt.trim() : '';
     if (
       typeof row.type !== 'string' ||
@@ -52,7 +69,18 @@ export function validateDraftItems(
       dropped += 1;
       continue;
     }
-    items.push({ type: row.type, prompt, content: content.data, answer: answer.data });
+    const topicName = typeof row.topic === 'string' ? row.topic.trim().toLowerCase() : '';
+    const topicId = topicName ? (topicByName.get(topicName) ?? null) : null;
+    const difficulty =
+      typeof row.difficulty === 'string' ? parseDifficulty(row.difficulty.trim().toLowerCase()) : 'medium';
+    items.push({
+      type: row.type,
+      prompt,
+      content: content.data,
+      answer: answer.data,
+      topicId,
+      difficulty,
+    });
   }
   return { items, dropped };
 }

@@ -8,13 +8,14 @@ import { requirePermission } from '@/core/auth/session';
 import { PATHS } from '@/core/routes';
 import type { Json } from '@/core/supabase/database.types';
 import { createClient } from '@/core/supabase/server';
+import { pointsFor } from '@/plugins/kids-learning/question-bank';
 import { isOwnImagePath } from '@/plugins/kids-learning/question-bank/server';
 import { enabledMap } from '@/plugins/kids-learning/question-types/server';
 import { getPlugin } from '@/plugins/kids-learning/question-types';
 import { validateDraftItems, type DraftItem } from './lib/draft';
 import { generateJson } from './lib/gemini';
 import { buildPrompt } from './lib/prompt';
-import { DAILY_LIMIT, quotaLeft } from './lib/quota';
+import { quotaLeft } from './lib/quota';
 import { draftRequest } from './lib/schemas';
 
 const AI_TYPES = ['mcq', 'fill', 'number', 'order', 'match'] as const;
@@ -23,17 +24,16 @@ const BAD_DRAFT = 'AI trả về đề không dùng được, thử lại nhé';
 const QUOTA = 'Hôm nay bạn đã tạo đủ 10 lần, mai thử lại nhé';
 
 export type DraftState = ActionState & {
-  draft?: { title: string; items: DraftItem[] };
+  draft?: { title: string; items: DraftItem[]; topics: { id: string; name: string }[] };
   dropped?: number;
   left?: number;
 };
 
 function readRequest(fd: FormData) {
-  const topic = String(fd.get('topicId') ?? '');
   return draftRequest.safeParse({
     subjectId: fd.get('subjectId'),
     gradeId: fd.get('gradeId'),
-    topicId: topic ? topic : null,
+    topicIds: fd.getAll('topicIds').map(String).filter(Boolean),
     count: Number(fd.get('count') || 10),
     types: fd.getAll('types'),
     lang: fd.get('lang'),
@@ -64,19 +64,31 @@ export async function generateQuizDraft(_: DraftState, fd: FormData): Promise<Dr
   );
   if (left === 0) return { ok: false, error: QUOTA };
 
-  const [subject, grade, topic] = await Promise.all([
+  const uniqueTopicIds = [...new Set(parsed.data.topicIds)];
+  const [subject, grade, topicsRes] = await Promise.all([
     sb.from('subjects').select('name').eq('id', parsed.data.subjectId).maybeSingle(),
     sb.from('grades').select('name').eq('id', parsed.data.gradeId).maybeSingle(),
-    parsed.data.topicId
-      ? sb.from('topics').select('name').eq('id', parsed.data.topicId).maybeSingle()
-      : Promise.resolve({ data: null, error: null }),
+    uniqueTopicIds.length > 0
+      ? sb.from('topics').select('id, name, subject_id, grade_id').in('id', uniqueTopicIds)
+      : Promise.resolve({ data: [] as { id: string; name: string; subject_id: string; grade_id: string }[], error: null }),
   ]);
   if (!subject.data || !grade.data) return { ok: false, error: 'Không tìm thấy môn hoặc lớp' };
+  const loadedTopics = topicsRes.data ?? [];
+  if (
+    topicsRes.error ||
+    loadedTopics.length !== uniqueTopicIds.length ||
+    loadedTopics.some(
+      (t) => t.subject_id !== parsed.data.subjectId || t.grade_id !== parsed.data.gradeId,
+    )
+  ) {
+    return { ok: false, error: 'Chủ đề không hợp lệ' };
+  }
+  const chosenTopics = loadedTopics.map((t) => ({ id: t.id, name: t.name }));
 
   const prompt = buildPrompt({
     subjectName: subject.data.name,
     gradeName: grade.data.name,
-    topicName: topic.data?.name ?? null,
+    topicNames: chosenTopics.map((t) => t.name),
     count: parsed.data.count,
     types,
     lang: parsed.data.lang,
@@ -96,11 +108,11 @@ export async function generateQuizDraft(_: DraftState, fd: FormData): Promise<Dr
   const body = generated.json as { title?: unknown; items?: unknown };
   const title =
     typeof body.title === 'string' && body.title.trim() ? body.title.trim().slice(0, 100) : 'Đề AI';
-  const checked = validateDraftItems(body.items, types);
+  const checked = validateDraftItems(body.items, types, chosenTopics);
   if (checked.items.length === 0) return { ok: false, error: BAD_DRAFT };
   return {
     ok: true,
-    draft: { title, items: checked.items },
+    draft: { title, items: checked.items, topics: chosenTopics },
     dropped: checked.dropped,
     left: left - 1,
   };
@@ -108,7 +120,7 @@ export async function generateQuizDraft(_: DraftState, fd: FormData): Promise<Dr
 
 type SaveItem = DraftItem & { imagePath?: string };
 
-const saveHead = z.object({ subjectId: z.uuid(), gradeId: z.uuid(), topicId: z.uuid().nullable() });
+const saveHead = z.object({ subjectId: z.uuid(), gradeId: z.uuid() });
 const saveItems = z
   .array(
     z.object({
@@ -116,6 +128,8 @@ const saveItems = z
       prompt: z.string().trim().min(1, 'Nhập đề bài').max(500, 'Đề bài tối đa 500 ký tự'),
       content: z.unknown(),
       answer: z.unknown(),
+      topicId: z.uuid().nullable(),
+      difficulty: z.enum(['easy', 'medium', 'hard']),
       imagePath: z.string().optional(),
     }),
   )
@@ -130,11 +144,10 @@ export async function saveDraftQuiz(_: ActionState, fd: FormData): Promise<Actio
   const head = saveHead.safeParse({
     subjectId: fd.get('subjectId'),
     gradeId: fd.get('gradeId'),
-    topicId: fd.get('topicId') || null,
   });
   const lang = fd.get('lang') === 'en' ? 'en' : 'vi';
   if (!title || !head.success) return { ok: false, error: 'Thiếu thông tin đề' };
-  const { subjectId, gradeId, topicId } = head.data;
+  const { subjectId, gradeId } = head.data;
   let raw: unknown;
   try {
     raw = JSON.parse(String(fd.get('items') ?? '[]'));
@@ -168,6 +181,23 @@ export async function saveDraftQuiz(_: ActionState, fd: FormData): Promise<Actio
   }
 
   const sb = await createClient();
+  const itemTopicIds = [
+    ...new Set(ready.map((item) => item.topicId).filter((id): id is string => Boolean(id))),
+  ];
+  if (itemTopicIds.length > 0) {
+    const topicsRes = await sb
+      .from('topics')
+      .select('id, subject_id, grade_id')
+      .in('id', itemTopicIds);
+    if (
+      topicsRes.error ||
+      (topicsRes.data ?? []).length !== itemTopicIds.length ||
+      (topicsRes.data ?? []).some((t) => t.subject_id !== subjectId || t.grade_id !== gradeId)
+    ) {
+      return { ok: false, error: 'Chủ đề không hợp lệ' };
+    }
+  }
+
   const questionIds: string[] = [];
   let quizId = '';
   const fail = async (error: string) => {
@@ -183,7 +213,8 @@ export async function saveDraftQuiz(_: ActionState, fd: FormData): Promise<Actio
         type: item.type,
         subject_id: subjectId,
         grade_id: gradeId,
-        topic_id: topicId,
+        topic_id: item.topicId,
+        difficulty: item.difficulty,
         lang,
         prompt: item.prompt,
         content: item.content as NonNullable<Json>,
@@ -208,7 +239,7 @@ export async function saveDraftQuiz(_: ActionState, fd: FormData): Promise<Actio
       quiz_id: quizId,
       question_id: questionId,
       position,
-      points: 1,
+      points: pointsFor(ready[position].difficulty),
     })),
   );
   if (links.error) return fail('Không gắn được câu vào đề');
@@ -216,5 +247,3 @@ export async function saveDraftQuiz(_: ActionState, fd: FormData): Promise<Actio
   revalidatePath(PATHS.parent.quizzes);
   redirect(PATHS.parent.quiz(quizId));
 }
-
-export { DAILY_LIMIT };
