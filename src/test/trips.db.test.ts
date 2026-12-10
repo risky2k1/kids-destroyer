@@ -67,7 +67,6 @@ describe('RLS: trips', () => {
     const a = await spot('A');
     const b = await spot('B');
     const { data: id, error } = await manager.rpc('trp_save_trip', {
-      p_id: null,
       p_trip: trip(`Lai Châu ${run}`),
       p_stops: [
         { spot_id: b, activity: 'săn mây' },
@@ -107,7 +106,6 @@ describe('RLS: trips', () => {
 
   it('parent cannot call trp_save_trip', async () => {
     const { error } = await s.parentA.client.rpc('trp_save_trip', {
-      p_id: null,
       p_trip: trip('X'),
       p_stops: [],
     });
@@ -117,7 +115,6 @@ describe('RLS: trips', () => {
   it('deleting a spot used by a trip fails with 23503', async () => {
     const c = await spot('C');
     const { error } = await manager.rpc('trp_save_trip', {
-      p_id: null,
       p_trip: trip(`Dùng C ${run}`),
       p_stops: [{ spot_id: c, activity: null }],
     });

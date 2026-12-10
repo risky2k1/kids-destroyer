@@ -671,7 +671,7 @@ isOneToOne: false
 { Args: { "p_quiz_id": string }; Returns: boolean
                            },
 "trp_save_trip":
-{ Args: { "p_id": string,"p_stops": Json,"p_trip": Json }; Returns: string
+{ Args: { "p_id"?: string,"p_stops": Json,"p_trip": Json }; Returns: string
                            }
           }
           Enums: {

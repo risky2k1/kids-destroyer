@@ -67,7 +67,7 @@ create policy manage on public.trp_trip_stops for all to authenticated
   using (public.has_permission('trips.manage')) with check (public.has_permission('trips.manage'));
 
 -- Save a trip and replace its stops in one transaction. Runs as the caller, so RLS still guards every write.
-create or replace function public.trp_save_trip(p_id uuid, p_trip jsonb, p_stops jsonb)
+create or replace function public.trp_save_trip(p_trip jsonb, p_stops jsonb, p_id uuid default null)
 returns uuid
 language plpgsql security invoker set search_path = '' as $$
 declare
@@ -108,7 +108,7 @@ begin
 end;
 $$;
 
-revoke execute on function public.trp_save_trip(uuid, jsonb, jsonb) from public, anon;
-grant execute on function public.trp_save_trip(uuid, jsonb, jsonb) to authenticated;
+revoke execute on function public.trp_save_trip(jsonb, jsonb, uuid) from public, anon;
+grant execute on function public.trp_save_trip(jsonb, jsonb, uuid) to authenticated;
 
 insert into public.role_permissions (role_id, permission) values ('admin', 'trips.manage');
