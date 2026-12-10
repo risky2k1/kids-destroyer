@@ -1,6 +1,7 @@
 import { BackLink } from '@/core/ui/BackLink';
 import { Badge } from '@/themes/neobrutal/ui/badge';
-import { TRIPS_PATHS, VnMap, daysLabel, type Province, type Trip } from '@/plugins/trips/shared';
+import { TRIPS_PATHS, daysLabel, type Province, type Trip } from '@/plugins/trips/shared';
+import { VnMap } from '@/plugins/trips/shared/map';
 import { formatViDate } from './lib/explorer';
 
 export function TripDetailView({ trip, provinces }: { trip: Trip; provinces: Province[] }) {

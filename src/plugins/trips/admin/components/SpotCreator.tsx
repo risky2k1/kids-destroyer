@@ -2,7 +2,8 @@
 
 import { useState, useTransition, type FormEvent } from 'react';
 import { initialActionState } from '@/core/actions';
-import { VnMap, provinceAt, type Province, type Spot } from '@/plugins/trips/shared';
+import type { Province, Spot } from '@/plugins/trips/shared';
+import { VnMap, provinceAt } from '@/plugins/trips/shared/map';
 import { Button } from '@/themes/neobrutal/ui/button';
 import {
   Dialog,

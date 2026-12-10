@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { VN_MAP, provinceAt } from '@/plugins/trips/shared';
+import { VN_MAP, provinceAt } from '@/plugins/trips/shared/map';
 import { provinceViewBox } from './zoom';
 
 const width = (vb: string) => Number(vb.split(' ')[2]);

@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { startTransition, useState, type FormEvent, type ReactNode } from 'react';
 import { useActionToast } from '@/core/ui/useActionToast';
 import {
@@ -14,7 +15,10 @@ import { Input } from '@/themes/neobrutal/ui/input';
 import { Label } from '@/themes/neobrutal/ui/label';
 import { Textarea } from '@/themes/neobrutal/ui/textarea';
 import { saveTrip } from '../actions';
-import { StopsEditor } from './StopsEditor';
+
+// Separate chunk: the stops editor draws the map (vn-map.json), which the admin barrel would
+// otherwise pull into every /admin/trips page via TripEditView.
+const StopsEditor = dynamic(() => import('./StopsEditor').then((m) => m.StopsEditor));
 
 const chip =
   'inline-flex min-h-11 cursor-pointer items-center rounded-base border-2 border-border bg-secondary-background px-3 text-sm has-checked:bg-main has-checked:font-heading has-checked:text-main-foreground aria-pressed:bg-main aria-pressed:font-heading aria-pressed:text-main-foreground';

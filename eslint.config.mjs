@@ -54,7 +54,7 @@ const eslintConfig = defineConfig([
         'Import module qua public index: @/packages/<name>',
       ),
       ban(
-        ['@/plugins/*/*/*', '!@/plugins/*/*/server', '!@/plugins/*/*/client'],
+        ['@/plugins/*/*/*', '!@/plugins/*/*/server', '!@/plugins/*/*/client', '!@/plugins/*/*/map'],
         'Import module trong plugin qua index: @/plugins/<plugin>/<module>',
       ),
     ),

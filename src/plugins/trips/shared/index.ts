@@ -6,6 +6,4 @@ export * from './lib/status';
 export * from './lib/mapsUrl';
 export * from './lib/schema';
 export * from './lib/errors';
-export * from './lib/vnMap';
 export * from './lib/geo';
-export * from './components/VnMap';

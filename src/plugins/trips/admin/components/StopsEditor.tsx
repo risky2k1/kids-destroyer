@@ -3,7 +3,8 @@
 import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react';
 import { ConfirmDelete } from '@/core/ui/ConfirmDelete';
-import { VnMap, type Province, type Spot } from '@/plugins/trips/shared';
+import type { Province, Spot } from '@/plugins/trips/shared';
+import { VnMap } from '@/plugins/trips/shared/map';
 import { Button } from '@/themes/neobrutal/ui/button';
 import {
   Dialog,

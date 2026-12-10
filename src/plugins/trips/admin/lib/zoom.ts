@@ -1,4 +1,5 @@
-import { VN_MAP, fitViewBox, pointInRings, project } from '@/plugins/trips/shared';
+import { fitViewBox, pointInRings, project } from '@/plugins/trips/shared';
+import { VN_MAP } from '@/plugins/trips/shared/map';
 
 /**
  * viewBox around the province part (ring) under the point, or null on the sea. Only that ring:
