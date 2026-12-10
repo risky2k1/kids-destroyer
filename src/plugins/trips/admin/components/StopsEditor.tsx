@@ -16,7 +16,7 @@ import {
 import { Input } from '@/themes/neobrutal/ui/input';
 import { Label } from '@/themes/neobrutal/ui/label';
 import { deleteSpot } from '../actions';
-import { addStop, moveStop, removeStop, type DraftStop } from '../lib/stops';
+import { addStop, moveStop, removeStop, serializeStops, type DraftStop } from '../lib/stops';
 import { matchesQuery } from '../lib/search';
 import { SpotCreator } from './SpotCreator';
 
@@ -54,7 +54,7 @@ export function StopsEditor({
   return (
     <div className="flex flex-col gap-2">
       <Label>Các điểm</Label>
-      <input type="hidden" name="stops" value={JSON.stringify(stops)} />
+      <input type="hidden" name="stops" value={serializeStops(stops)} />
       {stops.length === 0 && <p className="text-sm text-foreground/60">Chưa có điểm nào.</p>}
       <ol className="flex flex-col gap-2">
         {stops.map((st, i) => {

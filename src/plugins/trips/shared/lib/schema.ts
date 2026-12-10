@@ -18,7 +18,8 @@ const mapsUrl = optional(
 
 const stopsSchema = z.preprocess(
   (raw) => {
-    if (raw === undefined || raw === null || raw === '') return [];
+    // No field at all = the stops editor never loaded; saving would wipe the trip's stops.
+    if (raw === undefined || raw === null || raw === '') return 'missing';
     if (typeof raw === 'string') {
       try {
         return JSON.parse(raw);
@@ -34,7 +35,12 @@ const stopsSchema = z.preprocess(
         spotId: z.uuid('Điểm không hợp lệ'),
         activity: optionalText(200, 'Hoạt động tối đa 200 ký tự'),
       }),
-      'Danh sách điểm không hợp lệ',
+      {
+        error: (iss) =>
+          iss.input === 'missing'
+            ? 'Danh sách điểm chưa tải xong, hãy thử lại'
+            : 'Danh sách điểm không hợp lệ',
+      },
     )
     .max(50, 'Tối đa 50 điểm'),
 );

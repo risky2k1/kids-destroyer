@@ -29,6 +29,18 @@ describe('schema', () => {
     expect(r.companions).toBeNull();
     expect(r.stops).toEqual([{ spotId: id, activity: null }]);
   });
+  it('tripInput rejects a missing stops field but accepts an explicit empty list', () => {
+    const fd = new FormData();
+    fd.set('title', 'T');
+    fd.set('status', 'planned');
+    fd.set('days', '2');
+    const r = tripInput.safeParse(tripFormValues(fd));
+    expect(!r.success && r.error.issues[0].message).toBe(
+      'Danh sách điểm chưa tải xong, hãy thử lại',
+    );
+    fd.set('stops', '[]');
+    expect(tripInput.parse(tripFormValues(fd)).stops).toEqual([]);
+  });
   it('tripInput caps a stop activity at the DB limit of 200', () => {
     const stops = (activity: string) => JSON.stringify([{ spotId: id, activity }]);
     const base = { title: 't', status: 'done', days: '1', companions: '', note: '', startDate: '' };

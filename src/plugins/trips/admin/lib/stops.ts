@@ -1,4 +1,12 @@
+import type { Trip } from '@/plugins/trips/shared';
+
 export type DraftStop = { spotId: string; activity: string };
+
+export const initialStops = (trip: Trip | null): DraftStop[] =>
+  (trip?.stops ?? []).map((s) => ({ spotId: s.spot.id, activity: s.activity ?? '' }));
+
+/** The `stops` form field, as the editor and its loading fallback both submit it. */
+export const serializeStops = (stops: DraftStop[]): string => JSON.stringify(stops);
 
 /** Swap a stop with its neighbour; no-op at the ends. */
 export function moveStop(stops: DraftStop[], index: number, dir: -1 | 1): DraftStop[] {

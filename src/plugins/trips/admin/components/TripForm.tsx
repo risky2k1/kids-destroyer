@@ -1,7 +1,6 @@
 'use client';
 
-import dynamic from 'next/dynamic';
-import { startTransition, useState, type FormEvent, type ReactNode } from 'react';
+import { lazy, startTransition, Suspense, useState, type FormEvent, type ReactNode } from 'react';
 import { useActionToast } from '@/core/ui/useActionToast';
 import {
   DURATION_PRESETS,
@@ -15,10 +14,12 @@ import { Input } from '@/themes/neobrutal/ui/input';
 import { Label } from '@/themes/neobrutal/ui/label';
 import { Textarea } from '@/themes/neobrutal/ui/textarea';
 import { saveTrip } from '../actions';
+import { initialStops, serializeStops } from '../lib/stops';
 
 // Separate chunk: the stops editor draws the map (vn-map.json), which the admin barrel would
-// otherwise pull into every /admin/trips page via TripEditView.
-const StopsEditor = dynamic(() => import('./StopsEditor').then((m) => m.StopsEditor));
+// otherwise pull into every /admin/trips page via TripEditView. React.lazy, not next/dynamic,
+// so the Suspense fallback below can carry this trip's stops.
+const StopsEditor = lazy(() => import('./StopsEditor').then((m) => ({ default: m.StopsEditor })));
 
 const chip =
   'inline-flex min-h-11 cursor-pointer items-center rounded-base border-2 border-border bg-secondary-background px-3 text-sm has-checked:bg-main has-checked:font-heading has-checked:text-main-foreground aria-pressed:bg-main aria-pressed:font-heading aria-pressed:text-main-foreground';
@@ -145,14 +146,18 @@ export function TripForm({
         <Textarea id="note" name="note" defaultValue={trip?.note ?? ''} maxLength={2000} rows={3} />
       </Field>
 
-      <StopsEditor
-        initial={(trip?.stops ?? []).map((s) => ({
-          spotId: s.spot.id,
-          activity: s.activity ?? '',
-        }))}
-        spots={spots}
-        provinces={provinces}
-      />
+      <Suspense
+        fallback={
+          // Until the editor loads, a save keeps the trip's stops exactly as they are.
+          <div className="flex flex-col gap-2">
+            <Label>Các điểm</Label>
+            <input type="hidden" name="stops" value={serializeStops(initialStops(trip))} />
+            <p className="text-sm text-foreground/60">Đang tải danh sách điểm…</p>
+          </div>
+        }
+      >
+        <StopsEditor initial={initialStops(trip)} spots={spots} provinces={provinces} />
+      </Suspense>
 
       <Button type="submit" disabled={pending} className="h-11 self-start px-6">
         {pending ? 'Đang lưu…' : 'Lưu'}

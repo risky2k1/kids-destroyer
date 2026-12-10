@@ -174,6 +174,19 @@ describe('foreign-key (23503) messages', () => {
     } as unknown as Awaited<ReturnType<typeof createClient>>);
   });
 
+  it('saveTrip: refuses a form whose stops never loaded, without touching the DB', async () => {
+    const rpc = vi.fn();
+    vi.mocked(createClient).mockResolvedValue({ rpc } as unknown as Awaited<
+      ReturnType<typeof createClient>
+    >);
+    const fd = form({ title: 'T', status: 'planned', days: '2' });
+    expect(await saveTrip({ ok: true }, fd)).toEqual({
+      ok: false,
+      error: 'Danh sách điểm chưa tải xong, hãy thử lại',
+    });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
   it('saveTrip: a stop whose spot is gone', async () => {
     const fd = form({ title: 'T', status: 'planned', days: '2', stops: '[]' });
     expect(await saveTrip({ ok: true }, fd)).toEqual({
