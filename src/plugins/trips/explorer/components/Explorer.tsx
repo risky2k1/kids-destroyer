@@ -4,12 +4,11 @@ import { useMemo, useState } from 'react';
 import {
   provinceStatuses,
   tripProvinceCodes,
-  DURATION_PRESETS,
   type Province,
   type Trip,
 } from '@/plugins/trips/shared';
 import { VnMap } from '@/plugins/trips/shared/map';
-import { plannedForPreset } from '../lib/explorer';
+import { emptyPresetText, plannedForPreset } from '../lib/explorer';
 import { DurationFilter } from './DurationFilter';
 import { ProvinceCard } from './ProvinceCard';
 import { ProvinceDialog } from './ProvinceDialog';
@@ -52,11 +51,7 @@ export function Explorer({ trips, provinces }: { trips: Trip[]; provinces: Provi
       </ul>
       <DurationFilter value={preset} onChange={setPreset} />
       {preset && (
-        <TripList
-          trips={matching}
-          provinces={provinces}
-          empty={`Chưa có chuyến dự định nào ${DURATION_PRESETS.find((p) => p.key === preset)?.label}`}
-        />
+        <TripList trips={matching} provinces={provinces} empty={emptyPresetText(preset)} />
       )}
       <VnMap
         statuses={statuses}

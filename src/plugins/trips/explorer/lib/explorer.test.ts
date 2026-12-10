@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Trip, TripStatus } from '@/plugins/trips/shared';
-import { formatViDate, plannedForPreset, tripsInProvince } from './explorer';
+import { emptyPresetText, formatViDate, plannedForPreset, tripsInProvince } from './explorer';
 
 const trip = (id: string, status: TripStatus, days: number, codes: string[]): Trip => ({
   id,
@@ -37,5 +37,17 @@ describe('explorer lib', () => {
 
   it('formatViDate turns YYYY-MM-DD into dd/mm/yyyy without Date', () => {
     expect(formatViDate('2026-03-07')).toBe('07/03/2026');
+  });
+});
+
+describe('emptyPresetText', () => {
+  it('reads naturally for every preset', () => {
+    expect(['1', '2', '3', '4', '5+'].map(emptyPresetText)).toEqual([
+      'Chưa có chuyến dự định nào trong ngày',
+      'Chưa có chuyến dự định nào 2N1Đ',
+      'Chưa có chuyến dự định nào 3N2Đ',
+      'Chưa có chuyến dự định nào 4N3Đ',
+      'Chưa có chuyến dự định nào dài hơn 4 ngày',
+    ]);
   });
 });
