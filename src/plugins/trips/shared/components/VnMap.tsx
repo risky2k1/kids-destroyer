@@ -119,7 +119,10 @@ export function VnMap({
   };
 
   return (
-    <div className={zoomable ? `relative ${className ?? ''}` : className}>
+    // select-none: a drag must not select the map's text labels (that left stray scrollbars).
+    <div
+      className={zoomable ? `relative overflow-hidden select-none ${className ?? ''}` : className}
+    >
       <svg
         ref={svgRef}
         viewBox={shown}
