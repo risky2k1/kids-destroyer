@@ -25,9 +25,10 @@ import { nextHop, startUrl } from './lib/mapsLink';
 const PERMISSION = 'trips.manage';
 const uuid = z.uuid();
 const badId: ActionState = { ok: false, error: 'Không tìm thấy' };
-const fail = (error: { code?: string } | null): ActionState => ({
+/** `fk` overrides the shared 23503 text, which only fits deleteSpot. */
+const fail = (error: { code?: string } | null, fk?: string): ActionState => ({
   ok: false,
-  error: dbErrorMessage(error),
+  error: (error?.code === '23503' && fk) || dbErrorMessage(error),
 });
 
 function refresh(tripId?: string) {
@@ -58,7 +59,7 @@ export async function saveTrip(_: ActionState, fd: FormData): Promise<ActionStat
     p_stops: t.stops.map((s) => ({ spot_id: s.spotId, activity: s.activity })),
     ...(existingId ? { p_id: existingId } : {}),
   });
-  if (error) return fail(error);
+  if (error) return fail(error, 'Có điểm không còn tồn tại, hãy tải lại trang');
   refresh(id);
   if (!existingId) redirect(TRIPS_PATHS.admin);
   return { ok: true };
@@ -95,7 +96,7 @@ export async function createSpot(
     })
     .select('id')
     .single();
-  if (error) return fail(error);
+  if (error) return fail(error, 'Tỉnh không hợp lệ');
   refresh();
   return { ok: true, spot: { id: data.id, ...s } };
 }

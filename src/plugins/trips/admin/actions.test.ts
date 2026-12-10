@@ -7,7 +7,13 @@ vi.mock('next/navigation', () => ({ redirect: vi.fn() }));
 
 import { requirePermission } from '@/core/auth/session';
 import { createClient } from '@/core/supabase/server';
-import { resolveMapsLink, saveProvinceHighlights } from './actions';
+import {
+  createSpot,
+  deleteSpot,
+  resolveMapsLink,
+  saveProvinceHighlights,
+  saveTrip,
+} from './actions';
 
 const FAIL = { ok: false, error: 'Không đọc được toạ độ, hãy bấm lên bản đồ' };
 const redirectTo = (location: string | null) =>
@@ -143,6 +149,48 @@ describe('saveProvinceHighlights', () => {
     expect(await saveProvinceHighlights({ ok: true }, form('99', 'x'))).toEqual({
       ok: false,
       error: 'Không tìm thấy',
+    });
+  });
+});
+
+describe('foreign-key (23503) messages', () => {
+  const fk = { data: null, error: { code: '23503' } };
+  const chain = {
+    insert: () => chain,
+    select: () => chain,
+    single: async () => fk,
+    delete: () => chain,
+    eq: async () => fk,
+  };
+  const form = (values: Record<string, string>) => {
+    const fd = new FormData();
+    for (const [k, v] of Object.entries(values)) fd.set(k, v);
+    return fd;
+  };
+  beforeEach(() => {
+    vi.mocked(createClient).mockResolvedValue({
+      rpc: async () => fk,
+      from: () => chain,
+    } as unknown as Awaited<ReturnType<typeof createClient>>);
+  });
+
+  it('saveTrip: a stop whose spot is gone', async () => {
+    const fd = form({ title: 'T', status: 'planned', days: '2', stops: '[]' });
+    expect(await saveTrip({ ok: true }, fd)).toEqual({
+      ok: false,
+      error: 'Có điểm không còn tồn tại, hãy tải lại trang',
+    });
+  });
+
+  it('createSpot: an unknown province', async () => {
+    const fd = form({ name: 'A', lat: '21', lng: '105', provinceCode: '99' });
+    expect(await createSpot({ ok: true }, fd)).toEqual({ ok: false, error: 'Tỉnh không hợp lệ' });
+  });
+
+  it('deleteSpot: a spot still used by a trip', async () => {
+    expect(await deleteSpot('123e4567-e89b-42d3-a456-426614174000')).toEqual({
+      ok: false,
+      error: 'Điểm này đang có trong chuyến đi',
     });
   });
 });
