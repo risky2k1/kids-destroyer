@@ -52,21 +52,28 @@ export function Explorer({ trips, provinces }: { trips: Trip[]; provinces: Provi
   };
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-4 bg-background px-4 py-6">
-      <h1 className="font-heading text-3xl">Chuyến đi</h1>
-      <ul className="flex flex-wrap gap-4 text-sm">
-        {LEGEND.map(([cls, label]) => (
-          <li key={label} className="flex items-center gap-1.5">
-            <span className={`${cls} inline-block size-4 rounded-base border-2 border-border`} />
-            {label}
-          </li>
-        ))}
-      </ul>
-      <DurationFilter value={preset} onChange={setPreset} />
+    // One viewport: phone stacks header / list / map; md+ puts the panel left, map right.
+    <main className="mx-auto flex h-dvh w-full max-w-6xl flex-col gap-4 overflow-hidden bg-background px-4 py-4 md:grid md:grid-cols-[22rem_1fr] md:grid-rows-[auto_1fr] md:py-6">
+      <div className="flex shrink-0 flex-col gap-4">
+        <h1 className="font-heading text-3xl">Chuyến đi</h1>
+        <ul className="flex flex-wrap gap-4 text-sm">
+          {LEGEND.map(([cls, label]) => (
+            <li key={label} className="flex items-center gap-1.5">
+              <span className={`${cls} inline-block size-4 rounded-base border-2 border-border`} />
+              {label}
+            </li>
+          ))}
+        </ul>
+        <DurationFilter value={preset} onChange={setPreset} />
+      </div>
       {preset && (
-        <TripList trips={matching} provinces={provinces} empty={emptyPresetText(preset)} />
+        <div className="max-h-[30dvh] shrink-0 overflow-auto md:col-start-1 md:row-start-2 md:max-h-none md:min-h-0">
+          <TripList trips={matching} provinces={provinces} empty={emptyPresetText(preset)} />
+        </div>
       )}
       <VnMap
+        fit
+        className="min-h-0 flex-1 md:col-start-2 md:row-span-2 md:row-start-1"
         statuses={statuses}
         highlight={preset ? highlight : undefined}
         onProvinceHover={(code, at) => setHover(code && at ? { code, ...at } : null)}

@@ -12,7 +12,7 @@ export function ProvincesAdminView({ provinces }: { provinces: Province[] }) {
         title="Điểm nổi bật của tỉnh"
         crumbs={[{ href: TRIPS_PATHS.admin, label: 'Chuyến đi' }]}
       />
-      <div className="grid gap-4 p-3 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid min-h-0 flex-1 content-start gap-4 overflow-auto p-3 md:grid-cols-2 xl:grid-cols-3">
         {provinces.map((p) => (
           <Card key={p.code} size="sm" className="bg-secondary-background">
             <CardHeader>

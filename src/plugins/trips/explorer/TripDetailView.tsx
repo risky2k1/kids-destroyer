@@ -14,23 +14,34 @@ export function TripDetailView({ trip, provinces }: { trip: Trip; provinces: Pro
     title: s.spot.name,
   }));
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-4 bg-background px-4 py-6">
-      <BackLink href={TRIPS_PATHS.public} label="Chuyến đi" />
-      <h1 className="font-heading text-3xl">{trip.title}</h1>
-      <div className="flex flex-wrap items-center gap-2 text-sm">
-        <Badge variant={trip.status === 'done' ? 'success' : 'warning'}>
-          {trip.status === 'done' ? 'Đã đi' : 'Dự định'}
-        </Badge>
-        <span>{daysLabel(trip.days)}</span>
-        {trip.startDate && <span>Đi ngày {formatViDate(trip.startDate)}</span>}
+    // One viewport: phone stacks header / map / scrolling details; md+ puts details left, map right.
+    <main className="mx-auto flex h-dvh w-full max-w-6xl flex-col gap-4 overflow-hidden bg-background px-4 py-4 md:grid md:grid-cols-[24rem_1fr] md:grid-rows-[auto_1fr] md:py-6">
+      <div className="flex shrink-0 flex-col gap-2">
+        <BackLink href={TRIPS_PATHS.public} label="Chuyến đi" />
+        <h1 className="font-heading text-3xl">{trip.title}</h1>
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <Badge variant={trip.status === 'done' ? 'success' : 'warning'}>
+            {trip.status === 'done' ? 'Đã đi' : 'Dự định'}
+          </Badge>
+          <span>{daysLabel(trip.days)}</span>
+          {trip.startDate && <span>Đi ngày {formatViDate(trip.startDate)}</span>}
+        </div>
       </div>
-      {trip.companions && <p>Đi cùng: {trip.companions}</p>}
-      {trip.note && <p className="whitespace-pre-line">{trip.note}</p>}
-      {trip.stops.length === 0 ? (
-        <p className="text-foreground/70">Chuyến này chưa có điểm nào</p>
-      ) : (
-        <>
-          <VnMap statuses={statuses} pins={pins} focus="pins" />
+      {trip.stops.length > 0 && (
+        <VnMap
+          fit
+          className="h-[38dvh] shrink-0 md:col-start-2 md:row-span-2 md:row-start-1 md:h-auto md:min-h-0"
+          statuses={statuses}
+          pins={pins}
+          focus="pins"
+        />
+      )}
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto md:col-start-1 md:row-start-2">
+        {trip.companions && <p>Đi cùng: {trip.companions}</p>}
+        {trip.note && <p className="whitespace-pre-line">{trip.note}</p>}
+        {trip.stops.length === 0 ? (
+          <p className="text-foreground/70">Chuyến này chưa có điểm nào</p>
+        ) : (
           <ol className="flex flex-col gap-2">
             {trip.stops.map((s, i) => (
               <li
@@ -58,8 +69,8 @@ export function TripDetailView({ trip, provinces }: { trip: Trip; provinces: Pro
               </li>
             ))}
           </ol>
-        </>
-      )}
+        )}
+      </div>
     </main>
   );
 }

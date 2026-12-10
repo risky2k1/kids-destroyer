@@ -19,9 +19,7 @@ export function TripEditView({
         title={trip ? trip.title : 'Thêm chuyến'}
         crumbs={[{ href: TRIPS_PATHS.admin, label: 'Chuyến đi' }]}
       />
-      <div className="p-3">
-        <TripForm key={trip?.id ?? 'new'} trip={trip} spots={spots} provinces={provinces} />
-      </div>
+      <TripForm key={trip?.id ?? 'new'} trip={trip} spots={spots} provinces={provinces} />
     </>
   );
 }

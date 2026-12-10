@@ -24,6 +24,8 @@ export interface VnMapProps {
   onMapClick?: (lat: number, lng: number) => void;
   /** Explicit SVG viewBox (e.g. zoomed to a province); overrides `focus`. */
   viewBox?: string;
+  /** Fill the wrapper's height and width (the wrapper must have a definite height). */
+  fit?: boolean;
   className?: string;
 }
 
@@ -48,6 +50,7 @@ export function VnMap({
   onProvinceClick,
   onMapClick,
   viewBox: viewBoxOverride,
+  fit = false,
   className,
 }: VnMapProps) {
   const [active, setActive] = useState<string | null>(null);
@@ -107,7 +110,13 @@ export function VnMap({
       <svg
         ref={svgRef}
         viewBox={viewBox}
-        className={focus === 'pins' ? 'mx-auto h-auto max-h-[60vh] w-full' : 'h-auto w-full'}
+        className={
+          fit
+            ? 'size-full'
+            : focus === 'pins'
+              ? 'mx-auto h-auto max-h-[60vh] w-full'
+              : 'h-auto w-full'
+        }
         role={interactive ? 'group' : 'img'}
         aria-label="Bản đồ Việt Nam"
         onClick={clickMap}

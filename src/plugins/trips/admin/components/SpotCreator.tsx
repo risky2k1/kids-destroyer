@@ -87,7 +87,7 @@ export function SpotCreator({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger render={<Button type="button" className="h-11" />}>Tạo điểm mới</DialogTrigger>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto p-4 sm:max-w-md sm:p-6">
+      <DialogContent className="max-h-[80dvh] overflow-y-auto p-4 sm:max-w-md sm:p-6">
         <DialogHeader>
           <DialogTitle>Tạo điểm mới</DialogTitle>
         </DialogHeader>
