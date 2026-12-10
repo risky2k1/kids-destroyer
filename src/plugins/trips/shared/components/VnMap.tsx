@@ -1,3 +1,4 @@
+// Province boundaries: Free-GIS-Data by nguyenduy1133 — https://github.com/nguyenduy1133/Free-GIS-Data (simplified by scripts/build-vn-map.mjs).
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
@@ -187,16 +188,6 @@ export function VnMap({
           );
         })}
       </svg>
-      <p className="text-foreground/70 mt-1 text-xs">
-        <a
-          href="https://github.com/nguyenduy1133/Free-GIS-Data"
-          target="_blank"
-          rel="noreferrer"
-          className="underline"
-        >
-          Ranh giới: Free-GIS-Data (nguyenduy1133)
-        </a>
-      </p>
     </div>
   );
 }
