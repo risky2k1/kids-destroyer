@@ -114,18 +114,18 @@ const MAX_HOPS = 5;
 const NO_COORDS = 'Không đọc được toạ độ, hãy bấm lên bản đồ';
 
 /**
- * Coordinates from a pasted Google Maps link. Short links are followed by hand, and only while
+ * Coordinates from a pasted Google Maps link or bare "lat, lng" pair. Short links are followed by hand, and only while
  * every hop stays on a Google Maps host (SSRF guard); response bodies are never read.
  */
 export async function resolveMapsLink(
   url: string,
 ): Promise<{ ok: true; lat: number; lng: number } | { ok: false; error: string }> {
   await requirePermission(PERMISSION);
-  const start = typeof url === 'string' ? startUrl(url) : null;
-  if (!start) return { ok: false, error: NO_COORDS };
-  const direct = parseMapsUrl(start.href);
+  if (typeof url !== 'string') return { ok: false, error: NO_COORDS };
+  const direct = parseMapsUrl(url);
   if (direct) return { ok: true, ...direct };
-  if (!isGoogleMapsHost(start.host)) return { ok: false, error: NO_COORDS };
+  const start = startUrl(url);
+  if (!start || !isGoogleMapsHost(start.host)) return { ok: false, error: NO_COORDS };
 
   const signal = AbortSignal.timeout(5000);
   let current = start.href;

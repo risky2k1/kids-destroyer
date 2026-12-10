@@ -41,6 +41,20 @@ describe('resolveMapsLink', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('reads a bare coordinate pair without fetching', async () => {
+    expect(await resolveMapsLink('21.0285, 105.8542')).toEqual({
+      ok: true,
+      lat: 21.0285,
+      lng: 105.8542,
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('refuses text that is neither a link nor a pair', async () => {
+    expect(await resolveMapsLink('Hà Nội')).toEqual(FAIL);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('follows a Google → Google chain to the coords', async () => {
     fetchMock
       .mockResolvedValueOnce(redirectTo('https://goo.gl/maps/y'))

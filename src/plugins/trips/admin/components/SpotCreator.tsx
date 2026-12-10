@@ -62,6 +62,8 @@ export function SpotCreator({
     startResolve(async () => {
       const res = await resolveMapsLink(mapsUrl);
       if (res.ok) {
+        // A bare "lat, lng" is not a link: drop it so the https-only mapsUrl field still submits.
+        if (!/^\s*https?:/i.test(mapsUrl)) setMapsUrl('');
         place(res.lat, res.lng);
         setZoom(provinceViewBox(res.lat, res.lng));
       } else toast.add({ title: res.error, type: 'error' });

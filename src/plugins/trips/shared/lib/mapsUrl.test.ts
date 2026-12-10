@@ -21,6 +21,20 @@ describe('parseMapsUrl', () => {
       lng: 106.69,
     });
   });
+  it('reads a bare pair as copied from a right-click', () => {
+    const at = { lat: 21.0285, lng: 105.8542 };
+    expect(parseMapsUrl('21.0285, 105.8542')).toEqual(at);
+    expect(parseMapsUrl(' 21.0285,105.8542 ')).toEqual(at);
+    expect(parseMapsUrl('-8.5, -105')).toEqual({ lat: -8.5, lng: -105 });
+    expect(parseMapsUrl('95, 105')).toBeNull();
+    expect(parseMapsUrl('21.0285, 105.8542 Hà Nội')).toBeNull();
+  });
+  it('reads q= with a space after the comma', () => {
+    const at = { lat: 21.0285, lng: 105.8542 };
+    expect(parseMapsUrl('https://www.google.com/maps?q=21.0285,+105.8542')).toEqual(at);
+    expect(parseMapsUrl('https://www.google.com/maps?q=21.0285%2C+105.8542')).toEqual(at);
+    expect(parseMapsUrl('https://www.google.com/maps?q=21.0285,%20105.8542')).toEqual(at);
+  });
   it('rejects non-maps and out-of-range', () => {
     expect(parseMapsUrl('https://example.com')).toBeNull();
     expect(parseMapsUrl('@95,200')).toBeNull();
