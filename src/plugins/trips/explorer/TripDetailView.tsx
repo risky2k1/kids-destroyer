@@ -30,6 +30,7 @@ export function TripDetailView({ trip, provinces }: { trip: Trip; provinces: Pro
       {trip.stops.length > 0 && (
         <VnMap
           fit
+          zoomable
           className="h-[38dvh] shrink-0 md:col-start-2 md:row-span-2 md:row-start-1 md:h-auto md:min-h-0"
           statuses={statuses}
           pins={pins}

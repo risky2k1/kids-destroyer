@@ -1,8 +1,12 @@
 // Province boundaries: Free-GIS-Data by nguyenduy1133 — https://github.com/nguyenduy1133/Free-GIS-Data (simplified by scripts/build-vn-map.mjs).
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { useMemo, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { Maximize, Minus, Plus } from 'lucide-react';
+import { Button } from '@/themes/neobrutal/ui/button';
+import { usePanZoom } from '../hooks/usePanZoom';
 import { fitViewBox, project, ringsToPath, unproject } from '../lib/geo';
+import { parseBox, unionBox } from '../lib/panzoom';
 import type { TripStatus } from '../lib/types';
 import { VN_MAP } from '../lib/vnMap';
 
@@ -26,6 +30,8 @@ export interface VnMapProps {
   viewBox?: string;
   /** Fill the wrapper's height and width (the wrapper must have a definite height). */
   fit?: boolean;
+  /** Wheel/drag/pinch pan-zoom plus +/−/reset buttons. */
+  zoomable?: boolean;
   className?: string;
 }
 
@@ -35,6 +41,8 @@ const PATHS = VN_MAP.provinces.map((p) => ({
   name: p.name,
   d: ringsToPath(p.rings),
 }));
+
+const COUNTRY = parseBox(VN_MAP.viewBox);
 
 const FILL: Record<string, string> = {
   done: 'fill-chart-4',
@@ -51,6 +59,7 @@ export function VnMap({
   onMapClick,
   viewBox: viewBoxOverride,
   fit = false,
+  zoomable = false,
   className,
 }: VnMapProps) {
   const [active, setActive] = useState<string | null>(null);
@@ -58,22 +67,25 @@ export function VnMap({
   const viewBox =
     viewBoxOverride ??
     (focus === 'pins' && points.length ? fitViewBox(points, 70, 180) : VN_MAP.viewBox);
-  const vbW = Number(viewBox.split(' ')[2]);
-  const u = vbW / 1000; // SVG units per "design pixel" (labels)
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [px, setPx] = useState(u); // SVG units per screen pixel, so pins keep a fixed on-screen size
-  useEffect(() => {
-    const svg = svgRef.current;
-    if (!svg) return;
-    const measure = () => {
-      const a = svg.getScreenCTM()?.a;
-      if (a) setPx(1 / a);
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(svg);
-    return () => ro.disconnect();
-  }, [viewBox]);
+  const base = parseBox(viewBox);
+  const {
+    svgRef,
+    viewBox: shown,
+    px,
+    zoomed,
+    isDragging,
+    handlers,
+    zoomIn,
+    zoomOut,
+    reset,
+  } = usePanZoom({
+    base,
+    bounds: unionBox(base, COUNTRY),
+    minW: Math.min(base.w, COUNTRY.w / 20), // about one small province across
+    enabled: zoomable,
+    onDragStart: () => leave(),
+  });
+  // px: SVG units per screen pixel, so pins and labels keep a fixed on-screen size
   const lifted = PATHS.find((p) => p.code === active);
   // Display-only maps (no click handler) must not pose as buttons.
   const interactive = Boolean(onProvinceClick || onMapClick);
@@ -81,6 +93,7 @@ export function VnMap({
   const fill = (code: string) => FILL[statuses[code]] ?? 'fill-secondary-background';
 
   const enter = (code: string, e: MouseEvent) => {
+    if (isDragging()) return;
     setActive(code);
     onProvinceHover?.(code, { x: e.clientX, y: e.clientY });
   };
@@ -106,10 +119,11 @@ export function VnMap({
   };
 
   return (
-    <div className={className}>
+    <div className={zoomable ? `relative ${className ?? ''}` : className}>
       <svg
         ref={svgRef}
-        viewBox={viewBox}
+        viewBox={shown}
+        {...handlers}
         className={
           fit
             ? 'size-full'
@@ -138,8 +152,9 @@ export function VnMap({
               tabIndex: 0,
               'aria-label': p.name,
               onMouseEnter: (e: MouseEvent) => enter(p.code, e),
-              onMouseMove: (e: MouseEvent) =>
-                onProvinceHover?.(p.code, { x: e.clientX, y: e.clientY }),
+              onMouseMove: (e: MouseEvent) => {
+                if (!isDragging()) onProvinceHover?.(p.code, { x: e.clientX, y: e.clientY });
+              },
               onMouseLeave: leave,
               onFocus: () => setActive(p.code),
               onBlur: () => setActive(null),
@@ -158,7 +173,7 @@ export function VnMap({
             x={l.x}
             y={l.y}
             className="fill-foreground pointer-events-none"
-            fontSize={11 + 5 * u}
+            fontSize={12 * px}
             fontStyle="italic"
           >
             {l.text}
@@ -172,8 +187,9 @@ export function VnMap({
             vectorEffect="non-scaling-stroke"
             strokeLinejoin="round"
             style={{
-              transform: 'translate(-1px, -2px)',
-              filter: 'drop-shadow(3px 4px 0 var(--border))',
+              // In map units, so scaled by px to look the same at every zoom.
+              transform: `translate(${-1 * px}px, ${-2 * px}px)`,
+              filter: `drop-shadow(${3 * px}px ${4 * px}px 0 var(--border))`,
             }}
           />
         )}
@@ -212,6 +228,21 @@ export function VnMap({
           );
         })}
       </svg>
+      {zoomable && (
+        <div className="absolute right-2 bottom-2 flex flex-col gap-1.5">
+          <Button size="icon-sm" variant="neutral" aria-label="Phóng to" onClick={zoomIn}>
+            <Plus />
+          </Button>
+          <Button size="icon-sm" variant="neutral" aria-label="Thu nhỏ" onClick={zoomOut}>
+            <Minus />
+          </Button>
+          {zoomed && (
+            <Button size="icon-sm" variant="neutral" aria-label="Về khung ban đầu" onClick={reset}>
+              <Maximize />
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

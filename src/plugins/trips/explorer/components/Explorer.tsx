@@ -73,6 +73,7 @@ export function Explorer({ trips, provinces }: { trips: Trip[]; provinces: Provi
       )}
       <VnMap
         fit
+        zoomable
         className="min-h-0 flex-1 md:col-start-2 md:row-span-2 md:row-start-1"
         statuses={statuses}
         highlight={preset ? highlight : undefined}
