@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import map from './vn-map.json';
-import { fitViewBox, pointInRings, project, ringsToPath, type Ring } from './geo';
+import { fitViewBox, pointInRings, project, ringsToPath, unproject, type Ring } from './geo';
 
 const P = {
   k: 1000,
@@ -99,5 +99,14 @@ describe('vn-map.json', () => {
     };
     expect(near('Đà Nẵng', 16.5, 111.6)).toBe(true);
     expect(near('Khánh Hòa', 7.5682, 111.5711)).toBe(true);
+  });
+});
+
+describe('unproject', () => {
+  it('inverts project', () => {
+    const [x, y] = project(P, 21, 105.8);
+    const [lat, lng] = unproject(P, x, y);
+    expect(lat).toBeCloseTo(21, 6);
+    expect(lng).toBeCloseTo(105.8, 6);
   });
 });

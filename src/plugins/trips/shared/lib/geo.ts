@@ -19,6 +19,11 @@ export function project(p: Projection, lat: number, lng: number): [number, numbe
   return [x, y];
 }
 
+export function unproject(p: Projection, x: number, y: number): [number, number] {
+  const lat = (2 * Math.atan(Math.exp(p.y0 - y / p.k)) - Math.PI / 2) / RAD;
+  return [lat, (x / p.k + p.x0) / RAD];
+}
+
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
 export function ringsToPath(rings: Ring[]): string {
