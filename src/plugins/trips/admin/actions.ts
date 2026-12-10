@@ -11,6 +11,7 @@ import { createClient } from '@/core/supabase/server';
 import {
   TRIPS_PATHS,
   dbErrorMessage,
+  highlightsInput,
   isGoogleMapsHost,
   parseMapsUrl,
   spotFormValues,
@@ -143,4 +144,23 @@ export async function resolveMapsLink(
     // timeout or network error: fall through to the friendly message
   }
   return { ok: false, error: NO_COORDS };
+}
+
+export async function saveProvinceHighlights(_: ActionState, fd: FormData): Promise<ActionState> {
+  await requirePermission(PERMISSION);
+  const parsed = highlightsInput.safeParse({
+    code: fd.get('code'),
+    highlights: fd.get('highlights'),
+  });
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
+  const sb = await createClient();
+  const { data, error } = await sb
+    .from('trp_provinces')
+    .update({ highlights: parsed.data.highlights })
+    .eq('code', parsed.data.code)
+    .select('code');
+  if (error) return fail(error);
+  if (!data?.length) return badId;
+  refresh();
+  return { ok: true };
 }

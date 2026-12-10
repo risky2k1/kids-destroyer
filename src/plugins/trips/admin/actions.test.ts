@@ -6,7 +6,8 @@ vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('next/navigation', () => ({ redirect: vi.fn() }));
 
 import { requirePermission } from '@/core/auth/session';
-import { resolveMapsLink } from './actions';
+import { createClient } from '@/core/supabase/server';
+import { resolveMapsLink, saveProvinceHighlights } from './actions';
 
 const FAIL = { ok: false, error: 'Không đọc được toạ độ, hãy bấm lên bản đồ' };
 const redirectTo = (location: string | null) =>
@@ -76,5 +77,58 @@ describe('resolveMapsLink', () => {
   it('fails softly on a network error', async () => {
     fetchMock.mockRejectedValueOnce(new Error('timeout'));
     expect(await resolveMapsLink('https://maps.app.goo.gl/x')).toEqual(FAIL);
+  });
+});
+
+describe('saveProvinceHighlights', () => {
+  const update = vi.fn();
+  const mockDb = (rows: { code: string }[] | null, error: { code?: string } | null = null) => {
+    const select = vi.fn(async () => ({ data: rows, error }));
+    const eq = vi.fn(() => ({ select }));
+    update.mockReturnValue({ eq });
+    vi.mocked(createClient).mockResolvedValue({
+      from: () => ({ update }),
+    } as unknown as Awaited<ReturnType<typeof createClient>>);
+    return { eq };
+  };
+  const form = (code: string, highlights: string) => {
+    const fd = new FormData();
+    fd.set('code', code);
+    fd.set('highlights', highlights);
+    return fd;
+  };
+  beforeEach(() => {
+    update.mockReset();
+    vi.mocked(requirePermission).mockClear();
+  });
+
+  it('checks the permission first', async () => {
+    mockDb([{ code: '12' }]);
+    await saveProvinceHighlights({ ok: true }, form('12', 'x'));
+    expect(requirePermission).toHaveBeenCalledWith('trips.manage');
+  });
+
+  it('rejects more than 1000 chars without touching the DB', async () => {
+    mockDb([{ code: '12' }]);
+    expect(await saveProvinceHighlights({ ok: true }, form('12', 'a'.repeat(1001)))).toEqual({
+      ok: false,
+      error: 'Tối đa 1000 ký tự',
+    });
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('saves an empty string as null', async () => {
+    const { eq } = mockDb([{ code: '12' }]);
+    expect(await saveProvinceHighlights({ ok: true }, form('12', '  '))).toEqual({ ok: true });
+    expect(update).toHaveBeenCalledWith({ highlights: null });
+    expect(eq).toHaveBeenCalledWith('code', '12');
+  });
+
+  it('reports an unknown code (0 rows updated)', async () => {
+    mockDb([]);
+    expect(await saveProvinceHighlights({ ok: true }, form('99', 'x'))).toEqual({
+      ok: false,
+      error: 'Không tìm thấy',
+    });
   });
 });

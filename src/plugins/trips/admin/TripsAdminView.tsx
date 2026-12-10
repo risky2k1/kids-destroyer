@@ -13,15 +13,23 @@ export function TripsAdminView({ trips, provinces }: { trips: Trip[]; provinces:
         icon={Route}
         title="Chuyến đi"
         actions={
-          <Link
-            href={TRIPS_PATHS.new}
-            className={buttonVariants({
-              size: 'sm',
-              className: 'h-7 border-2 shadow-[2px_2px_0_0_var(--color-border)]',
-            })}
-          >
-            + Thêm chuyến
-          </Link>
+          <>
+            <Link
+              href={TRIPS_PATHS.provinces}
+              className={buttonVariants({ variant: 'neutral', size: 'sm', className: 'h-7' })}
+            >
+              Tỉnh
+            </Link>
+            <Link
+              href={TRIPS_PATHS.new}
+              className={buttonVariants({
+                size: 'sm',
+                className: 'h-7 border-2 shadow-[2px_2px_0_0_var(--color-border)]',
+              })}
+            >
+              + Thêm chuyến
+            </Link>
+          </>
         }
       />
       <TripsTable trips={trips} provinceNames={provinceNames} />
