@@ -3,7 +3,15 @@
 //   "Vietnam Administrative Divisions (Post-2025) - Đơn vị hành chính Việt Nam (Từ 2025)/Provinces.geojson"
 // 1. curl -L -o Provinces.geojson "https://raw.githubusercontent.com/nguyenduy1133/Free-GIS-Data/HEAD/Vietnam%20Administrative%20Divisions%20(Post-2025)%20-%20%C4%90%C6%A1n%20v%E1%BB%8B%20h%C3%A0nh%20ch%C3%ADnh%20Vi%E1%BB%87t%20Nam%20(T%E1%BB%AB%202025)/Provinces.geojson"
 // 2. npx -y mapshaper Provinces.geojson -simplify 2% keep-shapes -o vn-simple.geojson precision=0.0001
-// 3. node scripts/build-vn-map.mjs vn-simple.geojson
+// keep-shapes only protects whole features, so step 2 drops small islands. Two are added back:
+// Cồn Cỏ (Quảng Trị) from the same file, and Côn Đảo (TP. Hồ Chí Minh since 2025), which the
+// post-2025 file lacks, from the same repo's pre-2025 file (Bà Rịa - Vũng Tàu):
+// 2b. curl -L -o Pre2025.geojson "https://raw.githubusercontent.com/nguyenduy1133/Free-GIS-Data/HEAD/Vietnam%20Administrative%20Divisions%20(Pre-2025)%20-%20%C4%90%C6%A1n%20v%E1%BB%8B%20h%C3%A0nh%20ch%C3%ADnh%20Vi%E1%BB%87t%20Nam%20(Tr%C6%B0%E1%BB%9Bc%202025)/Provinces_included_Paracel_SpratlyIslands.geojson"
+// 2c. npx -y mapshaper Pre2025.geojson -filter 'Name == "Ba Ria - Vung Tau"' -clip bbox=106,8.4,106.9,9 -explode -simplify 10% keep-shapes -each 'Ma="79"' -o con-dao.geojson precision=0.0001
+// 2d. npx -y mapshaper Provinces.geojson -filter 'Ma == "19"' -clip bbox=107.25,17.1,107.45,17.25 -explode -simplify 10% keep-shapes -o con-co.geojson precision=0.0001
+// 3. node scripts/build-vn-map.mjs vn-simple.geojson con-dao.geojson con-co.geojson
+// The seed migration below is already applied: a re-run must leave it byte-identical
+// (check `git diff --stat`); any province data change needs a new migration.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { project, fitViewBox } from '../src/plugins/trips/shared/lib/geo.ts';
 
@@ -22,13 +30,19 @@ const FIXES = {
   },
 };
 
-const src = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+const [mainFile, ...islandFiles] = process.argv.slice(2);
+const src = JSON.parse(readFileSync(mainFile, 'utf8'));
 const feats = src.features.map((f) => ({
   ...f,
   properties: { ...f.properties, ...FIXES[Number(f.properties.Ma)] },
 }));
 // Polygon and MultiPolygon alike: every ring (outer or hole) goes into one list, the even-odd test copes.
 const lngLatRings = (g) => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).flat();
+// Island rings by province code (Ma), appended to that province's shape.
+const islands = {};
+for (const file of islandFiles)
+  for (const f of JSON.parse(readFileSync(file, 'utf8')).features)
+    (islands[f.properties.Ma] ??= []).push(...lngLatRings(f.geometry));
 
 let [minLng, maxLng, minLat, maxLat] = [Infinity, -Infinity, Infinity, -Infinity];
 for (const f of feats)
@@ -45,7 +59,7 @@ const projection = { x0: minLng * RAD, y0: merc(maxLat), k: WIDTH / ((maxLng - m
 const provinces = feats.map((f) => ({
   code: f.properties.Ma,
   name: f.properties.TinhThanh,
-  rings: lngLatRings(f.geometry).map((ring) =>
+  rings: [...lngLatRings(f.geometry), ...(islands[f.properties.Ma] ?? [])].map((ring) =>
     ring.map(([lng, lat]) => project(projection, lat, lng).map(r1)),
   ),
 }));

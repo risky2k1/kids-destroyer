@@ -90,6 +90,12 @@ describe('vn-map.json', () => {
     expect(contains('Lai Châu', 22.39, 103.25)).toBe(true);
   });
 
+  it('keeps Côn Đảo inside TP. Hồ Chí Minh and Cồn Cỏ inside Quảng Trị', () => {
+    // Côn Sơn island inland; 8.68,106.61 is in Côn Sơn bay, outside the coastline even in the source.
+    expect(contains('TP. Hồ Chí Minh', 8.7, 106.6)).toBe(true);
+    expect(contains('Quảng Trị', 17.16, 107.34)).toBe(true);
+  });
+
   it('keeps the archipelagos inside Đà Nẵng and Khánh Hòa', () => {
     const near = (name: string, lat: number, lng: number) => {
       const [x, y] = project(map.projection, lat, lng);
