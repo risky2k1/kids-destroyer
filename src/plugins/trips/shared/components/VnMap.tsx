@@ -88,7 +88,11 @@ export function VnMap({
         aria-label="Bản đồ Việt Nam"
         onClick={clickMap}
       >
-        {PATHS.map((p) => (
+        {/* highlighted last so neighbours' strokes don't cover theirs */}
+        {[
+          ...PATHS.filter((p) => !highlight.includes(p.code)),
+          ...PATHS.filter((p) => highlight.includes(p.code)),
+        ].map((p) => (
           <path
             key={p.code}
             d={p.d}
