@@ -44,7 +44,12 @@ export function pointInRings([px, py]: [number, number], rings: Ring[]): boolean
 export function fitViewBox(points: [number, number][], pad: number, minSpan: number): string {
   const xs = points.map((p) => p[0]);
   const ys = points.map((p) => p[1]);
-  const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const [minX, maxX, minY, maxY] = [
+    Math.min(...xs),
+    Math.max(...xs),
+    Math.min(...ys),
+    Math.max(...ys),
+  ];
   const w = Math.max(maxX - minX + 2 * pad, minSpan);
   const h = Math.max(maxY - minY + 2 * pad, minSpan);
   const x = (minX + maxX) / 2 - w / 2;
