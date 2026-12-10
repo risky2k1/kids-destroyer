@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { adminClient, anonClient, seedTwoFamilies, signInAs } from './db';
 
 const PASSWORD = 'test-password-123';
@@ -43,6 +43,14 @@ beforeAll(async () => {
     .insert({ id: data.user.id, role_id: ROLE, display_name: 'trips' });
   if (pErr) throw pErr;
   manager = await signInAs(email, PASSWORD);
+});
+
+// The public map shows every trip, so this run's rows must not outlive it.
+afterAll(async () => {
+  const admin = adminClient();
+  await admin.from('trp_trips').delete().like('title', `% ${run}`); // stops cascade
+  await admin.from('trp_spots').delete().eq('province_code', PROVINCE);
+  await admin.from('trp_provinces').delete().eq('code', PROVINCE);
 });
 
 const trip = (title: string) => ({ title, status: 'planned', days: 3 });
