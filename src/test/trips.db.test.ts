@@ -48,6 +48,15 @@ beforeAll(async () => {
 const trip = (title: string) => ({ title, status: 'planned', days: 3 });
 
 describe('RLS: trips', () => {
+  it('seed has 34 provinces', async () => {
+    const { count, error } = await adminClient()
+      .from('trp_provinces')
+      .select('*', { count: 'exact', head: true })
+      .not('code', 'like', 'T-%');
+    expect(error).toBeNull();
+    expect(count).toBe(34);
+  });
+
   it('anon reads all four tables', async () => {
     const anon = anonClient();
     for (const t of ['trp_provinces', 'trp_spots', 'trp_trips', 'trp_trip_stops'] as const) {

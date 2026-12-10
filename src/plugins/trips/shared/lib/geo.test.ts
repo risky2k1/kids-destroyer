@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import map from './vn-map.json';
 import { fitViewBox, pointInRings, project, ringsToPath, type Ring } from './geo';
 
 const P = {
@@ -68,5 +69,35 @@ describe('fitViewBox', () => {
         50,
       ),
     ).toBe('-10 -10 220 120');
+  });
+});
+
+describe('vn-map.json', () => {
+  const provinces = map.provinces as { code: string; name: string; rings: Ring[] }[];
+  const contains = (name: string, lat: number, lng: number) =>
+    pointInRings(project(map.projection, lat, lng), provinces.find((p) => p.name === name)!.rings);
+
+  it('has 34 provinces with unique codes', () => {
+    expect(provinces).toHaveLength(34);
+    expect(new Set(provinces.map((p) => p.code)).size).toBe(34);
+  });
+
+  it('puts Hà Nội inside the Hà Nội province', () => {
+    expect(contains('Hà Nội', 21.0285, 105.8542)).toBe(true);
+  });
+
+  it('puts Sì Thâu Chải inside Lai Châu', () => {
+    expect(contains('Lai Châu', 22.39, 103.25)).toBe(true);
+  });
+
+  it('keeps the archipelagos inside Đà Nẵng and Khánh Hòa', () => {
+    const near = (name: string, lat: number, lng: number) => {
+      const [x, y] = project(map.projection, lat, lng);
+      return provinces
+        .find((p) => p.name === name)!
+        .rings.some((r) => r.some(([vx, vy]) => Math.hypot(vx - x, vy - y) < 5));
+    };
+    expect(near('Đà Nẵng', 16.5, 111.6)).toBe(true);
+    expect(near('Khánh Hòa', 7.5682, 111.5711)).toBe(true);
   });
 });

@@ -9,3 +9,4 @@ src/core/supabase/database.types.ts
 supabase/.temp
 AGENTS.md
 CLAUDE.md
+src/plugins/trips/shared/lib/vn-map.json
