@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { fitViewBox, project, ringsToPath, unproject } from '../lib/geo';
 import type { TripStatus } from '../lib/types';
 import { VN_MAP } from '../lib/vnMap';
@@ -47,9 +47,23 @@ export function VnMap({
 }: VnMapProps) {
   const [active, setActive] = useState<string | null>(null);
   const points = useMemo(() => pins.map((p) => project(VN_MAP.projection, p.lat, p.lng)), [pins]);
-  const viewBox = focus === 'pins' && points.length ? fitViewBox(points, 40, 120) : VN_MAP.viewBox;
+  const viewBox = focus === 'pins' && points.length ? fitViewBox(points, 70, 180) : VN_MAP.viewBox;
   const vbW = Number(viewBox.split(' ')[2]);
-  const u = vbW / 1000; // SVG units per "design pixel", so pins keep their look when zoomed
+  const u = vbW / 1000; // SVG units per "design pixel" (labels)
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [px, setPx] = useState(u); // SVG units per screen pixel, so pins keep a fixed on-screen size
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const measure = () => {
+      const a = svg.getScreenCTM()?.a;
+      if (a) setPx(1 / a);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(svg);
+    return () => ro.disconnect();
+  }, [viewBox]);
   const lifted = PATHS.find((p) => p.code === active);
 
   const fill = (code: string) => FILL[statuses[code]] ?? 'fill-secondary-background';
@@ -82,8 +96,9 @@ export function VnMap({
   return (
     <div className={className}>
       <svg
+        ref={svgRef}
         viewBox={viewBox}
-        className="h-auto w-full"
+        className={focus === 'pins' ? 'mx-auto h-auto max-h-[60vh] w-full' : 'h-auto w-full'}
         role="group"
         aria-label="Bản đồ Việt Nam"
         onClick={clickMap}
@@ -100,7 +115,8 @@ export function VnMap({
             tabIndex={0}
             aria-label={p.name}
             className={`${fill(p.code)} stroke-border cursor-pointer outline-none`}
-            strokeWidth={highlight.includes(p.code) ? 3 * u + 1.5 : u + 0.5}
+            strokeWidth={highlight.includes(p.code) ? 2 : 1}
+            vectorEffect="non-scaling-stroke"
             strokeLinejoin="round"
             onMouseEnter={(e) => enter(p.code, e)}
             onMouseMove={(e) => onProvinceHover?.(p.code, { x: e.clientX, y: e.clientY })}
@@ -127,7 +143,8 @@ export function VnMap({
           <path
             d={lifted.d}
             className={`${fill(lifted.code)} stroke-border pointer-events-none`}
-            strokeWidth={3 * u + 1.5}
+            strokeWidth={2}
+            vectorEffect="non-scaling-stroke"
             strokeLinejoin="round"
             style={{
               transform: 'translate(-1px, -2px)',
@@ -139,8 +156,8 @@ export function VnMap({
           <polyline
             points={points.map((p) => p.join(',')).join(' ')}
             className="stroke-foreground pointer-events-none fill-none"
-            strokeWidth={2 * u}
-            strokeDasharray={`${6 * u} ${4 * u}`}
+            strokeWidth={2 * px}
+            strokeDasharray={`${6 * px} ${4 * px}`}
           />
         )}
         {pins.map((p, i) => {
@@ -151,16 +168,16 @@ export function VnMap({
               <circle
                 cx={x}
                 cy={y}
-                r={12 * u}
+                r={11 * px}
                 className="fill-main stroke-border"
-                strokeWidth={2 * u}
+                strokeWidth={2 * px}
               />
               <text
                 x={x}
                 y={y}
                 textAnchor="middle"
                 dominantBaseline="central"
-                fontSize={12 * u}
+                fontSize={12 * px}
                 fontWeight={700}
                 className="fill-main-foreground"
               >

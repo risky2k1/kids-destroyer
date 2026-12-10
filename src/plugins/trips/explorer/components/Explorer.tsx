@@ -50,12 +50,6 @@ export function Explorer({ trips, provinces }: { trips: Trip[]; provinces: Provi
           </li>
         ))}
       </ul>
-      <VnMap
-        statuses={statuses}
-        highlight={highlight}
-        onProvinceHover={(code, at) => setHover(code && at ? { code, ...at } : null)}
-        onProvinceClick={setSelected}
-      />
       <DurationFilter value={preset} onChange={setPreset} />
       {preset && (
         <TripList
@@ -64,6 +58,12 @@ export function Explorer({ trips, provinces }: { trips: Trip[]; provinces: Provi
           empty={`Chưa có chuyến dự định nào ${DURATION_PRESETS.find((p) => p.key === preset)?.label}`}
         />
       )}
+      <VnMap
+        statuses={statuses}
+        highlight={highlight}
+        onProvinceHover={(code, at) => setHover(code && at ? { code, ...at } : null)}
+        onProvinceClick={setSelected}
+      />
       {hovered && hover && (
         <div
           className="pointer-events-none fixed z-40 hidden w-64 rounded-base border-2 border-border bg-background p-3 shadow-shadow md:block"
