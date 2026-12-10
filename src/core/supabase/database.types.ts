@@ -561,6 +561,80 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"trp_provinces": {
+                  Row: {
+                    "area_km2": number | null,"code": string,"highlights": string | null,"kind": string,"merged_from": string | null,"name": string,"population": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "area_km2"?: number | null,"code": string,"highlights"?: string | null,"kind": string,"merged_from"?: string | null,"name": string,"population"?: number | null
+                  }
+                  Update: {
+                    "area_km2"?: number | null,"code"?: string,"highlights"?: string | null,"kind"?: string,"merged_from"?: string | null,"name"?: string,"population"?: number | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"trp_spots": {
+                  Row: {
+                    "created_at": string,"id": string,"lat": number,"lng": number,"maps_url": string | null,"name": string,"note": string | null,"province_code": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"lat": number,"lng": number,"maps_url"?: string | null,"name": string,"note"?: string | null,"province_code": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"lat"?: number,"lng"?: number,"maps_url"?: string | null,"name"?: string,"note"?: string | null,"province_code"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "trp_spots_province_code_fkey"
+      columns: ["province_code"]
+isOneToOne: false
+      referencedRelation: "trp_provinces"
+      referencedColumns: ["code"]
+    }
+                  ]
+                },"trp_trip_stops": {
+                  Row: {
+                    "activity": string | null,"id": string,"position": number,"spot_id": string,"trip_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activity"?: string | null,"id"?: string,"position": number,"spot_id": string,"trip_id": string
+                  }
+                  Update: {
+                    "activity"?: string | null,"id"?: string,"position"?: number,"spot_id"?: string,"trip_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "trp_trip_stops_spot_id_fkey"
+      columns: ["spot_id"]
+isOneToOne: false
+      referencedRelation: "trp_spots"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "trp_trip_stops_trip_id_fkey"
+      columns: ["trip_id"]
+isOneToOne: false
+      referencedRelation: "trp_trips"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"trp_trips": {
+                  Row: {
+                    "companions": string | null,"created_at": string,"days": number,"id": string,"note": string | null,"start_date": string | null,"status": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "companions"?: string | null,"created_at"?: string,"days": number,"id"?: string,"note"?: string | null,"start_date"?: string | null,"status": string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "companions"?: string | null,"created_at"?: string,"days"?: number,"id"?: string,"note"?: string | null,"start_date"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
@@ -595,6 +669,9 @@ isOneToOne: false
                            },
 "quiz_in_use":
 { Args: { "p_quiz_id": string }; Returns: boolean
+                           },
+"trp_save_trip":
+{ Args: { "p_id": string,"p_stops": Json,"p_trip": Json }; Returns: string
                            }
           }
           Enums: {
