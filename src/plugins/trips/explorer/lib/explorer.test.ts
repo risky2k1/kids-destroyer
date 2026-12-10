@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Trip, TripStatus } from '@/plugins/trips/shared';
-import { emptyPresetText, formatViDate, plannedForPreset, tripsInProvince } from './explorer';
+import {
+  cardPosition,
+  emptyPresetText,
+  formatViDate,
+  plannedForPreset,
+  tripsInProvince,
+} from './explorer';
 
 const trip = (id: string, status: TripStatus, days: number, codes: string[]): Trip => ({
   id,
@@ -49,5 +55,24 @@ describe('emptyPresetText', () => {
       'Chưa có chuyến dự định nào 4N3Đ',
       'Chưa có chuyến dự định nào dài hơn 4 ngày',
     ]);
+  });
+});
+
+describe('cardPosition', () => {
+  const view = { width: 1000, height: 800 };
+  it('sits below-right of the pointer when it fits', () => {
+    expect(cardPosition({ x: 100, y: 100 }, { width: 256, height: 200 }, view)).toEqual({
+      left: 116,
+      top: 116,
+    });
+  });
+  it('stays inside the viewport using the measured size', () => {
+    expect(cardPosition({ x: 990, y: 790 }, { width: 256, height: 500 }, view)).toEqual({
+      left: 736,
+      top: 292,
+    });
+  });
+  it('pins to the top margin when taller than the viewport', () => {
+    expect(cardPosition({ x: 10, y: 10 }, { width: 256, height: 900 }, view).top).toBe(8);
   });
 });

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   provinceStatuses,
   tripProvinceCodes,
@@ -8,7 +8,7 @@ import {
   type Trip,
 } from '@/plugins/trips/shared';
 import { VnMap } from '@/plugins/trips/shared/map';
-import { emptyPresetText, plannedForPreset } from '../lib/explorer';
+import { cardPosition, emptyPresetText, plannedForPreset } from '../lib/explorer';
 import { DurationFilter } from './DurationFilter';
 import { ProvinceCard } from './ProvinceCard';
 import { ProvinceDialog } from './ProvinceDialog';
@@ -30,6 +30,19 @@ export function Explorer({ trips, provinces }: { trips: Trip[]; provinces: Provi
   const matching = useMemo(() => (preset ? plannedForPreset(trips, preset) : []), [trips, preset]);
   const highlight = useMemo(() => [...new Set(matching.flatMap(tripProvinceCodes))], [matching]);
   const hovered = hover && !selected ? byCode.get(hover.code) : undefined;
+  const cardRef = useRef<HTMLDivElement>(null);
+  // Placed after render from the card's real size (long highlights make it tall).
+  useLayoutEffect(() => {
+    const el = cardRef.current;
+    if (!el || !hover) return;
+    const pos = cardPosition(
+      hover,
+      { width: el.offsetWidth, height: el.offsetHeight },
+      { width: window.innerWidth, height: window.innerHeight },
+    );
+    el.style.left = `${pos.left}px`;
+    el.style.top = `${pos.top}px`;
+  }, [hover, hovered]);
 
   const close = () => {
     setSelected(null);
@@ -61,11 +74,8 @@ export function Explorer({ trips, provinces }: { trips: Trip[]; provinces: Provi
       />
       {hovered && hover && (
         <div
-          className="pointer-events-none fixed z-40 hidden w-64 rounded-base border-2 border-border bg-background p-3 shadow-shadow md:block"
-          style={{
-            left: Math.min(hover.x + 16, window.innerWidth - 272),
-            top: Math.min(hover.y + 16, window.innerHeight - 220),
-          }}
+          ref={cardRef}
+          className="pointer-events-none fixed z-40 hidden max-h-[calc(100dvh-1rem)] w-64 overflow-y-auto rounded-base border-2 border-border bg-background p-3 shadow-shadow md:block"
         >
           <ProvinceCard province={hovered} trips={trips} />
         </div>

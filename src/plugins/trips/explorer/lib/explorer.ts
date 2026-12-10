@@ -16,3 +16,13 @@ export const emptyPresetText = (key: string): string =>
 
 /** 'YYYY-MM-DD' -> 'dd/mm/yyyy', string-only so no timezone shift. */
 export const formatViDate = (iso: string): string => iso.split('-').reverse().join('/');
+
+type Size = { width: number; height: number };
+/** Hover card just below-right of the pointer, clamped 8px inside the viewport by its measured size. */
+export function cardPosition(at: { x: number; y: number }, card: Size, view: Size) {
+  const clamp = (v: number, max: number) => Math.max(8, Math.min(v, max - 8));
+  return {
+    left: clamp(at.x + 16, view.width - card.width),
+    top: clamp(at.y + 16, view.height - card.height),
+  };
+}
