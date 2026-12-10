@@ -68,7 +68,7 @@ export function Explorer({ trips, provinces }: { trips: Trip[]; provinces: Provi
       )}
       <VnMap
         statuses={statuses}
-        highlight={highlight}
+        highlight={preset ? highlight : undefined}
         onProvinceHover={(code, at) => setHover(code && at ? { code, ...at } : null)}
         onProvinceClick={setSelected}
       />

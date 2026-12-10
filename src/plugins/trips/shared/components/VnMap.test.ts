@@ -22,4 +22,11 @@ describe('VnMap', () => {
       expect(html).not.toContain('role="img"');
     }
   });
+
+  it('dims every other province only while a highlight list is given', () => {
+    const dimmed = (html: string) => count(html, 'opacity-40');
+    expect(dimmed(renderToStaticMarkup(createElement(VnMap, {})))).toBe(0);
+    expect(dimmed(renderToStaticMarkup(createElement(VnMap, { highlight: ['01'] })))).toBe(33);
+    expect(dimmed(renderToStaticMarkup(createElement(VnMap, { highlight: [] })))).toBe(34);
+  });
 });

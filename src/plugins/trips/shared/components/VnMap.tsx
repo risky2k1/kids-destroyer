@@ -15,6 +15,7 @@ export interface VnMapPin {
 
 export interface VnMapProps {
   statuses?: Record<string, TripStatus>;
+  /** Provinces to make stand out; when given (even empty), every other province is dimmed. */
   highlight?: string[];
   pins?: VnMapPin[];
   focus?: 'country' | 'pins';
@@ -40,7 +41,7 @@ const FILL: Record<string, string> = {
 
 export function VnMap({
   statuses = {},
-  highlight = [],
+  highlight,
   pins = [],
   focus = 'country',
   onProvinceHover,
@@ -113,14 +114,14 @@ export function VnMap({
       >
         {/* highlighted last so neighbours' strokes don't cover theirs */}
         {[
-          ...PATHS.filter((p) => !highlight.includes(p.code)),
-          ...PATHS.filter((p) => highlight.includes(p.code)),
+          ...PATHS.filter((p) => !highlight?.includes(p.code)),
+          ...PATHS.filter((p) => highlight?.includes(p.code)),
         ].map((p) => (
           <path
             key={p.code}
             d={p.d}
-            className={`${fill(p.code)} stroke-border outline-none ${interactive ? 'cursor-pointer' : ''}`}
-            strokeWidth={highlight.includes(p.code) ? 2 : 1}
+            className={`${fill(p.code)} stroke-border outline-none ${interactive ? 'cursor-pointer' : ''} ${highlight && !highlight.includes(p.code) ? 'opacity-40' : ''}`}
+            strokeWidth={highlight?.includes(p.code) ? 2 : 1}
             vectorEffect="non-scaling-stroke"
             strokeLinejoin="round"
             {...(interactive && {
