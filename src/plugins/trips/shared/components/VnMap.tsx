@@ -71,6 +71,8 @@ export function VnMap({
     return () => ro.disconnect();
   }, [viewBox]);
   const lifted = PATHS.find((p) => p.code === active);
+  // Display-only maps (no click handler) must not pose as buttons.
+  const interactive = Boolean(onProvinceClick || onMapClick);
 
   const fill = (code: string) => FILL[statuses[code]] ?? 'fill-secondary-background';
 
@@ -105,7 +107,7 @@ export function VnMap({
         ref={svgRef}
         viewBox={viewBox}
         className={focus === 'pins' ? 'mx-auto h-auto max-h-[60vh] w-full' : 'h-auto w-full'}
-        role="group"
+        role={interactive ? 'group' : 'img'}
         aria-label="Bản đồ Việt Nam"
         onClick={clickMap}
       >
@@ -117,20 +119,27 @@ export function VnMap({
           <path
             key={p.code}
             d={p.d}
-            role="button"
-            tabIndex={0}
-            aria-label={p.name}
-            className={`${fill(p.code)} stroke-border cursor-pointer outline-none`}
+            className={`${fill(p.code)} stroke-border outline-none ${interactive ? 'cursor-pointer' : ''}`}
             strokeWidth={highlight.includes(p.code) ? 2 : 1}
             vectorEffect="non-scaling-stroke"
             strokeLinejoin="round"
-            onMouseEnter={(e) => enter(p.code, e)}
-            onMouseMove={(e) => onProvinceHover?.(p.code, { x: e.clientX, y: e.clientY })}
-            onMouseLeave={leave}
-            onFocus={() => setActive(p.code)}
-            onBlur={() => setActive(null)}
-            onClick={() => onProvinceClick?.(p.code)}
-            onKeyDown={(e) => key(p.code, e)}
+            {...(interactive && {
+              role: 'button',
+              tabIndex: 0,
+              'aria-label': p.name,
+              onMouseEnter: (e: MouseEvent) => enter(p.code, e),
+              onMouseMove: (e: MouseEvent) =>
+                onProvinceHover?.(p.code, { x: e.clientX, y: e.clientY }),
+              onMouseLeave: leave,
+              onFocus: () => setActive(p.code),
+              onBlur: () => setActive(null),
+              onClick: (e: MouseEvent) => {
+                if (!onProvinceClick) return; // falls through to onMapClick (SpotCreator zoom-then-pin)
+                e.stopPropagation(); // one click, one handler
+                onProvinceClick(p.code);
+              },
+              onKeyDown: (e: KeyboardEvent) => key(p.code, e),
+            })}
           />
         ))}
         {VN_MAP.labels.map((l) => (
