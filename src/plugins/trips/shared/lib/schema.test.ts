@@ -42,4 +42,27 @@ describe('schema', () => {
     );
     expect(highlightsInput.parse({ code: '01', highlights: ' ' }).highlights).toBeNull();
   });
+  it('spotInput rejects blank, non-numeric and out-of-range coordinates', () => {
+    const base = { name: 'A', provinceCode: '01', mapsUrl: '', note: '' };
+    const msg = 'Thiếu toạ độ, hãy dán link Google Maps hoặc bấm lên bản đồ';
+    const bad = (lat: unknown, lng: unknown) => {
+      const r = spotInput.safeParse({ ...base, lat, lng });
+      return !r.success && r.error.issues[0].message;
+    };
+    expect(bad('', '103.77')).toBe(msg);
+    expect(bad('22.35', 'abc')).toBe(msg);
+    expect(bad('91', '103.77')).toBe(msg);
+    expect(bad('22.35', '181')).toBe(msg);
+  });
+  it('spotInput coerces valid coordinate strings', () => {
+    const r = spotInput.parse({
+      name: 'A',
+      provinceCode: '01',
+      lat: '22.35',
+      lng: '103.77',
+      mapsUrl: '',
+      note: '',
+    });
+    expect([r.lat, r.lng]).toEqual([22.35, 103.77]);
+  });
 });

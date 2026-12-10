@@ -75,13 +75,21 @@ export function tripFormValues(fd: FormData): unknown {
   };
 }
 
+const COORD_MSG = 'Thiếu toạ độ, hãy dán link Google Maps hoặc bấm lên bản đồ';
+/** Blank or non-numeric → message (Number('') would silently be 0). */
+const coord = (limit: number) =>
+  z.preprocess(
+    (v) => (typeof v === 'string' ? (v.trim() === '' ? NaN : Number(v)) : v),
+    z.number(COORD_MSG).min(-limit, COORD_MSG).max(limit, COORD_MSG),
+  );
+
 export const spotInput = z.object({
   name: z.preprocess(
     asPlain,
     z.string().trim().min(1, 'Nhập tên điểm').max(100, 'Tên tối đa 100 ký tự'),
   ),
-  lat: z.coerce.number().min(-90, 'Vĩ độ không hợp lệ').max(90, 'Vĩ độ không hợp lệ'),
-  lng: z.coerce.number().min(-180, 'Kinh độ không hợp lệ').max(180, 'Kinh độ không hợp lệ'),
+  lat: coord(90),
+  lng: coord(180),
   provinceCode: z.string().trim().min(1, 'Chọn tỉnh cho điểm này'),
   mapsUrl,
   note: optionalText(1000, 'Ghi chú tối đa 1000 ký tự'),
