@@ -29,6 +29,13 @@ describe('schema', () => {
     expect(r.companions).toBeNull();
     expect(r.stops).toEqual([{ spotId: id, activity: null }]);
   });
+  it('tripInput caps a stop activity at the DB limit of 200', () => {
+    const stops = (activity: string) => JSON.stringify([{ spotId: id, activity }]);
+    const base = { title: 't', status: 'done', days: '1', companions: '', note: '', startDate: '' };
+    expect(tripInput.safeParse({ ...base, stops: stops('x'.repeat(200)) }).success).toBe(true);
+    const r = tripInput.safeParse({ ...base, stops: stops('x'.repeat(201)) });
+    expect(!r.success && r.error.issues[0].message).toBe('Hoạt động tối đa 200 ký tự');
+  });
   it('tripInput rejects bad date and days', () => {
     const base = { title: 't', status: 'done', stops: '[]' };
     expect(tripInput.safeParse({ ...base, days: '31' }).success).toBe(false);

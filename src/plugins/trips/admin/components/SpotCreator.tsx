@@ -16,6 +16,7 @@ import { Label } from '@/themes/neobrutal/ui/label';
 import { NativeSelect } from '@/themes/neobrutal/ui/native-select';
 import { toast } from '@/themes/neobrutal/ui/toast';
 import { createSpot, resolveMapsLink } from '../actions';
+import { provinceViewBox } from '../lib/zoom';
 
 type Coords = { lat: number; lng: number };
 const round = (v: number) => Math.round(v * 1e6) / 1e6;
@@ -31,6 +32,7 @@ export function SpotCreator({
   const [mapsUrl, setMapsUrl] = useState('');
   const [coords, setCoords] = useState<Coords | null>(null);
   const [province, setProvince] = useState('');
+  const [zoom, setZoom] = useState<string | null>(null); // viewBox while zoomed to a province
   const [resolving, startResolve] = useTransition();
   const [saving, startSave] = useTransition();
 
@@ -39,6 +41,7 @@ export function SpotCreator({
       setMapsUrl('');
       setCoords(null);
       setProvince('');
+      setZoom(null);
     }
     setOpen(next);
   }
@@ -48,11 +51,20 @@ export function SpotCreator({
     setProvince(provinceAt(lat, lng) ?? '');
   }
 
+  // Country view is too coarse to pick a spot: the first click zooms to the province, the next places.
+  function clickMap(lat: number, lng: number) {
+    const vb = zoom ? null : provinceViewBox(lat, lng);
+    if (vb) setZoom(vb);
+    else place(lat, lng);
+  }
+
   function lookup() {
     startResolve(async () => {
       const res = await resolveMapsLink(mapsUrl);
-      if (res.ok) place(res.lat, res.lng);
-      else toast.add({ title: res.error, type: 'error' });
+      if (res.ok) {
+        place(res.lat, res.lng);
+        setZoom(provinceViewBox(res.lat, res.lng));
+      } else toast.add({ title: res.error, type: 'error' });
     });
   }
 
@@ -105,11 +117,28 @@ export function SpotCreator({
               </Button>
             </div>
           </div>
-          <p className="text-sm text-foreground/70">Hoặc bấm lên bản đồ để chọn vị trí:</p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm text-foreground/70">
+              {zoom
+                ? 'Bấm lên bản đồ để đặt vị trí:'
+                : 'Hoặc bấm vào một tỉnh trên bản đồ để phóng to:'}
+            </p>
+            {zoom && (
+              <Button
+                type="button"
+                variant="neutral"
+                className="h-11 shrink-0"
+                onClick={() => setZoom(null)}
+              >
+                Toàn quốc
+              </Button>
+            )}
+          </div>
           <VnMap
             pins={coords ? [{ ...coords, label: '•', title: 'Vị trí đã chọn' }] : []}
-            onMapClick={place}
-            className="mx-auto w-full max-w-60"
+            viewBox={zoom ?? undefined}
+            onMapClick={clickMap}
+            className={zoom ? 'w-full' : 'mx-auto w-full max-w-60'}
           />
           <input type="hidden" name="lat" value={coords?.lat ?? ''} />
           <input type="hidden" name="lng" value={coords?.lng ?? ''} />

@@ -21,6 +21,8 @@ export interface VnMapProps {
   onProvinceHover?: (code: string | null, at: { x: number; y: number } | null) => void;
   onProvinceClick?: (code: string) => void;
   onMapClick?: (lat: number, lng: number) => void;
+  /** Explicit SVG viewBox (e.g. zoomed to a province); overrides `focus`. */
+  viewBox?: string;
   className?: string;
 }
 
@@ -44,11 +46,14 @@ export function VnMap({
   onProvinceHover,
   onProvinceClick,
   onMapClick,
+  viewBox: viewBoxOverride,
   className,
 }: VnMapProps) {
   const [active, setActive] = useState<string | null>(null);
   const points = useMemo(() => pins.map((p) => project(VN_MAP.projection, p.lat, p.lng)), [pins]);
-  const viewBox = focus === 'pins' && points.length ? fitViewBox(points, 70, 180) : VN_MAP.viewBox;
+  const viewBox =
+    viewBoxOverride ??
+    (focus === 'pins' && points.length ? fitViewBox(points, 70, 180) : VN_MAP.viewBox);
   const vbW = Number(viewBox.split(' ')[2]);
   const u = vbW / 1000; // SVG units per "design pixel" (labels)
   const svgRef = useRef<SVGSVGElement>(null);

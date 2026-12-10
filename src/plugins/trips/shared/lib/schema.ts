@@ -32,7 +32,7 @@ const stopsSchema = z.preprocess(
     .array(
       z.object({
         spotId: z.uuid('Điểm không hợp lệ'),
-        activity: optionalText(500, 'Hoạt động tối đa 500 ký tự'),
+        activity: optionalText(200, 'Hoạt động tối đa 200 ký tự'),
       }),
       'Danh sách điểm không hợp lệ',
     )

@@ -29,6 +29,7 @@ describe('nextHop', () => {
     expect(nextHop(from, 'http://169.254.169.254/latest/meta-data')).toBeNull();
     expect(nextHop(from, 'https://evil.example/maps')).toBeNull();
     expect(nextHop(from, 'https://www.google.com.evil.example/')).toBeNull();
+    expect(nextHop(from, 'https://www.google.com@evil.io/')).toBeNull();
   });
   it('refuses a Google host on another port or scheme', () => {
     expect(nextHop(from, 'https://www.google.com:8080/maps')).toBeNull();
