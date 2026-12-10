@@ -1,0 +1,146 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { z } from 'zod';
+
+import type { ActionState } from '@/core/actions';
+import { requirePermission } from '@/core/auth/session';
+import { PATHS } from '@/core/routes';
+import { createClient } from '@/core/supabase/server';
+import {
+  TRIPS_PATHS,
+  dbErrorMessage,
+  isGoogleMapsHost,
+  parseMapsUrl,
+  spotFormValues,
+  spotInput,
+  tripFormValues,
+  tripInput,
+  type Spot,
+} from '@/plugins/trips/shared';
+import { nextHop, startUrl } from './lib/mapsLink';
+
+const PERMISSION = 'trips.manage';
+const uuid = z.uuid();
+const badId: ActionState = { ok: false, error: 'Không tìm thấy' };
+const fail = (error: { code?: string } | null): ActionState => ({
+  ok: false,
+  error: dbErrorMessage(error),
+});
+
+function refresh(tripId?: string) {
+  revalidatePath(PATHS.admin.root, 'layout');
+  revalidatePath(TRIPS_PATHS.public);
+  if (tripId) revalidatePath(TRIPS_PATHS.trip(tripId));
+}
+
+export async function saveTrip(_: ActionState, fd: FormData): Promise<ActionState> {
+  await requirePermission(PERMISSION);
+  const parsed = tripInput.safeParse(tripFormValues(fd));
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
+  const t = parsed.data;
+  const rawId = fd.get('id');
+  const existingId = typeof rawId === 'string' && rawId !== '' ? rawId : null;
+  if (existingId && !uuid.safeParse(existingId).success) return badId;
+
+  const sb = await createClient();
+  const { data: id, error } = await sb.rpc('trp_save_trip', {
+    p_trip: {
+      title: t.title,
+      status: t.status,
+      days: t.days,
+      companions: t.companions,
+      note: t.note,
+      start_date: t.startDate,
+    },
+    p_stops: t.stops.map((s) => ({ spot_id: s.spotId, activity: s.activity })),
+    ...(existingId ? { p_id: existingId } : {}),
+  });
+  if (error) return fail(error);
+  refresh(id);
+  if (!existingId) redirect(TRIPS_PATHS.admin);
+  return { ok: true };
+}
+
+export async function deleteTrip(id: string): Promise<ActionState> {
+  await requirePermission(PERMISSION);
+  if (!uuid.safeParse(id).success) return badId;
+  const sb = await createClient();
+  const { error } = await sb.from('trp_trips').delete().eq('id', id);
+  if (error) return fail(error);
+  refresh(id);
+  return { ok: true };
+}
+
+export async function createSpot(
+  _: ActionState,
+  fd: FormData,
+): Promise<ActionState & { spot?: Spot }> {
+  await requirePermission(PERMISSION);
+  const parsed = spotInput.safeParse(spotFormValues(fd));
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
+  const s = parsed.data;
+  const sb = await createClient();
+  const { data, error } = await sb
+    .from('trp_spots')
+    .insert({
+      name: s.name,
+      lat: s.lat,
+      lng: s.lng,
+      province_code: s.provinceCode,
+      maps_url: s.mapsUrl,
+      note: s.note,
+    })
+    .select('id')
+    .single();
+  if (error) return fail(error);
+  refresh();
+  return { ok: true, spot: { id: data.id, ...s } };
+}
+
+export async function deleteSpot(id: string): Promise<ActionState> {
+  await requirePermission(PERMISSION);
+  if (!uuid.safeParse(id).success) return badId;
+  const sb = await createClient();
+  const { error } = await sb.from('trp_spots').delete().eq('id', id);
+  if (error) return fail(error);
+  refresh();
+  return { ok: true };
+}
+
+const MAX_HOPS = 5;
+const NO_COORDS = 'Không đọc được toạ độ, hãy bấm lên bản đồ';
+
+/**
+ * Coordinates from a pasted Google Maps link. Short links are followed by hand, and only while
+ * every hop stays on a Google Maps host (SSRF guard); response bodies are never read.
+ */
+export async function resolveMapsLink(
+  url: string,
+): Promise<{ ok: true; lat: number; lng: number } | { ok: false; error: string }> {
+  await requirePermission(PERMISSION);
+  const start = typeof url === 'string' ? startUrl(url) : null;
+  if (!start) return { ok: false, error: NO_COORDS };
+  const direct = parseMapsUrl(start.href);
+  if (direct) return { ok: true, ...direct };
+  if (!isGoogleMapsHost(start.host)) return { ok: false, error: NO_COORDS };
+
+  const signal = AbortSignal.timeout(5000);
+  let current = start.href;
+  try {
+    for (let hop = 0; hop < MAX_HOPS; hop++) {
+      const res = await fetch(current, { redirect: 'manual', signal, cache: 'no-store' });
+      await res.body?.cancel();
+      if (res.status < 300 || res.status >= 400) break;
+      const next = nextHop(current, res.headers.get('location'));
+      if (!next) break;
+      current = next.href;
+      const coords = parseMapsUrl(current);
+      if (coords) return { ok: true, ...coords };
+    }
+  } catch {
+    // timeout or network error: fall through to the friendly message
+  }
+  return { ok: false, error: NO_COORDS };
+}
