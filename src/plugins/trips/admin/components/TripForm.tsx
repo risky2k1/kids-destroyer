@@ -69,9 +69,10 @@ export function TripForm({
   }
 
   return (
-    // Fields scroll on their own; the save bar stays pinned at the bottom.
-    <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">
-      <div className="min-h-0 flex-1 overflow-auto p-3">
+    // Fields scroll on their own; save is pinned at the bottom on mobile, an aside column on lg
+    // (same 42rem + 16rem layout as the other admin forms).
+    <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col lg:flex-row lg:items-start">
+      <div className="min-h-0 flex-1 overflow-auto p-3 lg:max-w-[calc(42rem+1.5rem)] lg:self-stretch">
         <div className="flex max-w-2xl flex-col gap-4">
           {trip && <input type="hidden" name="id" value={trip.id} />}
           <Field label="Tên chuyến" htmlFor="title">
@@ -170,8 +171,8 @@ export function TripForm({
         </div>
       </div>
 
-      <div className="shrink-0 border-t border-border/10 p-3">
-        <Button type="submit" disabled={pending} className="h-11 px-6">
+      <div className="shrink-0 border-t border-border/10 p-3 lg:w-64 lg:border-t-0">
+        <Button type="submit" disabled={pending} className="h-11 px-6 lg:w-full">
           {pending ? 'Đang lưu…' : 'Lưu'}
         </Button>
       </div>
