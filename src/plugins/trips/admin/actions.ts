@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
 import type { ActionState } from '@/core/actions';
+import { can } from '@/core/acl/access';
 import { requirePermission } from '@/core/auth/session';
 import { PATHS } from '@/core/routes';
 import { createClient } from '@/core/supabase/server';
@@ -13,7 +14,10 @@ import {
   dbErrorMessage,
   highlightsInput,
   isGoogleMapsHost,
+  orderMoments,
+  outingPlaceName,
   parseMapsUrl,
+  saveTripError,
   spotFormValues,
   spotInput,
   tripFormValues,
@@ -41,29 +45,73 @@ export async function saveTrip(_: ActionState, fd: FormData): Promise<ActionStat
   await requirePermission(PERMISSION);
   const parsed = tripInput.safeParse(tripFormValues(fd));
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
-  if (parsed.data.kind !== 'trip') return { ok: false, error: 'Dữ liệu không hợp lệ' };
   const t = parsed.data;
   const rawId = fd.get('id');
   const existingId = typeof rawId === 'string' && rawId !== '' ? rawId : null;
   if (existingId && !uuid.safeParse(existingId).success) return badId;
 
+  const outing = t.kind === 'outing';
   const sb = await createClient();
   const { data: id, error } = await sb.rpc('trp_save_trip', {
-    p_trip: {
-      title: t.title,
-      status: t.status,
-      days: t.days,
-      companions: t.companions,
-      note: t.note,
-      start_date: t.startDate,
-    },
-    p_stops: t.stops.map((s) => ({ spot_id: s.spotId, activity: s.activity })),
+    p_trip: outing
+      ? {
+          title: t.title,
+          status: t.status,
+          kind: 'outing',
+          days: 1,
+          companions: null,
+          note: t.note,
+          start_date: t.startDate,
+        }
+      : {
+          title: t.title,
+          status: t.status,
+          kind: 'trip',
+          days: t.days,
+          companions: t.companions,
+          note: t.note,
+          start_date: t.startDate,
+        },
+    p_stops: outing ? [] : t.stops.map((s) => ({ spot_id: s.spotId, activity: s.activity })),
+    p_moments: outing
+      ? orderMoments(t.moments).map((m) => ({ at: m.at, label: m.label, place_id: m.placeId }))
+      : [],
     ...(existingId ? { p_id: existingId } : {}),
   });
-  if (error) return fail(error, 'Có điểm không còn tồn tại, hãy tải lại trang');
+  if (error)
+    return {
+      ok: false,
+      error: saveTripError(error, 'Có điểm không còn tồn tại, hãy tải lại trang'),
+    };
   refresh(id);
   if (!existingId) redirect(TRIPS_PATHS.admin);
   return { ok: true };
+}
+
+export async function createOutingPlace(
+  _: ActionState,
+  fd: FormData,
+): Promise<ActionState & { place?: { id: string; name: string } }> {
+  const user = await requirePermission(PERMISSION);
+  if (!can(user, 'places.manage')) {
+    return { ok: false, error: 'Cần quyền quản lý Đi đâu để thêm quán' };
+  }
+  const parsed = outingPlaceName.safeParse(fd.get('name'));
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
+  const sb = await createClient();
+  const { data, error } = await sb
+    .from('plc_places')
+    .insert({
+      name: parsed.data,
+      status: 'visited',
+      origin: 'admin',
+      review_status: 'approved',
+    })
+    .select('id')
+    .single();
+  if (error) return fail(error);
+  refresh();
+  return { ok: true, place: { id: data.id, name: parsed.data } };
 }
 
 export async function deleteTrip(id: string): Promise<ActionState> {

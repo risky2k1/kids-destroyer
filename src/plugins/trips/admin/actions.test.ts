@@ -8,6 +8,7 @@ vi.mock('next/navigation', () => ({ redirect: vi.fn() }));
 import { requirePermission } from '@/core/auth/session';
 import { createClient } from '@/core/supabase/server';
 import {
+  createOutingPlace,
   createSpot,
   deleteSpot,
   resolveMapsLink,
@@ -187,25 +188,6 @@ describe('foreign-key (23503) messages', () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 
-  it('saveTrip: refuses an outing without saving it', async () => {
-    const rpc = vi.fn();
-    vi.mocked(createClient).mockResolvedValue({ rpc } as unknown as Awaited<
-      ReturnType<typeof createClient>
-    >);
-    const fd = form({
-      kind: 'outing',
-      title: 'Đi ăn',
-      status: 'planned',
-      startDate: '2026-12-13',
-      moments: '[]',
-    });
-    expect(await saveTrip({ ok: true }, fd)).toEqual({
-      ok: false,
-      error: 'Dữ liệu không hợp lệ',
-    });
-    expect(rpc).not.toHaveBeenCalled();
-  });
-
   it('saveTrip: a stop whose spot is gone', async () => {
     const fd = form({ kind: 'trip', title: 'T', status: 'planned', days: '2', stops: '[]' });
     expect(await saveTrip({ ok: true }, fd)).toEqual({
@@ -224,5 +206,174 @@ describe('foreign-key (23503) messages', () => {
       ok: false,
       error: 'Điểm này đang có trong chuyến đi',
     });
+  });
+});
+
+describe('saveTrip kinds', () => {
+  const form = (values: Record<string, string>) => {
+    const fd = new FormData();
+    for (const [k, v] of Object.entries(values)) fd.set(k, v);
+    return fd;
+  };
+  const rpc = vi.fn(async () => ({ data: 'trip-id', error: null }));
+
+  beforeEach(() => {
+    rpc.mockClear();
+    vi.mocked(createClient).mockResolvedValue({ rpc } as unknown as Awaited<
+      ReturnType<typeof createClient>
+    >);
+  });
+
+  it('saves an outing as one day with no stops or companions', async () => {
+    const fd = form({
+      kind: 'outing',
+      title: 'Đi ăn',
+      status: 'planned',
+      startDate: '2026-12-13',
+      moments: '[]',
+    });
+    await saveTrip({ ok: true }, fd);
+    expect(rpc).toHaveBeenCalledWith('trp_save_trip', {
+      p_stops: [],
+      p_moments: [],
+      p_trip: {
+        title: 'Đi ăn',
+        status: 'planned',
+        kind: 'outing',
+        days: 1,
+        companions: null,
+        note: null,
+        start_date: '2026-12-13',
+      },
+    });
+  });
+
+  it('sends outing moments ordered by clock as at, label, place_id', async () => {
+    const placeId = '123e4567-e89b-42d3-a456-426614174000';
+    const fd = form({
+      kind: 'outing',
+      title: 'Đi ăn',
+      status: 'planned',
+      startDate: '2026-12-13',
+      moments: JSON.stringify([
+        { at: '10:00', label: 'Sau', placeId: null },
+        { at: '09:00', label: 'Trước', placeId },
+      ]),
+    });
+    await saveTrip({ ok: true }, fd);
+    expect(rpc).toHaveBeenCalledWith(
+      'trp_save_trip',
+      expect.objectContaining({
+        p_moments: [
+          { at: '09:00', label: 'Trước', place_id: placeId },
+          { at: '10:00', label: 'Sau', place_id: null },
+        ],
+      }),
+    );
+  });
+
+  it('refuses an outing whose moments never loaded, without touching the DB', async () => {
+    const fd = form({
+      kind: 'outing',
+      title: 'Đi ăn',
+      status: 'planned',
+      startDate: '2026-12-13',
+    });
+    expect(await saveTrip({ ok: true }, fd)).toEqual({
+      ok: false,
+      error: 'Danh sách mốc chưa tải xong, hãy thử lại',
+    });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('still saves a trip stop with an empty moment list', async () => {
+    const spotId = '123e4567-e89b-42d3-a456-426614174000';
+    const fd = form({
+      kind: 'trip',
+      title: 'T',
+      status: 'planned',
+      days: '2',
+      stops: JSON.stringify([{ spotId, activity: 'ăn' }]),
+    });
+    await saveTrip({ ok: true }, fd);
+    expect(rpc).toHaveBeenCalledWith('trp_save_trip', {
+      p_moments: [],
+      p_stops: [{ spot_id: spotId, activity: 'ăn' }],
+      p_trip: {
+        title: 'T',
+        status: 'planned',
+        kind: 'trip',
+        days: 2,
+        companions: null,
+        note: null,
+        start_date: null,
+      },
+    });
+  });
+});
+
+describe('createOutingPlace', () => {
+  const insert = vi.fn();
+  const from = vi.fn(() => ({ insert }));
+  const user = (permissions: string[]) =>
+    ({
+      id: 'u',
+      email: 'a@b.c',
+      roleId: 'member',
+      roleName: 'Member',
+      permissions,
+      familyId: null,
+      displayName: 'A',
+    }) as Awaited<ReturnType<typeof requirePermission>>;
+
+  beforeEach(() => {
+    insert.mockReset();
+    from.mockClear();
+    vi.mocked(createClient).mockResolvedValue({ from } as unknown as Awaited<
+      ReturnType<typeof createClient>
+    >);
+    vi.mocked(requirePermission).mockResolvedValue(user(['trips.manage']));
+  });
+
+  it('refuses a trips manager who cannot manage places, without querying', async () => {
+    const fd = new FormData();
+    fd.set('name', 'Phở');
+    expect(await createOutingPlace({ ok: true }, fd)).toEqual({
+      ok: false,
+      error: 'Cần quyền quản lý Đi đâu để thêm quán',
+    });
+    expect(requirePermission).toHaveBeenCalledWith('trips.manage');
+    expect(from).not.toHaveBeenCalled();
+  });
+
+  it('inserts an approved visited place and returns it', async () => {
+    vi.mocked(requirePermission).mockResolvedValue(user(['trips.manage', 'places.manage']));
+    const single = vi.fn(async () => ({ data: { id: 'place-1' }, error: null }));
+    const select = vi.fn(() => ({ single }));
+    insert.mockReturnValue({ select });
+    const fd = new FormData();
+    fd.set('name', 'Phở');
+    expect(await createOutingPlace({ ok: true }, fd)).toEqual({
+      ok: true,
+      place: { id: 'place-1', name: 'Phở' },
+    });
+    expect(from).toHaveBeenCalledWith('plc_places');
+    expect(insert).toHaveBeenCalledWith({
+      name: 'Phở',
+      status: 'visited',
+      origin: 'admin',
+      review_status: 'approved',
+    });
+  });
+
+  it('rejects a blank name without inserting', async () => {
+    vi.mocked(requirePermission).mockResolvedValue(user(['trips.manage', 'places.manage']));
+    const fd = new FormData();
+    fd.set('name', '   ');
+    expect(await createOutingPlace({ ok: true }, fd)).toEqual({
+      ok: false,
+      error: 'Nhập tên quán',
+    });
+    expect(insert).not.toHaveBeenCalled();
   });
 });

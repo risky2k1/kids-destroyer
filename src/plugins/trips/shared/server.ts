@@ -32,6 +32,17 @@ export async function listSpots(): Promise<Spot[]> {
   return (data as SpotRow[]).map(toSpot);
 }
 
+export async function listPlaceOptions(): Promise<{ id: string; name: string }[]> {
+  const sb = await createClient();
+  const { data, error } = await sb
+    .from('plc_places')
+    .select('id, name')
+    .eq('review_status', 'approved')
+    .order('name');
+  if (error) throw new Error(error.message);
+  return data;
+}
+
 export async function listTrips(): Promise<Trip[]> {
   const sb = await createClient();
   const { data, error } = await sb.from('trp_trips').select(TRIP_SELECT);
