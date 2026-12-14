@@ -15,12 +15,14 @@ const trip = (id: string, status: TripStatus, days: number, codes: string[]): Tr
   days,
   companions: null,
   note: null,
+  kind: 'trip',
   startDate: null,
   createdAt: '2026-01-01',
   stops: codes.map((c) => ({
     spot: { id: c, name: c, lat: 0, lng: 0, provinceCode: c, mapsUrl: null, note: null },
     activity: null,
   })),
+  moments: [],
 });
 
 describe('explorer lib', () => {

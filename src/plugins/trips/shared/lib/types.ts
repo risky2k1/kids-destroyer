@@ -1,5 +1,15 @@
 export type TripStatus = 'planned' | 'done';
 
+export type TripKind = 'trip' | 'outing';
+
+/** `at` is always `HH:MM`. */
+export interface Moment {
+  at: string;
+  label: string;
+  placeId: string | null;
+  placeName: string | null;
+}
+
 export interface Province {
   code: string;
   name: string;
@@ -29,6 +39,7 @@ export interface TripStop {
 export interface Trip {
   id: string;
   title: string;
+  kind: TripKind;
   status: TripStatus;
   days: number;
   companions: string | null;
@@ -36,4 +47,5 @@ export interface Trip {
   startDate: string | null;
   createdAt: string;
   stops: TripStop[];
+  moments: Moment[];
 }

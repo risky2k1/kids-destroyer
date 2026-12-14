@@ -24,9 +24,11 @@ const trip = (
   days: 1,
   companions: null,
   note: null,
+  kind: 'trip',
   startDate,
   createdAt,
   stops: stops.map(([n, c]) => ({ spot: spot(n, c), activity: null })),
+  moments: [],
 });
 
 describe('status', () => {
