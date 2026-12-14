@@ -16,19 +16,24 @@ const mapsUrl = optional(
     .max(2000),
 );
 
-const stopsSchema = z.preprocess(
-  (raw) => {
-    // No field at all = the stops editor never loaded; saving would wipe the trip's stops.
-    if (raw === undefined || raw === null || raw === '') return 'missing';
-    if (typeof raw === 'string') {
-      try {
-        return JSON.parse(raw);
-      } catch {
-        return 'invalid-json';
-      }
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const CLOCK_RE = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+
+function jsonList(raw: unknown) {
+  // No field at all = the editor never loaded; saving would wipe the saved list.
+  if (raw === undefined || raw === null || raw === '') return 'missing';
+  if (typeof raw === 'string') {
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return 'invalid-json';
     }
-    return raw;
-  },
+  }
+  return raw;
+}
+
+const stopsSchema = z.preprocess(
+  jsonList,
   z
     .array(
       z.object({
@@ -45,39 +50,87 @@ const stopsSchema = z.preprocess(
     .max(50, 'Tối đa 50 điểm'),
 );
 
-export const tripInput = z.object({
-  title: z.preprocess(
-    asPlain,
-    z.string().trim().min(1, 'Nhập tên chuyến đi').max(100, 'Tên tối đa 100 ký tự'),
-  ),
-  status: z.enum(['planned', 'done'], 'Trạng thái không hợp lệ'),
+const momentsSchema = z.preprocess(
+  jsonList,
+  z
+    .array(
+      z.object({
+        at: z.string().regex(CLOCK_RE, 'Giờ không hợp lệ'),
+        label: z.preprocess(
+          asPlain,
+          z.string().trim().min(1, 'Nhập việc làm').max(200, 'Việc làm tối đa 200 ký tự'),
+        ),
+        placeId: optional(z.string()),
+      }),
+      {
+        error: (iss) =>
+          iss.input === 'missing'
+            ? 'Danh sách mốc chưa tải xong, hãy thử lại'
+            : 'Danh sách mốc không hợp lệ',
+      },
+    )
+    .max(50, 'Tối đa 50 mốc'),
+);
+
+const title = z.preprocess(
+  asPlain,
+  z.string().trim().min(1, 'Nhập tên chuyến đi').max(100, 'Tên tối đa 100 ký tự'),
+);
+const status = z.enum(['planned', 'done'], 'Trạng thái không hợp lệ');
+const note = optionalText(2000, 'Ghi chú tối đa 2000 ký tự');
+const optionalDate = optional(z.string().trim().regex(DATE_RE, 'Ngày không hợp lệ'));
+/** Blank fails before the date regex so the form asks for a day, not a format. */
+const requiredDate = z.string().trim().min(1, 'Nhập ngày').regex(DATE_RE, 'Ngày không hợp lệ');
+
+const tripBranch = z.object({
+  kind: z.literal('trip'),
+  title,
+  status,
   days: z.coerce
     .number()
     .int('Số ngày không hợp lệ')
     .min(1, 'Ít nhất 1 ngày')
     .max(30, 'Tối đa 30 ngày'),
   companions: optionalText(200, 'Đi cùng tối đa 200 ký tự'),
-  note: optionalText(2000, 'Ghi chú tối đa 2000 ký tự'),
-  startDate: optional(
-    z
-      .string()
-      .trim()
-      .regex(/^\d{4}-\d{2}-\d{2}$/, 'Ngày không hợp lệ'),
-  ),
+  note,
+  startDate: optionalDate,
   stops: stopsSchema,
 });
 
-/** Raw object for tripInput from the trip form (`stops` is a JSON string field). */
+const outingBranch = z.object({
+  kind: z.literal('outing'),
+  title,
+  status,
+  note,
+  startDate: requiredDate,
+  moments: momentsSchema,
+});
+
+export const tripInput = z.discriminatedUnion('kind', [tripBranch, outingBranch]);
+
+export const outingPlaceName = z.preprocess(
+  asPlain,
+  z.string().trim().min(1, 'Nhập tên quán').max(100, 'Tên tối đa 100 ký tự'),
+);
+
+/** Raw object for tripInput. `stops` and `moments` are JSON string fields, one per kind. */
 export function tripFormValues(fd: FormData): unknown {
   const one = (key: string) => fd.get(key) ?? '';
-  return {
+  const rawKind = fd.get('kind');
+  const kind = rawKind == null || rawKind === '' ? 'trip' : rawKind;
+  const shared = {
+    kind,
     title: one('title'),
     status: one('status'),
-    days: one('days'),
-    companions: one('companions'),
     note: one('note'),
     startDate: one('startDate'),
-    stops: one('stops'),
+  };
+  if (kind === 'outing') return { ...shared, moments: fd.get('moments') ?? undefined };
+  return {
+    ...shared,
+    days: one('days'),
+    companions: one('companions'),
+    stops: fd.get('stops') ?? undefined,
   };
 }
 

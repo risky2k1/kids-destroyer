@@ -179,7 +179,7 @@ describe('foreign-key (23503) messages', () => {
     vi.mocked(createClient).mockResolvedValue({ rpc } as unknown as Awaited<
       ReturnType<typeof createClient>
     >);
-    const fd = form({ title: 'T', status: 'planned', days: '2' });
+    const fd = form({ kind: 'trip', title: 'T', status: 'planned', days: '2' });
     expect(await saveTrip({ ok: true }, fd)).toEqual({
       ok: false,
       error: 'Danh sách điểm chưa tải xong, hãy thử lại',
@@ -188,7 +188,7 @@ describe('foreign-key (23503) messages', () => {
   });
 
   it('saveTrip: a stop whose spot is gone', async () => {
-    const fd = form({ title: 'T', status: 'planned', days: '2', stops: '[]' });
+    const fd = form({ kind: 'trip', title: 'T', status: 'planned', days: '2', stops: '[]' });
     expect(await saveTrip({ ok: true }, fd)).toEqual({
       ok: false,
       error: 'Có điểm không còn tồn tại, hãy tải lại trang',
