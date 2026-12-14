@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/core/auth/session', () => ({ requirePermission: vi.fn(async () => ({})) }));
@@ -329,6 +330,7 @@ describe('createOutingPlace', () => {
   beforeEach(() => {
     insert.mockReset();
     from.mockClear();
+    vi.mocked(revalidatePath).mockClear();
     vi.mocked(createClient).mockResolvedValue({ from } as unknown as Awaited<
       ReturnType<typeof createClient>
     >);
@@ -364,6 +366,7 @@ describe('createOutingPlace', () => {
       origin: 'admin',
       review_status: 'approved',
     });
+    expect(revalidatePath).not.toHaveBeenCalled();
   });
 
   it('rejects a blank name without inserting', async () => {

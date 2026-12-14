@@ -110,7 +110,8 @@ export async function createOutingPlace(
     .select('id')
     .single();
   if (error) return fail(error);
-  refresh();
+  // The editor keeps this place in client state. refresh() revalidates the admin
+  // layout and would reload the open outing form, dropping unsaved moments.
   return { ok: true, place: { id: data.id, name: parsed.data } };
 }
 

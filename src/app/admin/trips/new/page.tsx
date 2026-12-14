@@ -1,11 +1,15 @@
 import { Suspense } from 'react';
 import { FormSkeleton } from '@/core/ui/PageSkeletons';
 import { TripEditView } from '@/plugins/trips/admin';
-import { listProvinces, listSpots } from '@/plugins/trips/shared/server';
+import { listPlaceOptions, listProvinces, listSpots } from '@/plugins/trips/shared/server';
 
 async function NewTripContent() {
-  const [spots, provinces] = await Promise.all([listSpots(), listProvinces()]);
-  return <TripEditView trip={null} spots={spots} provinces={provinces} />;
+  const [spots, provinces, places] = await Promise.all([
+    listSpots(),
+    listProvinces(),
+    listPlaceOptions(),
+  ]);
+  return <TripEditView trip={null} spots={spots} provinces={provinces} places={places} />;
 }
 
 export default function Page() {

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { CalendarDays, Clock, ListOrdered, MapPin, Text } from 'lucide-react';
+import { CalendarDays, Clock, ListOrdered, MapPin, Tag, Text } from 'lucide-react';
 import { ConfirmDelete } from '@/core/ui/ConfirmDelete';
 import { Chips, RecordTable } from '@/core/ui/RecordTable';
 import { TRIPS_PATHS, daysLabel, tripProvinceCodes, type Trip } from '@/plugins/trips/shared';
@@ -9,6 +9,8 @@ import { Badge } from '@/themes/neobrutal/ui/badge';
 import { deleteTrip } from '../actions';
 
 const statusLabel = (t: Trip) => (t.status === 'done' ? 'Đã đi' : 'Dự định');
+const kindLabel = (t: Trip) => (t.kind === 'outing' ? 'Đi chơi' : 'Du lịch');
+const pointCount = (t: Trip) => (t.kind === 'outing' ? t.moments.length : t.stops.length);
 
 export function TripsTable({
   trips,
@@ -31,11 +33,25 @@ export function TripsTable({
           render: (t) => <span className="font-heading">{t.title}</span>,
         },
         {
+          key: 'kind',
+          label: 'Loại',
+          icon: Tag,
+          sortValue: kindLabel,
+          filterValue: kindLabel,
+          filterFacet: true,
+          render: (t) => kindLabel(t),
+        },
+        {
           key: 'days',
           label: 'Thời gian',
           icon: CalendarDays,
-          sortValue: (t) => t.days,
-          render: (t) => daysLabel(t.days),
+          sortValue: (t) => (t.kind === 'outing' ? (t.startDate ?? '') : t.days),
+          render: (t) =>
+            t.kind === 'outing'
+              ? t.startDate
+                ? t.startDate.split('-').reverse().join('/')
+                : '—'
+              : daysLabel(t.days),
         },
         {
           key: 'status',
@@ -60,8 +76,8 @@ export function TripsTable({
           key: 'stops',
           label: 'Số điểm',
           icon: ListOrdered,
-          sortValue: (t) => t.stops.length,
-          render: (t) => t.stops.length,
+          sortValue: pointCount,
+          render: pointCount,
         },
         {
           key: 'actions',
