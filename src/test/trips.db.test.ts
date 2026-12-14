@@ -48,12 +48,23 @@ beforeAll(async () => {
 // The public map shows every trip, so this run's rows must not outlive it.
 afterAll(async () => {
   const admin = adminClient();
-  await admin.from('trp_trips').delete().like('title', `% ${run}`); // stops cascade
+  await admin.from('trp_trips').delete().like('title', `% ${run}`); // stops and moments cascade
+  await admin.from('plc_places').delete().like('name', `% ${run}`);
   await admin.from('trp_spots').delete().eq('province_code', PROVINCE);
   await admin.from('trp_provinces').delete().eq('code', PROVINCE);
 });
 
 const trip = (title: string) => ({ title, status: 'planned', days: 3 });
+
+const outing = (title: string) => ({
+  title,
+  status: 'planned',
+  kind: 'outing',
+  days: 1,
+  companions: null,
+  start_date: '2026-12-13',
+  note: null,
+});
 
 describe('RLS: trips', () => {
   it('seed has 34 provinces', async () => {
@@ -115,10 +126,150 @@ describe('RLS: trips', () => {
     expect(after).toEqual([{ spot_id: a, position: 0 }]);
     const { data: row } = await anonClient()
       .from('trp_trips')
-      .select('status, start_date')
+      .select('status, start_date, kind')
       .eq('id', id!)
       .single();
-    expect(row).toEqual({ status: 'done', start_date: '2026-11-01' });
+    expect(row).toEqual({ status: 'done', start_date: '2026-11-01', kind: 'trip' });
+  });
+
+  it('anon cannot read an outing or its moments', async () => {
+    const title = `Đi chơi ${run}`;
+    const { data: id, error } = await manager.rpc('trp_save_trip', {
+      p_trip: outing(title),
+      p_stops: [],
+      p_moments: [
+        { at: '10:00', label: 'Thứ nhất', place_id: null },
+        { at: '10:00', label: 'Thứ hai', place_id: '' },
+      ],
+    });
+    expect(error).toBeNull();
+
+    const anon = anonClient();
+    const { data: hidden, error: hErr } = await anon
+      .from('trp_trips')
+      .select('id')
+      .eq('id', id!)
+      .maybeSingle();
+    expect(hErr).toBeNull();
+    expect(hidden).toBeNull();
+    const { data: hiddenMoments, error: hmErr } = await anon
+      .from('trp_moments')
+      .select('label')
+      .eq('trip_id', id!);
+    expect(hmErr).toBeNull();
+    expect(hiddenMoments).toEqual([]);
+
+    const { data: moments, error: mErr } = await manager
+      .from('trp_moments')
+      .select('position, at, label, place_id')
+      .eq('trip_id', id!)
+      .order('position');
+    expect(mErr).toBeNull();
+    expect(moments).toEqual([
+      { position: 0, at: '10:00:00', label: 'Thứ nhất', place_id: null },
+      { position: 1, at: '10:00:00', label: 'Thứ hai', place_id: null },
+    ]);
+
+    const { data: same, error: eErr } = await manager.rpc('trp_save_trip', {
+      p_id: id!,
+      p_trip: outing(title),
+      p_stops: [],
+      p_moments: [{ at: '11:30', label: 'Chỉ còn mốc này', place_id: null }],
+    });
+    expect(eErr).toBeNull();
+    expect(same).toBe(id);
+    const { data: replaced } = await manager
+      .from('trp_moments')
+      .select('label')
+      .eq('trip_id', id!)
+      .order('position');
+    expect(replaced).toEqual([{ label: 'Chỉ còn mốc này' }]);
+    const { data: stops } = await manager.from('trp_trip_stops').select('id').eq('trip_id', id!);
+    expect(stops).toEqual([]);
+
+    const { error: emptyErr } = await manager.rpc('trp_save_trip', {
+      p_id: id!,
+      p_trip: outing(title),
+      p_stops: [],
+      p_moments: [],
+    });
+    expect(emptyErr).toBeNull();
+    const { data: none } = await manager.from('trp_moments').select('id').eq('trip_id', id!);
+    expect(none).toEqual([]);
+
+    const { error: kErr } = await manager.rpc('trp_save_trip', {
+      p_id: id!,
+      p_trip: { ...outing(title), kind: 'trip', days: 3 },
+      p_stops: [],
+      p_moments: [],
+    });
+    expect(kErr?.message).toContain('kind is fixed');
+  });
+
+  it('an outing with stops is rejected and leaves no row', async () => {
+    const spotId = await spot('D');
+    const title = `Outing stops ${run}`;
+    const { error } = await manager.rpc('trp_save_trip', {
+      p_trip: outing(title),
+      p_stops: [{ spot_id: spotId, activity: 'không' }],
+      p_moments: [],
+    });
+    expect(error?.message).toContain('outing has no stops');
+    const { data: row, error: rErr } = await manager
+      .from('trp_trips')
+      .select('id')
+      .eq('title', title)
+      .maybeSingle();
+    expect(rErr).toBeNull();
+    expect(row).toBeNull();
+    const { data: stops } = await manager.from('trp_trip_stops').select('id').eq('spot_id', spotId);
+    expect(stops).toEqual([]);
+  });
+
+  it('a trip with moments is rejected and leaves no row', async () => {
+    const title = `Trip moments ${run}`;
+    const { error } = await manager.rpc('trp_save_trip', {
+      p_trip: trip(title),
+      p_stops: [],
+      p_moments: [{ at: '09:00', label: 'Không được', place_id: null }],
+    });
+    expect(error?.message).toContain('trip has no moments');
+    const { data: row, error: rErr } = await manager
+      .from('trp_trips')
+      .select('id')
+      .eq('title', title)
+      .maybeSingle();
+    expect(rErr).toBeNull();
+    expect(row).toBeNull();
+  });
+
+  it('deleting a place clears the moment place and keeps the label', async () => {
+    const admin = adminClient();
+    const name = `Quán ${run}`;
+    const { data: place, error: pErr } = await admin
+      .from('plc_places')
+      .insert({ name, status: 'visited', origin: 'admin', review_status: 'approved' })
+      .select('id')
+      .single();
+    expect(pErr).toBeNull();
+
+    const title = `Ăn quán ${run}`;
+    const { data: id, error } = await manager.rpc('trp_save_trip', {
+      p_trip: outing(title),
+      p_stops: [],
+      p_moments: [{ at: '12:00', label: 'Cơm', place_id: place!.id }],
+    });
+    expect(error).toBeNull();
+
+    const { error: dErr } = await admin.from('plc_places').delete().eq('id', place!.id);
+    expect(dErr).toBeNull();
+
+    const { data: moments, error: mErr } = await manager
+      .from('trp_moments')
+      .select('place_id, label')
+      .eq('trip_id', id!);
+    expect(mErr).toBeNull();
+    expect(moments).toEqual([{ place_id: null, label: 'Cơm' }]);
   });
 
   it('parent cannot call trp_save_trip', async () => {

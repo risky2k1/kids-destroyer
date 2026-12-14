@@ -561,6 +561,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"trp_moments": {
+                  Row: {
+                    "at": string,"id": string,"label": string,"place_id": string | null,"position": number,"trip_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at": string,"id"?: string,"label": string,"place_id"?: string | null,"position": number,"trip_id": string
+                  }
+                  Update: {
+                    "at"?: string,"id"?: string,"label"?: string,"place_id"?: string | null,"position"?: number,"trip_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "trp_moments_place_id_fkey"
+      columns: ["place_id"]
+isOneToOne: false
+      referencedRelation: "plc_places"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "trp_moments_trip_id_fkey"
+      columns: ["trip_id"]
+isOneToOne: false
+      referencedRelation: "trp_trips"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"trp_provinces": {
                   Row: {
                     "area_km2": number | null,"code": string,"highlights": string | null,"kind": string,"merged_from": string | null,"name": string,"population": number | null
@@ -623,14 +649,14 @@ isOneToOne: false
                   ]
                 },"trp_trips": {
                   Row: {
-                    "companions": string | null,"created_at": string,"days": number,"id": string,"note": string | null,"start_date": string | null,"status": string,"title": string,"updated_at": string
+                    "companions": string | null,"created_at": string,"days": number,"id": string,"kind": string,"note": string | null,"start_date": string | null,"status": string,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "companions"?: string | null,"created_at"?: string,"days": number,"id"?: string,"note"?: string | null,"start_date"?: string | null,"status": string,"title": string,"updated_at"?: string
+                    "companions"?: string | null,"created_at"?: string,"days": number,"id"?: string,"kind"?: string,"note"?: string | null,"start_date"?: string | null,"status": string,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "companions"?: string | null,"created_at"?: string,"days"?: number,"id"?: string,"note"?: string | null,"start_date"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string
+                    "companions"?: string | null,"created_at"?: string,"days"?: number,"id"?: string,"kind"?: string,"note"?: string | null,"start_date"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -671,7 +697,7 @@ isOneToOne: false
 { Args: { "p_quiz_id": string }; Returns: boolean
                            },
 "trp_save_trip":
-{ Args: { "p_id"?: string,"p_stops": Json,"p_trip": Json }; Returns: string
+{ Args: { "p_id"?: string,"p_moments"?: Json,"p_stops": Json,"p_trip": Json }; Returns: string
                            }
           }
           Enums: {
