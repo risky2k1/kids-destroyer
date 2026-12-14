@@ -40,7 +40,7 @@ function TagChips({ name, tags }: { name: string; tags: Tag[] }) {
       {tags.map((tag) => (
         <label
           key={tag.id}
-          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-base border-2 border-border bg-secondary-background px-3 text-sm has-checked:bg-main has-checked:text-main-foreground"
+          className="relative inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-base border-2 border-border bg-secondary-background px-3 text-sm has-checked:bg-main has-checked:text-main-foreground"
         >
           <input type="checkbox" name={name} value={tag.id} className="sr-only" />
           <TagIcon tag={tag} className="size-4" />

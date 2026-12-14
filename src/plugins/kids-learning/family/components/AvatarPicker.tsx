@@ -12,7 +12,7 @@ export function AvatarPicker({
     <fieldset className="flex flex-wrap gap-2">
       <legend className="mb-1 text-sm font-bold">Avatar</legend>
       {AVATARS.map((a) => (
-        <label key={a} className="cursor-pointer">
+        <label key={a} className="relative inline-block cursor-pointer">
           <input
             type="radio"
             name="avatar"

@@ -6,6 +6,7 @@ import { z } from 'zod';
 
 import type { ActionState } from '@/core/actions';
 import { requirePermission } from '@/core/auth/session';
+import { PATHS } from '@/core/routes';
 import { createClient } from '@/core/supabase/server';
 import {
   PLACES_PATHS,
@@ -28,7 +29,7 @@ const BUCKET = 'places';
 const uuid = z.uuid();
 
 function refresh() {
-  revalidatePath(PLACES_PATHS.admin, 'layout');
+  revalidatePath(PATHS.admin.root, 'layout');
   revalidatePath(PLACES_PATHS.public);
 }
 

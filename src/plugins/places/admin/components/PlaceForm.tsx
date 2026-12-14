@@ -3,8 +3,10 @@
 import { startTransition, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useActionToast } from '@/core/ui/useActionToast';
 import {
+  PLACE_STATUSES,
   PRICE_LABELS,
   PRICE_LEVELS,
+  STATUS_LABELS,
   OpeningHoursInput,
   TagIcon,
   formatRatingSummary,
@@ -64,7 +66,7 @@ function TagChips({
       {tags.map((tag) => (
         <label
           key={tag.id}
-          className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-base border-2 border-border px-3 text-sm has-checked:bg-main has-checked:text-main-foreground"
+          className="relative inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-base border-2 border-border px-3 text-sm has-checked:bg-main has-checked:text-main-foreground"
         >
           <input
             type="checkbox"
@@ -146,6 +148,27 @@ export function PlaceForm({
 
         <Field label="Tên quán" htmlFor="name">
           <Input id="name" name="name" defaultValue={place?.name} maxLength={100} required />
+        </Field>
+
+        <Field label="Trạng thái">
+          <div className="flex flex-wrap gap-2">
+            {PLACE_STATUSES.map((s) => (
+              <label
+                key={s}
+                className="relative inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-base border-2 border-border bg-secondary-background px-3 text-sm has-checked:bg-main has-checked:font-heading has-checked:text-main-foreground"
+              >
+                <input
+                  type="radio"
+                  name="status"
+                  value={s}
+                  checked={status === s}
+                  onChange={() => setStatus(s)}
+                  className="sr-only"
+                />
+                {STATUS_LABELS[s]}
+              </label>
+            ))}
+          </div>
         </Field>
 
         {place ? (
@@ -298,7 +321,7 @@ export function PlaceForm({
           />
         </Field>
       </div>
-      <PlaceFormAside pending={pending} status={status} onStatus={setStatus} />
+      <PlaceFormAside pending={pending} />
     </form>
   );
 }

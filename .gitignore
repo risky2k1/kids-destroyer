@@ -48,3 +48,5 @@ next-env.d.ts
 
 # design notes and plans: kept local only
 /docs/
+
+/un-related-tassk

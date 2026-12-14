@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 
 import type { ActionState } from '@/core/actions';
+import { PATHS } from '@/core/routes';
 import { createClient } from '@/core/supabase/server';
 import {
   PLACES_PATHS,
@@ -14,7 +15,7 @@ import {
 const WRONG_TAG: ActionState = { ok: false, error: 'Chỉ chọn loại quán, món hoặc vibe có sẵn' };
 
 function refresh() {
-  revalidatePath(PLACES_PATHS.admin, 'layout');
+  revalidatePath(PATHS.admin.root, 'layout');
   revalidatePath(PLACES_PATHS.public);
 }
 

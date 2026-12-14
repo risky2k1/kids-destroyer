@@ -10,9 +10,9 @@ export function AreaShell({
   children: ReactNode;
 }) {
   return (
-    <div className="flex h-dvh flex-col overflow-hidden">
+    <div className="flex h-dvh flex-col overflow-clip">
       <div className="shrink-0">{header}</div>
-      <main className="flex min-h-0 flex-1 flex-col overflow-auto">
+      <main className="relative flex min-h-0 flex-1 flex-col overflow-auto">
         <div className={`mx-auto flex min-h-0 w-full flex-1 flex-col p-3 sm:p-4 ${maxWidth}`}>
           {children}
         </div>

@@ -25,6 +25,17 @@ export async function listTags(): Promise<Tag[]> {
   return fetchTags(await createClient());
 }
 
+/** Count community suggestions awaiting review. */
+export async function countPendingPlaces(): Promise<number> {
+  const sb = await createClient();
+  const { count, error } = await sb
+    .from('plc_places')
+    .select('id', { count: 'exact', head: true })
+    .eq('review_status', 'pending');
+  if (error) throw new Error(error.message);
+  return count ?? 0;
+}
+
 /** Every place with its tags and visits; readable by anyone (RLS). */
 export async function loadPlaces(): Promise<{ places: Place[]; tags: Tag[] }> {
   const sb = await createClient();

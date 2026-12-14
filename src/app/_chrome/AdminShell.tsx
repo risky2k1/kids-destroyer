@@ -12,6 +12,7 @@ export function AdminShell({
   principal,
   roleName,
   disabledIds = [],
+  navBadges = {},
   children,
 }: {
   userName: string;
@@ -20,11 +21,12 @@ export function AdminShell({
   principal: Principal;
   roleName: string;
   disabledIds?: readonly string[];
+  navBadges?: Record<string, number>;
   children: ReactNode;
 }) {
   return (
     <SidebarProvider
-      className={`theme-blue h-dvh overflow-hidden border-2 border-border bg-secondary-background ${hardShadow}`}
+      className={`theme-blue h-dvh overflow-clip border-2 border-border bg-secondary-background ${hardShadow}`}
       style={{ '--sidebar-width': '13.5rem' } as CSSProperties}
     >
       <AdminSidebar
@@ -34,9 +36,10 @@ export function AdminShell({
         principal={principal}
         roleName={roleName}
         disabledIds={disabledIds}
+        badges={navBadges}
       />
-      <SidebarInset className="min-w-0 overflow-hidden">
-        <div className="flex min-h-0 flex-1 flex-col overflow-auto">{children}</div>
+      <SidebarInset className="min-w-0 overflow-clip">
+        <div className="relative flex min-h-0 flex-1 flex-col overflow-auto">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   );

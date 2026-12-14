@@ -9,6 +9,7 @@ import { can, type Principal } from '@/core/acl/access';
 import { isParent, visibleNav, type NavSection } from '@/core/modules';
 import { PATHS } from '@/core/routes';
 import { Avatar, AvatarFallback } from '@/themes/neobrutal/ui/avatar';
+import { Badge } from '@/themes/neobrutal/ui/badge';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -47,6 +48,18 @@ function parentOf(key: string | null, nav: NavSection[]): string | null {
   return null;
 }
 
+function NavCountBadge({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <Badge
+      variant="danger"
+      className="ml-auto px-1.5 py-0 text-[11px] leading-4 font-heading tabular-nums"
+    >
+      {count}
+    </Badge>
+  );
+}
+
 export function AdminSidebar({
   userName,
   siteName,
@@ -54,6 +67,7 @@ export function AdminSidebar({
   principal,
   roleName,
   disabledIds = [],
+  badges = {},
 }: {
   userName: string;
   siteName: string;
@@ -61,6 +75,7 @@ export function AdminSidebar({
   principal: Principal;
   roleName: string;
   disabledIds?: readonly string[];
+  badges?: Record<string, number>;
 }) {
   const nav = visibleNav(adminNav(disabledIds), (p) => can(principal, p));
   const pathname = usePathname();
@@ -111,6 +126,10 @@ export function AdminSidebar({
                   const Icon = item.icon;
                   if (isParent(item)) {
                     const isOpen = Boolean(openParents[item.key]);
+                    const parentBadge = item.children.reduce(
+                      (sum, child) => sum + (badges[child.key] ?? 0),
+                      0,
+                    );
                     return (
                       <SidebarMenuItem key={item.key}>
                         <SidebarMenuButton
@@ -124,9 +143,10 @@ export function AdminSidebar({
                           }
                         >
                           <Icon className={item.iconClass} />
-                          <span>{item.label}</span>
+                          <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                          {!isOpen && <NavCountBadge count={parentBadge} />}
                           <ChevronRight
-                            className={`ml-auto size-3.5 text-foreground/40 ${isOpen ? 'rotate-90' : ''}`}
+                            className={`size-3.5 text-foreground/40 ${isOpen ? 'rotate-90' : ''}`}
                           />
                         </SidebarMenuButton>
                         {isOpen && (
@@ -142,7 +162,8 @@ export function AdminSidebar({
                                     render={<Link href={child.href} />}
                                   >
                                     <ChildIcon className={child.iconClass} />
-                                    <span>{child.label}</span>
+                                    <span className="min-w-0 flex-1 truncate">{child.label}</span>
+                                    <NavCountBadge count={badges[child.key] ?? 0} />
                                   </SidebarMenuSubButton>
                                 </SidebarMenuSubItem>
                               );
@@ -163,7 +184,8 @@ export function AdminSidebar({
                         render={<Link href={item.href} />}
                       >
                         <Icon className={item.iconClass} />
-                        <span>{item.label}</span>
+                        <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                        <NavCountBadge count={badges[item.key] ?? 0} />
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   );

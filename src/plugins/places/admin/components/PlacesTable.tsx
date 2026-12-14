@@ -45,12 +45,14 @@ export function PlacesTable({
   const pendingPlaces = useMemo(() => places.filter((p) => !isApprovedPlace(p)), [places]);
   const activeTab: StatusTab =
     statusTab === 'pending' && pendingPlaces.length === 0 ? 'all' : statusTab;
-  const tabs: { id: StatusTab; label: string }[] = [
+  const tabs: { id: StatusTab; label: string; badge?: number }[] = [
     { id: 'all', label: 'Tất cả' },
     { id: 'visited', label: STATUS_LABELS.visited },
     { id: 'wishlist', label: STATUS_LABELS.wishlist },
   ];
-  if (pendingPlaces.length > 0) tabs.push({ id: 'pending', label: 'Chờ duyệt' });
+  if (pendingPlaces.length > 0) {
+    tabs.push({ id: 'pending', label: 'Chờ duyệt', badge: pendingPlaces.length });
+  }
   const rows = useMemo(() => {
     if (activeTab === 'pending') return pendingPlaces;
     return activeTab === 'all' ? approved : approved.filter((p) => p.status === activeTab);
@@ -69,9 +71,17 @@ export function PlacesTable({
                 role="tab"
                 aria-selected={activeTab === t.id}
                 onClick={() => setStatusTab(t.id)}
-                className="shrink-0 rounded-base border border-border/20 px-2 py-0.5 text-xs whitespace-nowrap aria-selected:border-border aria-selected:bg-main aria-selected:font-heading aria-selected:text-main-foreground"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-base border border-border/20 px-2 py-0.5 text-xs whitespace-nowrap aria-selected:border-border aria-selected:bg-main aria-selected:font-heading aria-selected:text-main-foreground"
               >
-                {t.label}
+                <span>{t.label}</span>
+                {t.badge ? (
+                  <Badge
+                    variant="danger"
+                    className="px-1.5 py-0 text-[11px] leading-4 font-heading tabular-nums"
+                  >
+                    {t.badge}
+                  </Badge>
+                ) : null}
               </button>
             ))}
           </div>
@@ -105,7 +115,9 @@ export function PlacesTable({
             <span className="inline-flex flex-wrap items-center gap-1.5 font-heading">
               <TagIcon tag={primaryCategoryTag(p, tagsById)} fallbackPin className="size-4" />
               {p.name}
-              <Badge variant="neutral">{originLabel(p.origin, p.reviewStatus)}</Badge>
+              <Badge variant={isApprovedPlace(p) ? 'neutral' : 'danger'}>
+                {originLabel(p.origin, p.reviewStatus)}
+              </Badge>
             </span>
           ),
         },
