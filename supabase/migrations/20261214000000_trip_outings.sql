@@ -98,6 +98,11 @@ begin
       start_date = (p_trip ->> 'start_date')::date,
       updated_at = now()
     where id = v_id;
+    -- A public trip is visible to the kind select, but RLS still hides the update
+    -- from anyone without trips.manage. Zero rows is the old "trip not found".
+    if not found then
+      raise exception 'trip not found' using errcode = 'P0002';
+    end if;
   end if;
 
   if v_kind = 'outing' then

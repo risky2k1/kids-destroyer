@@ -280,6 +280,38 @@ describe('RLS: trips', () => {
     expect(error).not.toBeNull();
   });
 
+  it('parent cannot update a public trip with an empty save', async () => {
+    const title = `Public ${run}`;
+    const { data: id, error } = await manager.rpc('trp_save_trip', {
+      p_trip: trip(title),
+      p_stops: [],
+    });
+    expect(error).toBeNull();
+    const { data: before, error: bErr } = await anonClient()
+      .from('trp_trips')
+      .select('title, status, kind, days, start_date')
+      .eq('id', id!)
+      .single();
+    expect(bErr).toBeNull();
+
+    const { data, error: pErr } = await s.parentA.client.rpc('trp_save_trip', {
+      p_id: id!,
+      p_trip: { ...trip(`Hijack ${run}`), status: 'done' },
+      p_stops: [],
+      p_moments: [],
+    });
+    expect(pErr?.message).toContain('trip not found');
+    expect(data).toBeNull();
+
+    const { data: after, error: aErr } = await anonClient()
+      .from('trp_trips')
+      .select('title, status, kind, days, start_date')
+      .eq('id', id!)
+      .single();
+    expect(aErr).toBeNull();
+    expect(after).toEqual(before);
+  });
+
   it('deleting a spot used by a trip fails with 23503', async () => {
     const c = await spot('C');
     const { error } = await manager.rpc('trp_save_trip', {
