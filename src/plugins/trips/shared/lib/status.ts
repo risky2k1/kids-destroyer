@@ -1,5 +1,9 @@
 import type { Trip, TripStatus } from './types';
 
+export function isMapTrip(trip: Trip): boolean {
+  return trip.kind === 'trip';
+}
+
 export const tripProvinceCodes = (trip: Trip): string[] => [
   ...new Set(trip.stops.map((s) => s.spot.provinceCode)),
 ];

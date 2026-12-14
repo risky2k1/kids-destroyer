@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { provinceStatuses, sortTrips, spotsInProvince, tripProvinceCodes } from './status';
+import {
+  isMapTrip,
+  provinceStatuses,
+  sortTrips,
+  spotsInProvince,
+  tripProvinceCodes,
+} from './status';
 import type { Trip, TripStatus } from './types';
 
 const spot = (name: string, provinceCode: string) => ({
@@ -63,6 +69,11 @@ describe('status', () => {
       trip('d-new', 'done', [], '2026-01-01'),
     ]);
     expect(out.map((t) => t.id)).toEqual(['d-new', 'd-old', 'd-null', 'p-new', 'p-old']);
+  });
+  it('isMapTrip is true only for kind trip', () => {
+    const base = trip('a', 'done', []);
+    expect(isMapTrip(base)).toBe(true);
+    expect(isMapTrip({ ...base, kind: 'outing' })).toBe(false);
   });
   it('lists distinct spot names in a province', () => {
     const ts = [

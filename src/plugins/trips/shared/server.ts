@@ -2,7 +2,7 @@ import 'server-only';
 import { z } from 'zod';
 
 import { createClient } from '@/core/supabase/server';
-import { sortTrips } from './lib/status';
+import { isMapTrip, sortTrips } from './lib/status';
 import {
   SPOT_COLUMNS,
   TRIP_SELECT,
@@ -48,6 +48,13 @@ export async function listTrips(): Promise<Trip[]> {
   const { data, error } = await sb.from('trp_trips').select(TRIP_SELECT);
   if (error) throw new Error(error.message);
   return sortTrips((data as unknown as TripRow[]).map(toTrip));
+}
+
+export async function listMapTrips(): Promise<Trip[]> {
+  const sb = await createClient();
+  const { data, error } = await sb.from('trp_trips').select(TRIP_SELECT).eq('kind', 'trip');
+  if (error) throw new Error(error.message);
+  return sortTrips((data as unknown as TripRow[]).map(toTrip)).filter(isMapTrip);
 }
 
 export async function getTrip(id: string): Promise<Trip | null> {
