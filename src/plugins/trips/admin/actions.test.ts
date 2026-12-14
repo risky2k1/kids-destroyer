@@ -187,6 +187,25 @@ describe('foreign-key (23503) messages', () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 
+  it('saveTrip: refuses an outing without saving it', async () => {
+    const rpc = vi.fn();
+    vi.mocked(createClient).mockResolvedValue({ rpc } as unknown as Awaited<
+      ReturnType<typeof createClient>
+    >);
+    const fd = form({
+      kind: 'outing',
+      title: 'Đi ăn',
+      status: 'planned',
+      startDate: '2026-12-13',
+      moments: '[]',
+    });
+    expect(await saveTrip({ ok: true }, fd)).toEqual({
+      ok: false,
+      error: 'Dữ liệu không hợp lệ',
+    });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
   it('saveTrip: a stop whose spot is gone', async () => {
     const fd = form({ kind: 'trip', title: 'T', status: 'planned', days: '2', stops: '[]' });
     expect(await saveTrip({ ok: true }, fd)).toEqual({

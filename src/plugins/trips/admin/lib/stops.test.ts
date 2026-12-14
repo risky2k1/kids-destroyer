@@ -52,11 +52,14 @@ describe('initialStops + serializeStops', () => {
 
   it('round-trips through the trip schema unchanged', () => {
     const fd = new FormData();
+    fd.set('kind', 'trip');
     fd.set('title', 'T');
     fd.set('status', 'planned');
     fd.set('days', '1');
     fd.set('stops', serializeStops(initialStops(trip)));
-    expect(tripInput.parse(tripFormValues(fd)).stops).toEqual([
+    const parsed = tripInput.parse(tripFormValues(fd));
+    if (parsed.kind !== 'trip') throw new Error('expected trip');
+    expect(parsed.stops).toEqual([
       { spotId: id(1), activity: 'ăn' },
       { spotId: id(2), activity: null },
     ]);

@@ -171,6 +171,21 @@ describe('schema', () => {
     fd.set('moments', '[]');
     expect(tripInput.parse(tripFormValues(fd))).toMatchObject({ kind: 'outing', moments: [] });
   });
+  it('outing placeId is a uuid or null', () => {
+    const base = {
+      kind: 'outing',
+      title: 't',
+      status: 'planned',
+      note: '',
+      startDate: '2026-12-13',
+    };
+    const moments = (placeId: string) => JSON.stringify([{ at: '09:00', label: 'ăn', placeId }]);
+    const bad = tripInput.safeParse({ ...base, moments: moments('not-a-uuid') });
+    expect(!bad.success && bad.error.issues[0].message).toBe('Quán không hợp lệ');
+    expect(tripInput.parse({ ...base, moments: moments(id) })).toMatchObject({
+      moments: [{ at: '09:00', label: 'ăn', placeId: id }],
+    });
+  });
   it('outing turns an empty placeId into null', () => {
     const r = tripInput.parse({
       kind: 'outing',

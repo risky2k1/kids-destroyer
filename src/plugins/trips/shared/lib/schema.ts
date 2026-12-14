@@ -60,7 +60,7 @@ const momentsSchema = z.preprocess(
           asPlain,
           z.string().trim().min(1, 'Nhập việc làm').max(200, 'Việc làm tối đa 200 ký tự'),
         ),
-        placeId: optional(z.string()),
+        placeId: optional(z.uuid('Quán không hợp lệ')),
       }),
       {
         error: (iss) =>

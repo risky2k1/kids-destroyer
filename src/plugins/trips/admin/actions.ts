@@ -41,6 +41,7 @@ export async function saveTrip(_: ActionState, fd: FormData): Promise<ActionStat
   await requirePermission(PERMISSION);
   const parsed = tripInput.safeParse(tripFormValues(fd));
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
+  if (parsed.data.kind !== 'trip') return { ok: false, error: 'Dữ liệu không hợp lệ' };
   const t = parsed.data;
   const rawId = fd.get('id');
   const existingId = typeof rawId === 'string' && rawId !== '' ? rawId : null;
