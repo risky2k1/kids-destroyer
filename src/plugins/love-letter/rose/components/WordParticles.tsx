@@ -3,7 +3,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { buildAtlas } from '../lib/atlas';
+import { buildAtlas } from '@/plugins/love-letter/shared';
 import { REGION_CODE, type ParticleSeed } from '../lib/particles';
 import { wordFragmentShader, wordVertexShader } from '../shaders/word';
 

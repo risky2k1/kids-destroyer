@@ -1,5 +1,6 @@
 // keep in sync with lib/rose.ts, lib/bloom.ts and lib/formation.ts
 
+import { EASE_GLSL, QUAT_GLSL } from '@/plugins/love-letter/shared';
 import { DELAY_STAGGER, LAYER_STAGGER } from '../lib/bloom';
 import { formationDefines } from '../lib/formation';
 import { LAYER_COUNTS, STEM_LENGTH, STEM_RADIUS, shapeDefines } from '../lib/rose';
@@ -41,12 +42,7 @@ varying vec3 vColor;
 varying float vViewDist;
 varying float vNearFade;
 varying float vShimmer;
-
-float easeInOut(float t) {
-  float x = clamp(t, 0.0, 1.0);
-  return x * x * x * (x * (x * 6.0 - 15.0) + 10.0);
-}
-
+${EASE_GLSL}
 float particleOpen(float globalOpen, float layer, float delay, float layerCount) {
   float denom = max(layerCount - 1.0, 1.0);
   float innerness = 1.0 - clamp(layer / denom, 0.0, 1.0);
@@ -100,40 +96,7 @@ vec3 ambientPosition(vec3 anchor, vec4 part, float phase, float time) {
 
   return vec3(cos(theta) * r, y, sin(theta) * r);
 }
-
-vec4 basisToQuat(vec3 xAxis, vec3 yAxis, vec3 zAxis) {
-  float m00 = xAxis.x; float m10 = xAxis.y; float m20 = xAxis.z;
-  float m01 = yAxis.x; float m11 = yAxis.y; float m21 = yAxis.z;
-  float m02 = zAxis.x; float m12 = zAxis.y; float m22 = zAxis.z;
-
-  float trace = m00 + m11 + m22;
-  vec4 q;
-  if (trace > 0.0) {
-    float s = sqrt(trace + 1.0) * 2.0;
-    q = vec4((m21 - m12) / s, (m02 - m20) / s, (m10 - m01) / s, 0.25 * s);
-  } else if (m00 > m11 && m00 > m22) {
-    float s = sqrt(1.0 + m00 - m11 - m22) * 2.0;
-    q = vec4(0.25 * s, (m01 + m10) / s, (m02 + m20) / s, (m21 - m12) / s);
-  } else if (m11 > m22) {
-    float s = sqrt(1.0 + m11 - m00 - m22) * 2.0;
-    q = vec4((m01 + m10) / s, 0.25 * s, (m12 + m21) / s, (m02 - m20) / s);
-  } else {
-    float s = sqrt(1.0 + m22 - m00 - m11) * 2.0;
-    q = vec4((m02 + m20) / s, (m12 + m21) / s, 0.25 * s, (m10 - m01) / s);
-  }
-  return normalize(q);
-}
-
-vec4 nlerpQuat(vec4 a, vec4 b, float t) {
-  float signVal = dot(a, b) < 0.0 ? -1.0 : 1.0;
-  return normalize(mix(a, b * signVal, t));
-}
-
-vec3 rotateByQuat(vec4 q, vec3 v) {
-  vec3 t = 2.0 * cross(q.xyz, v);
-  return v + q.w * t + cross(q.xyz, t);
-}
-
+${QUAT_GLSL}
 vec3 stemCenter(float t) {
   float cx = sin(t * 2.4) * SHAPE_STEM_CURVE_X * t;
   float cz = (cos(t * 1.8) - 1.0) * SHAPE_STEM_CURVE_Z * t;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import data from '../data/LanguageData.json';
+import { LANGUAGE_DATA as data } from '@/plugins/love-letter/shared';
 import { ambientPosition } from './formation';
 import {
   PARTICLE_COUNT,

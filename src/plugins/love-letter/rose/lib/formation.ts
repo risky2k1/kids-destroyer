@@ -1,9 +1,9 @@
 // keep in sync with shaders/word.ts
 
+import { basisToQuat, nlerpQuat, type Quat, type Vec3 } from '@/plugins/love-letter/shared';
 import { easeInOut } from './bloom';
-import type { Vec3 } from './rose';
 
-export type Quat = [number, number, number, number];
+export { basisToQuat, nlerpQuat, type Quat };
 
 export const FORMATION: Record<string, number> = {
   SWIRL_RAD: 3.4,
@@ -89,63 +89,4 @@ export function ambientPosition(
   const y = anchor[1] + Math.cos(time * freqY + phase * 1.37) * (amp * 1.4);
 
   return [Math.cos(theta) * r, y, Math.sin(theta) * r];
-}
-
-export function basisToQuat(xAxis: Vec3, yAxis: Vec3, zAxis: Vec3): Quat {
-  // Columns are xAxis, yAxis, zAxis => m[row][col]
-  const m00 = xAxis[0];
-  const m10 = xAxis[1];
-  const m20 = xAxis[2];
-  const m01 = yAxis[0];
-  const m11 = yAxis[1];
-  const m21 = yAxis[2];
-  const m02 = zAxis[0];
-  const m12 = zAxis[1];
-  const m22 = zAxis[2];
-
-  const trace = m00 + m11 + m22;
-  let qx: number;
-  let qy: number;
-  let qz: number;
-  let qw: number;
-
-  if (trace > 0.0) {
-    const s = Math.sqrt(trace + 1.0) * 2.0;
-    qw = 0.25 * s;
-    qx = (m21 - m12) / s;
-    qy = (m02 - m20) / s;
-    qz = (m10 - m01) / s;
-  } else if (m00 > m11 && m00 > m22) {
-    const s = Math.sqrt(1.0 + m00 - m11 - m22) * 2.0;
-    qw = (m21 - m12) / s;
-    qx = 0.25 * s;
-    qy = (m01 + m10) / s;
-    qz = (m02 + m20) / s;
-  } else if (m11 > m22) {
-    const s = Math.sqrt(1.0 + m11 - m00 - m22) * 2.0;
-    qw = (m02 - m20) / s;
-    qx = (m01 + m10) / s;
-    qy = 0.25 * s;
-    qz = (m12 + m21) / s;
-  } else {
-    const s = Math.sqrt(1.0 + m22 - m00 - m11) * 2.0;
-    qw = (m10 - m01) / s;
-    qx = (m02 + m20) / s;
-    qy = (m12 + m21) / s;
-    qz = 0.25 * s;
-  }
-
-  const len = Math.hypot(qx, qy, qz, qw);
-  return [qx / len, qy / len, qz / len, qw / len];
-}
-
-export function nlerpQuat(a: Quat, b: Quat, t: number): Quat {
-  const dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
-  const sign = dot < 0.0 ? -1.0 : 1.0;
-  const x = mix(a[0], b[0] * sign, t);
-  const y = mix(a[1], b[1] * sign, t);
-  const z = mix(a[2], b[2] * sign, t);
-  const w = mix(a[3], b[3] * sign, t);
-  const len = Math.hypot(x, y, z, w);
-  return [x / len, y / len, z / len, w / len];
 }

@@ -1,5 +1,9 @@
 // keep in sync with shaders/word.ts
 
+import { easeInOut } from '@/plugins/love-letter/shared';
+
+export { easeInOut };
+
 export const BLOOM_DURATION = 6;
 export const AUTO_BLOOM_DELAY = 1.5;
 export const FORM_DURATION = 5.5;
@@ -44,11 +48,6 @@ export function stepForm(
     return Math.min(target, current + delta);
   }
   return Math.max(target, current - delta);
-}
-
-export function easeInOut(t: number): number {
-  const x = clamp(t, 0, 1);
-  return x * x * x * (x * (x * 6 - 15) + 10);
 }
 
 export function particleOpen(

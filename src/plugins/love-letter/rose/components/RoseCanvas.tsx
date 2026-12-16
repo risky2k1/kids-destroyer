@@ -3,8 +3,8 @@
 import { OrbitControls } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { LANGUAGE_DATA, hasWebGL, prefersReducedMotion } from '@/plugins/love-letter/shared';
 import { Button } from '@/themes/neobrutal/ui/button';
-import rawData from '../data/LanguageData.json';
 import {
   createTimeline,
   stepTimeline,
@@ -12,10 +12,8 @@ import {
   triggerReplay,
   type TimelineState,
 } from '../lib/bloom';
-import { PARTICLE_COUNT, generateParticles, type LanguageEntry } from '../lib/particles';
+import { PARTICLE_COUNT, generateParticles } from '../lib/particles';
 import { WordParticles } from './WordParticles';
-
-const LANGUAGE_DATA: LanguageEntry[] = rawData;
 
 interface DevFrozenQuery {
   form: number;
@@ -38,24 +36,6 @@ function readDevFrozenQuery(): DevFrozenQuery | null {
     form: Math.max(0, Math.min(1, parsedForm)),
     open: Math.max(0, Math.min(1, parsedOpen)),
   };
-}
-
-function prefersReducedMotion(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
-function hasWebGL(): boolean {
-  if (typeof document === 'undefined') return false;
-  try {
-    const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
-    if (!gl) return false;
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 interface TimelineDriverProps {
