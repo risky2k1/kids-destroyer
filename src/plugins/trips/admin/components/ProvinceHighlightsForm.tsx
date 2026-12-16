@@ -2,8 +2,8 @@
 
 import { useActionToast } from '@/core/ui/useActionToast';
 import type { Province } from '@/plugins/trips/shared';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { Textarea } from '@/themes/neobrutal/ui/textarea';
+import { Button } from '@/core/kit/ui/button';
+import { Textarea } from '@/core/kit/ui/textarea';
 import { saveProvinceHighlights } from '../actions';
 
 export function ProvinceHighlightsForm({ province }: { province: Province }) {

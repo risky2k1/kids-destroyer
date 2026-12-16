@@ -5,7 +5,7 @@ import { X } from 'lucide-react';
 
 import * as React from 'react';
 
-import { cn } from '@/themes/neobrutal/lib/utils';
+import { cn } from '@/core/kit/lib/utils';
 
 function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;

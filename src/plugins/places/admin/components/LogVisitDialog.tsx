@@ -3,8 +3,8 @@
 import { startTransition, useState, type FormEvent } from 'react';
 import { useActionToast } from '@/core/ui/useActionToast';
 import { toVietnamDatetimeLocal } from '@/plugins/places/shared';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { DateTimePicker } from '@/themes/neobrutal/ui/date-time-picker';
+import { Button } from '@/core/kit/ui/button';
+import { DateTimePicker } from '@/core/kit/ui/date-time-picker';
 import {
   Dialog,
   DialogContent,
@@ -12,9 +12,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/themes/neobrutal/ui/dialog';
-import { Label } from '@/themes/neobrutal/ui/label';
-import { Textarea } from '@/themes/neobrutal/ui/textarea';
+} from '@/core/kit/ui/dialog';
+import { Label } from '@/core/kit/ui/label';
+import { Textarea } from '@/core/kit/ui/textarea';
 import { addVisit } from '../actions';
 import { StarInput } from './StarInput';
 

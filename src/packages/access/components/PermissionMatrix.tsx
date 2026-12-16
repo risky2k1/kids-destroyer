@@ -1,7 +1,7 @@
 'use client';
 
 import { useActionToast } from '@/core/ui/useActionToast';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 import { saveRolePermissions } from '../actions';
 import type { PermissionGroup } from '../types';
 

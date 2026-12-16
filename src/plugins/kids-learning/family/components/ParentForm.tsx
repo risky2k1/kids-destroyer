@@ -2,9 +2,9 @@
 
 import { useEffect } from 'react';
 import { useActionToast } from '@/core/ui/useActionToast';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { Input } from '@/themes/neobrutal/ui/input';
-import { Label } from '@/themes/neobrutal/ui/label';
+import { Button } from '@/core/kit/ui/button';
+import { Input } from '@/core/kit/ui/input';
+import { Label } from '@/core/kit/ui/label';
 import { createParent, updateParent } from '../actions';
 
 export type ParentRow = { id: string; display_name: string; email: string };

@@ -7,7 +7,7 @@ import {
   parseDifficulty,
 } from '@/plugins/kids-learning/question-bank';
 import { getPlugin } from '@/plugins/kids-learning/question-types';
-import { Badge } from '@/themes/neobrutal/ui/badge';
+import { Badge } from '@/core/kit/ui/badge';
 
 export type PreviewableQuestion = {
   type: string;

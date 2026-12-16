@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 import { uploadVoice } from './actions';
 import type { VoiceContent, VoiceResponse } from './schema';
 

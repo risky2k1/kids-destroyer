@@ -21,8 +21,8 @@ import {
   t,
 } from '@/plugins/sword-x-staff/studio';
 import { PageHeader } from '@/core/ui/PageHeader';
-import { buttonVariants } from '@/themes/neobrutal/ui/button';
-import { cn } from '@/themes/neobrutal/lib/utils';
+import { buttonVariants } from '@/core/kit/ui/button';
+import { cn } from '@/core/kit/lib/utils';
 
 const NAV: { tab: StudioTab; label: string }[] = [
   { tab: 'overview', label: 'nav.overview' },

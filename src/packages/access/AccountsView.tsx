@@ -1,7 +1,7 @@
 import { UserCog } from 'lucide-react';
 import { getCurrentUser } from '@/core/auth/session';
 import { PageHeader } from '@/core/ui/PageHeader';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 import { AccountsTable } from './components/AccountsTable';
 import { CreateAccountDialog } from './components/CreateAccountDialog';
 import { listAccounts } from './queries';

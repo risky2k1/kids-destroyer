@@ -9,9 +9,9 @@ import {
   difficultyTone,
   parseDifficulty,
 } from '@/plugins/kids-learning/question-bank';
-import { Badge } from '@/themes/neobrutal/ui/badge';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { toast } from '@/themes/neobrutal/ui/toast';
+import { Badge } from '@/core/kit/ui/badge';
+import { Button } from '@/core/kit/ui/button';
+import { toast } from '@/core/kit/ui/toast';
 import { previewDraftQuizAction, saveQuiz, swapQuestionAction } from '../actions';
 import type { Area } from '../lib/area';
 import { move } from '../lib/order';

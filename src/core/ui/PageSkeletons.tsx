@@ -1,4 +1,4 @@
-import { Skeleton } from '@/themes/neobrutal/ui/skeleton';
+import { Skeleton } from '@/core/kit/ui/skeleton';
 
 export function AdminHeaderSkeleton({ actions = 1 }: { actions?: number }) {
   return (

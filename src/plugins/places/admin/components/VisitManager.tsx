@@ -11,18 +11,13 @@ import {
   type Place,
   type PlaceVisit,
 } from '@/plugins/places/shared';
-import { Badge } from '@/themes/neobrutal/ui/badge';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { Card, CardContent } from '@/themes/neobrutal/ui/card';
-import { DateTimePicker } from '@/themes/neobrutal/ui/date-time-picker';
-import { Label } from '@/themes/neobrutal/ui/label';
-import { Textarea } from '@/themes/neobrutal/ui/textarea';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/themes/neobrutal/ui/tooltip';
+import { Badge } from '@/core/kit/ui/badge';
+import { Button } from '@/core/kit/ui/button';
+import { Card, CardContent } from '@/core/kit/ui/card';
+import { DateTimePicker } from '@/core/kit/ui/date-time-picker';
+import { Label } from '@/core/kit/ui/label';
+import { Textarea } from '@/core/kit/ui/textarea';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/core/kit/ui/tooltip';
 import { addVisit, deleteVisit, updateVisit } from '../actions';
 import { StarInput } from './StarInput';
 

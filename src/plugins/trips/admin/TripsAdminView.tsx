@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Route } from 'lucide-react';
 import { PageHeader } from '@/core/ui/PageHeader';
 import { TRIPS_PATHS, type Province, type Trip } from '@/plugins/trips/shared';
-import { buttonVariants } from '@/themes/neobrutal/ui/button';
+import { buttonVariants } from '@/core/kit/ui/button';
 import { TripsTable } from './components/TripsTable';
 
 export function TripsAdminView({ trips, provinces }: { trips: Trip[]; provinces: Province[] }) {

@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { Principal } from '@/core/acl/access';
-import { SidebarInset, SidebarProvider } from '@/themes/neobrutal/ui/sidebar';
+import { SidebarInset, SidebarProvider } from '@/core/kit/ui/sidebar';
 import { AdminSidebar } from './AdminSidebar';
 
 const hardShadow = 'shadow-[2px_2px_0_0_var(--color-border)]';

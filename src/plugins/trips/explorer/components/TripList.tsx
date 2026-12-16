@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Badge } from '@/themes/neobrutal/ui/badge';
+import { Badge } from '@/core/kit/ui/badge';
 import {
   TRIPS_PATHS,
   daysLabel,

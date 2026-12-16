@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { createClient } from '@/core/supabase/browser';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 import { questionImageUrl } from '../lib/image';
 
 const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];

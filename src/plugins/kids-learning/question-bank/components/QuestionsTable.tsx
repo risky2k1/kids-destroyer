@@ -14,17 +14,10 @@ import {
   Text,
 } from 'lucide-react';
 import { PATHS } from '@/core/routes';
-import { Badge } from '@/themes/neobrutal/ui/badge';
-import { Button, buttonVariants } from '@/themes/neobrutal/ui/button';
-import { Checkbox } from '@/themes/neobrutal/ui/checkbox';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/themes/neobrutal/ui/table';
+import { Badge } from '@/core/kit/ui/badge';
+import { Button, buttonVariants } from '@/core/kit/ui/button';
+import { Checkbox } from '@/core/kit/ui/checkbox';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/core/kit/ui/table';
 import { difficultyLabel, difficultyTone } from '../lib/difficulty';
 import { buildQuestionFilterQuery, type QuestionPageFilter } from '../lib/filters';
 import type { QuestionSummary } from '../lib/questionRow';

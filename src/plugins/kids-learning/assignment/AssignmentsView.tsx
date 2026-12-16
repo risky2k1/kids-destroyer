@@ -1,7 +1,7 @@
 import { Send } from 'lucide-react';
 import { PageHeader } from '@/core/ui/PageHeader';
 import { listCatalog } from '@/plugins/kids-learning/catalog';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 import { AssignDialog } from './components/AssignDialog';
 import { AssignmentsTable } from './components/AssignmentsTable';
 import { listAssignableKids, listAssignments } from './queries';

@@ -4,15 +4,10 @@ import { ArrowDown, ArrowUp } from 'lucide-react';
 import { ConfirmDelete } from '@/core/ui/ConfirmDelete';
 import { useActionToast } from '@/core/ui/useActionToast';
 import { TAG_KIND_LABELS, type Tag, type TagKind } from '@/plugins/places/shared';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/themes/neobrutal/ui/card';
-import { Input } from '@/themes/neobrutal/ui/input';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/themes/neobrutal/ui/tooltip';
+import { Button } from '@/core/kit/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/core/kit/ui/card';
+import { Input } from '@/core/kit/ui/input';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/core/kit/ui/tooltip';
 import { deleteTag, moveTag, saveTag } from '../actions';
 import { IconPicker } from './IconPicker';
 import { useRunAction } from './useRunAction';

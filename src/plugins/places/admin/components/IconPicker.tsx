@@ -3,13 +3,8 @@
 import { useState } from 'react';
 import { Ban, Smile } from 'lucide-react';
 import { PLACE_ICONS, TagIcon } from '@/plugins/places/shared';
-import { Popover, PopoverContent, PopoverTrigger } from '@/themes/neobrutal/ui/popover';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/themes/neobrutal/ui/tooltip';
+import { Popover, PopoverContent, PopoverTrigger } from '@/core/kit/ui/popover';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/core/kit/ui/tooltip';
 
 type Props = {
   defaultIcon?: string | null;

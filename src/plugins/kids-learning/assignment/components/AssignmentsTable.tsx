@@ -3,7 +3,7 @@
 import { Award, Calendar, ClipboardList, Clock, User } from 'lucide-react';
 import { PATHS } from '@/core/routes';
 import { RecordTable } from '@/core/ui/RecordTable';
-import { Badge } from '@/themes/neobrutal/ui/badge';
+import { Badge } from '@/core/kit/ui/badge';
 import { isOverdue, STATUS_LABELS, statusTone } from '../lib/status';
 import type { AssignmentSummary } from '../queries';
 

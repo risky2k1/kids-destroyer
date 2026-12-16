@@ -4,7 +4,7 @@ import { Hash, KeyRound, Shield, ShieldCheck, Users } from 'lucide-react';
 import { PATHS } from '@/core/routes';
 import { ConfirmDelete } from '@/core/ui/ConfirmDelete';
 import { RecordTable } from '@/core/ui/RecordTable';
-import { Badge } from '@/themes/neobrutal/ui/badge';
+import { Badge } from '@/core/kit/ui/badge';
 import { deleteRole } from '../actions';
 import type { RoleSummary } from '../queries';
 import { CreateRoleDialog } from './CreateRoleDialog';

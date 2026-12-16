@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Filter, Search, X } from 'lucide-react';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { Input } from '@/themes/neobrutal/ui/input';
-import { NativeSelect } from '@/themes/neobrutal/ui/native-select';
+import { Button } from '@/core/kit/ui/button';
+import { Input } from '@/core/kit/ui/input';
+import { NativeSelect } from '@/core/kit/ui/native-select';
 import { DIFFICULTIES, type Difficulty } from '../lib/difficulty';
 import { buildQuestionFilterQuery, type QuestionOriginFilter } from '../lib/filters';
 

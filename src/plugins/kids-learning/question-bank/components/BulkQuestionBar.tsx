@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Trash2, X } from 'lucide-react';
 import { initialActionState } from '@/core/actions';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 import {
   Dialog,
   DialogClose,
@@ -14,9 +14,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/themes/neobrutal/ui/dialog';
-import { NativeSelect } from '@/themes/neobrutal/ui/native-select';
-import { toast } from '@/themes/neobrutal/ui/toast';
+} from '@/core/kit/ui/dialog';
+import { NativeSelect } from '@/core/kit/ui/native-select';
+import { toast } from '@/core/kit/ui/toast';
 import { bulkUpdateQuestionsAction } from '../actions';
 import { summarizeBulkResult } from '../lib/bulk';
 import { DIFFICULTIES, type Difficulty } from '../lib/difficulty';

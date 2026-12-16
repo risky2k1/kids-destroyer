@@ -8,8 +8,8 @@ import {
   patchAddCompanion,
   useSave,
 } from '@/plugins/sword-x-staff/studio';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { Input } from '@/themes/neobrutal/ui/input';
+import { Button } from '@/core/kit/ui/button';
+import { Input } from '@/core/kit/ui/input';
 
 export function UnopenedCompanions({ studio }: { studio: Studio }) {
   const { run } = useSave();

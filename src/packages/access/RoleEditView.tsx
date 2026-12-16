@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { KeyRound } from 'lucide-react';
 import { PATHS } from '@/core/routes';
 import { PageHeader } from '@/core/ui/PageHeader';
-import { Badge } from '@/themes/neobrutal/ui/badge';
+import { Badge } from '@/core/kit/ui/badge';
 import { PermissionMatrix } from './components/PermissionMatrix';
 import { RoleRenameForm } from './components/RoleRenameForm';
 import { getRole } from './queries';

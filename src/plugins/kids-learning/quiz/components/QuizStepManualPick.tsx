@@ -8,9 +8,9 @@ import {
   type QuestionPreviewData,
   type QuestionSummary,
 } from '@/plugins/kids-learning/question-bank';
-import { Badge } from '@/themes/neobrutal/ui/badge';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { Checkbox } from '@/themes/neobrutal/ui/checkbox';
+import { Badge } from '@/core/kit/ui/badge';
+import { Button } from '@/core/kit/ui/button';
+import { Checkbox } from '@/core/kit/ui/checkbox';
 import { getQuestionPreviewAction, searchBankQuestionsAction } from '../actions';
 import type { Area } from '../lib/area';
 import type { WizardItem } from '../lib/wizard';

@@ -14,7 +14,7 @@ Skill này là bản Next.js của chuẩn FE feature-based, áp dụng riêng c
 ```
 src/
 ├─ app/                  # CHỈ chứa route Next.js: page/layout/route/loading/error
-│  ├─ (site)/            # site công khai: trang chủ, /di-dau, /chuyen-di, /rose...
+│  ├─ (site)/            # site công khai; (themed)/ có khung của theme, còn lại chiếm trọn màn hình
 │  ├─ (auth)/login/      # file mỏng: lấy dữ liệu, gọi View của package
 │  ├─ admin/             # quản trị; khung riêng ở admin/_chrome/
 │  ├─ parent/  kid/      # khu có đăng nhập của kids-learning
@@ -25,6 +25,8 @@ src/
 │  ├─ supabase/          # server.ts, browser.ts, admin.ts (server-only), database.types.ts
 │  ├─ auth/  acl/        # phiên, role, guard, phiên trẻ
 │  ├─ modules/           # ModuleManifest, NAV_GROUPS, buildNav, activeKey
+│  ├─ kit/               # bộ UI shadcn neobrutalism dùng chung: ui/ lib/ hooks/
+│  ├─ themes/            # hợp đồng ThemeManifest, LayoutProps, HomeProps
 │  ├─ routes.ts          # PATHS: nguồn duy nhất cho mọi URL
 │  └─ actions.ts         # ActionState dùng chung cho server action
 ├─ packages/             # hạ tầng DÙNG CHUNG cho mọi site (settings, sau này access, branding...)
@@ -44,7 +46,8 @@ src/
 │     ├─ assignment/ catalog/ dashboard/ family/ question-bank/ quiz/   # module chuẩn
 │     └─ question-types/ # điểm mở rộng của question-bank: index.ts (types + registry),
 │                        # server.ts (enabledMap), <type>/ = Editor/Player/Review + grade.ts
-├─ themes/neobrutal/     # ui/ (bộ UI dùng chung), site/ (màn hình site công khai, chỉ nhận props), lib/. Không chứa nghiệp vụ.
+├─ themes/               # giao diện site công khai. index.ts chọn theme đang dùng
+│  └─ notebooks/         # theme.ts, Layout, Home, art, theme.css. Chỉ nhận dữ liệu qua props
 └─ test/                 # helper test dùng chung (db.ts, ...)
 supabase/                # config.toml, migrations/*.sql, seed.sql
 scripts/                 # script tooling (.mjs)
@@ -55,11 +58,11 @@ Không đặt ở gốc repo: tài liệu PoC, demo, dữ liệu cá nhân. `/sp
 ## 2. Quy tắc phụ thuộc (ESLint ép buộc)
 
 ```
-app ──► core, themes, packages/*(index), packages/registry, plugins/registry, plugins/<p>/<module>(index)
-plugins/<p>/<module> ──► core, themes, packages/*(index), plugins/<p>/<module khác>(index)
-packages/<a> ──► core, themes, packages/<b>(index); KHÔNG import plugins
-core ──► themes (chỉ khi thật cần); KHÔNG import packages/plugins/app
-themes ──► chỉ thư viện ngoài
+app ──► core, themes(index), packages/*(index), packages/registry, plugins/registry, plugins/<p>/<module>(index)
+plugins/<p>/<module> ──► core, packages/*(index), plugins/<p>/<module khác>(index)
+packages/<a> ──► core, packages/<b>(index); KHÔNG import plugins
+core ──► KHÔNG import packages/plugins/themes/app
+themes/<t> ──► core, plugins/<p>/<module>(index); KHÔNG import app/packages
 ```
 
 - `app/(site)` không import `@/app/admin/*` hay `@/plugins/<p>/admin`; `app/admin` không import `@/app/(site)/*`.
@@ -94,7 +97,7 @@ Luôn dùng `@/` (→ `src/`). Import tương đối chỉ dùng bên trong cùn
 
 ## 6. Plugin
 
-- Plugin tính năng = thư mục trong `src/plugins/` có `manifest.ts`, đăng ký trong `src/plugins/registry.ts`. Sidebar admin được sinh từ `[...PLUGINS, ...PACKAGES]` (`src/app/admin/_chrome/adminNav.ts`), không hard-code menu. Dự án muốn lên trang chủ thì khai báo `showcase` trong manifest; hình bìa (nếu có) ở `src/app/(site)/_home/covers.tsx`.
+- Plugin tính năng = thư mục trong `src/plugins/` có `manifest.ts`, đăng ký trong `src/plugins/registry.ts`. Sidebar admin được sinh từ `[...PLUGINS, ...PACKAGES]` (`src/app/admin/_chrome/adminNav.ts`), không hard-code menu. Dự án muốn lên trang chủ thì khai báo `showcase` trong manifest; hình bìa (nếu có) ở `art.tsx` của theme.
 - **Quy ước cho plugin mới** (mẫu: `sword-x-staff`):
   - bảng DB có tiền tố riêng (`sxs_…`), RLS kèm `has_permission('<khoá>')`;
   - path do plugin sở hữu (`<plugin>/<lõi>/lib/paths.ts`), không đưa vào `core/routes.ts`;
@@ -145,7 +148,7 @@ Luôn dùng `@/` (→ `src/`). Import tương đối chỉ dùng bên trong cùn
 2. Nếu cần bảng mới: viết migration có RLS, test trong `*.db.test.ts`, chạy `pnpm db:types`.
 3. Thêm path vào `PATHS`, tạo route mỏng trong `src/app/...` dưới đúng layout có guard.
 4. Server action: guard → zod → DB → `revalidatePath`.
-5. Dùng component từ `@/themes/neobrutal/ui`, không hard-code màu.
+5. Dùng component từ `@/core/kit/ui`, không hard-code màu.
 6. Test cho `lib/`. `pnpm lint && pnpm typecheck && pnpm test` phải xanh.
 
 ## 12. Anti-pattern

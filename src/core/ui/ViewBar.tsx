@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { ArrowUpDown, ChevronDown, Filter, LayoutGrid, SlidersHorizontal } from 'lucide-react';
-import { Popover, PopoverContent, PopoverTrigger } from '@/themes/neobrutal/ui/popover';
+import { Popover, PopoverContent, PopoverTrigger } from '@/core/kit/ui/popover';
 
 export type ViewBarControl = {
   active?: boolean;

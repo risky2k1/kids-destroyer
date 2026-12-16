@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { KeyRound } from 'lucide-react';
 import { useActionToast } from '@/core/ui/useActionToast';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 import {
   Dialog,
   DialogClose,
@@ -11,9 +11,9 @@ import {
   DialogFooter,
   DialogTitle,
   DialogTrigger,
-} from '@/themes/neobrutal/ui/dialog';
-import { Input } from '@/themes/neobrutal/ui/input';
-import { Label } from '@/themes/neobrutal/ui/label';
+} from '@/core/kit/ui/dialog';
+import { Input } from '@/core/kit/ui/input';
+import { Label } from '@/core/kit/ui/label';
 import { resetPassword } from '../actions';
 
 function ResetPasswordForm({ userId, onDone }: { userId: string; onDone?: () => void }) {

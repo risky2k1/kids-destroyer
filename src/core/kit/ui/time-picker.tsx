@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Clock } from 'lucide-react';
 
-import { cn } from '@/themes/neobrutal/lib/utils';
+import { cn } from '@/core/kit/lib/utils';
 import { Button } from './button';
 import { Popover, PopoverContent, PopoverTrigger } from './popover';
 

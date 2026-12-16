@@ -6,9 +6,9 @@ import { initialActionState, type ActionState } from '@/core/actions';
 import { ConfirmDelete } from '@/core/ui/ConfirmDelete';
 import { RecordTable } from '@/core/ui/RecordTable';
 import { useActionToast } from '@/core/ui/useActionToast';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { Input } from '@/themes/neobrutal/ui/input';
-import { toast } from '@/themes/neobrutal/ui/toast';
+import { Button } from '@/core/kit/ui/button';
+import { Input } from '@/core/kit/ui/input';
+import { toast } from '@/core/kit/ui/toast';
 import { changedRows, type Draft } from '../lib/drafts';
 
 type Item = { id: string; name: string; sort: number };

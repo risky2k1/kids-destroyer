@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { PATHS } from '@/core/routes';
 import { getPlugin } from '@/plugins/kids-learning/question-types';
-import { Badge, type Tone } from '@/themes/neobrutal/ui/badge';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Badge, type Tone } from '@/core/kit/ui/badge';
+import { Button } from '@/core/kit/ui/button';
 import type { KidQuestion } from '../kidQueries';
 
 export function KidResult({

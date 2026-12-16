@@ -5,16 +5,16 @@ import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react';
 import { ConfirmDelete } from '@/core/ui/ConfirmDelete';
 import type { Province, Spot } from '@/plugins/trips/shared';
 import { VnMap } from '@/plugins/trips/shared/map';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/themes/neobrutal/ui/dialog';
-import { Input } from '@/themes/neobrutal/ui/input';
-import { Label } from '@/themes/neobrutal/ui/label';
+} from '@/core/kit/ui/dialog';
+import { Input } from '@/core/kit/ui/input';
+import { Label } from '@/core/kit/ui/label';
 import { deleteSpot } from '../actions';
 import { addStop, moveStop, removeStop, serializeStops, type DraftStop } from '../lib/stops';
 import { matchesQuery } from '../lib/search';

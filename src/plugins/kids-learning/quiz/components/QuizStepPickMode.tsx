@@ -1,8 +1,8 @@
 'use client';
 
 import { ListChecks, Sparkles } from 'lucide-react';
-import { Badge } from '@/themes/neobrutal/ui/badge';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Badge } from '@/core/kit/ui/badge';
+import { Button } from '@/core/kit/ui/button';
 
 /** Step 2 choice screen between auto-pick rules and manual bank search. */
 export function QuizStepPickMode({

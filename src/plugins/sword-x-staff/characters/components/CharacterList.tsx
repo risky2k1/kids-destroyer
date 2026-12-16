@@ -11,8 +11,8 @@ import {
   SXS_PATHS,
   t,
 } from '@/plugins/sword-x-staff/studio';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { NativeSelect } from '@/themes/neobrutal/ui/native-select';
+import { Button } from '@/core/kit/ui/button';
+import { NativeSelect } from '@/core/kit/ui/native-select';
 
 export function CharacterList({
   characters,

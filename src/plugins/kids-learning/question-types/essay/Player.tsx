@@ -1,6 +1,6 @@
 'use client';
 
-import { Textarea } from '@/themes/neobrutal/ui/textarea';
+import { Textarea } from '@/core/kit/ui/textarea';
 import type { EssayContent, EssayResponse } from './schema';
 
 function countWords(str: string): number {

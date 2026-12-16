@@ -5,7 +5,7 @@ import { Hash, Puzzle, Text, ToggleLeft } from 'lucide-react';
 import type { ActionState } from '@/core/actions';
 import { RecordTable } from '@/core/ui/RecordTable';
 import { useActionToast } from '@/core/ui/useActionToast';
-import { Checkbox } from '@/themes/neobrutal/ui/checkbox';
+import { Checkbox } from '@/core/kit/ui/checkbox';
 import { setPluginEnabled } from '../actions';
 
 type Row = { id: string; name: string; description: string; count: number; enabled: boolean };

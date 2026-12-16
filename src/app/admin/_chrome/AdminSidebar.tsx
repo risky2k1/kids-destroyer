@@ -8,14 +8,14 @@ import { signOut } from '@/app/(auth)/login/actions';
 import { can, type Principal } from '@/core/acl/access';
 import { isParent, visibleNav, type NavSection } from '@/core/modules';
 import { PATHS } from '@/core/routes';
-import { Avatar, AvatarFallback } from '@/themes/neobrutal/ui/avatar';
-import { Badge } from '@/themes/neobrutal/ui/badge';
+import { Avatar, AvatarFallback } from '@/core/kit/ui/avatar';
+import { Badge } from '@/core/kit/ui/badge';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/themes/neobrutal/ui/dropdown-menu';
+} from '@/core/kit/ui/dropdown-menu';
 import {
   Sidebar,
   SidebarContent,
@@ -31,7 +31,7 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
   SidebarTrigger,
-} from '@/themes/neobrutal/ui/sidebar';
+} from '@/core/kit/ui/sidebar';
 import { activeNav, adminNav } from './adminNav';
 import { BrandMark } from '@/app/_chrome/BrandMark';
 

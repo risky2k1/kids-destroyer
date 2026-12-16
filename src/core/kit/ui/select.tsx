@@ -5,7 +5,7 @@ import { Check, ChevronDown, ChevronUp } from 'lucide-react';
 
 import * as React from 'react';
 
-import { cn } from '@/themes/neobrutal/lib/utils';
+import { cn } from '@/core/kit/lib/utils';
 
 const Select = SelectPrimitive.Root;
 

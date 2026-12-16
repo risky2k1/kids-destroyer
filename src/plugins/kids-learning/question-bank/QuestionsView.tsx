@@ -4,7 +4,7 @@ import { listCatalog } from '@/plugins/kids-learning/catalog';
 import { PATHS } from '@/core/routes';
 import { PageHeader } from '@/core/ui/PageHeader';
 import { getPlugin, PLUGIN_IDS } from '@/plugins/kids-learning/question-types';
-import { buttonVariants } from '@/themes/neobrutal/ui/button';
+import { buttonVariants } from '@/core/kit/ui/button';
 import { QuestionFilters } from './components/QuestionFilters';
 import { QuestionsTable } from './components/QuestionsTable';
 import type { QuestionPageFilter } from './lib/filters';

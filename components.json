@@ -11,11 +11,11 @@
     "prefix": ""
   },
   "aliases": {
-    "components": "@/themes/neobrutal",
-    "utils": "@/themes/neobrutal/lib/utils",
-    "ui": "@/themes/neobrutal/ui",
-    "lib": "@/themes/neobrutal/lib",
-    "hooks": "@/themes/neobrutal/hooks"
+    "components": "@/core/kit",
+    "utils": "@/core/kit/lib/utils",
+    "ui": "@/core/kit/ui",
+    "lib": "@/core/kit/lib",
+    "hooks": "@/core/kit/hooks"
   },
   "iconLibrary": "lucide"
 }

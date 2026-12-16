@@ -17,9 +17,9 @@ import {
   SaveNote,
   useSave,
 } from '@/plugins/sword-x-staff/studio';
-import { Card, CardContent, CardHeader, CardTitle } from '@/themes/neobrutal/ui/card';
-import { Input } from '@/themes/neobrutal/ui/input';
-import { NativeSelect } from '@/themes/neobrutal/ui/native-select';
+import { Card, CardContent, CardHeader, CardTitle } from '@/core/kit/ui/card';
+import { Input } from '@/core/kit/ui/input';
+import { NativeSelect } from '@/core/kit/ui/native-select';
 
 export function OverviewView({ studio }: { studio: Studio }) {
   const { run, status } = useSave();

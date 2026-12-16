@@ -10,7 +10,7 @@ import {
   AttachmentGroup,
   AttachmentMedia,
   AttachmentTitle,
-} from '@/themes/neobrutal/ui/attachment';
+} from '@/core/kit/ui/attachment';
 import { formatFileSize } from '../lib/files';
 import type { UploadQueueItem } from '../lib/uploadClient';
 

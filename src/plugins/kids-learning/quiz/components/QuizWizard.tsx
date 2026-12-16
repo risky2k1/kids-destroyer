@@ -5,7 +5,7 @@ import { ClipboardList } from 'lucide-react';
 import { PageHeader } from '@/core/ui/PageHeader';
 import { useActionToast } from '@/core/ui/useActionToast';
 import type { AssignableKid } from '@/plugins/kids-learning/assignment/client';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 import { duplicateQuiz } from '../actions';
 import { areaPaths, type Area } from '../lib/area';
 import { appendUniqueItems, type WizardItem } from '../lib/wizard';

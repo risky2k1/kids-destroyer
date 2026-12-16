@@ -12,7 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/themes/neobrutal/ui/dialog';
+} from '@/core/kit/ui/dialog';
 import { loadQuizPreview } from '../previewAction';
 import { QuestionPreviewBody, type PreviewableQuestion } from './QuestionPreviewBody';
 

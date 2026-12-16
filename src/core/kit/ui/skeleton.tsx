@@ -1,4 +1,4 @@
-import { cn } from '@/themes/neobrutal/lib/utils';
+import { cn } from '@/core/kit/lib/utils';
 
 function Skeleton({ className, ...props }: React.ComponentProps<'div'>) {
   return (

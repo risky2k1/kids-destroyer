@@ -5,7 +5,7 @@ import { Check } from 'lucide-react';
 
 import * as React from 'react';
 
-import { cn } from '@/themes/neobrutal/lib/utils';
+import { cn } from '@/core/kit/lib/utils';
 
 function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxPrimitive.Root>) {
   return (

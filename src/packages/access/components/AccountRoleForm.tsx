@@ -1,8 +1,8 @@
 'use client';
 
 import { useActionToast } from '@/core/ui/useActionToast';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { NativeSelect } from '@/themes/neobrutal/ui/native-select';
+import { Button } from '@/core/kit/ui/button';
+import { NativeSelect } from '@/core/kit/ui/native-select';
 import { setAccountRole } from '../actions';
 import type { RoleSummary } from '../queries';
 

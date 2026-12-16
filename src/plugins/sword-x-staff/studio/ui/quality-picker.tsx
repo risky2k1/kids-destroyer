@@ -1,7 +1,7 @@
 'use client';
 
 import { QUALITIES, QUALITY_CLASS } from '../lib/options';
-import { cn } from '@/themes/neobrutal/lib/utils';
+import { cn } from '@/core/kit/lib/utils';
 
 const STARS = [1, 2, 3, 4, 5];
 

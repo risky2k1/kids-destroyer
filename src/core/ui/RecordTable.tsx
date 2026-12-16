@@ -3,18 +3,18 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowDown, ArrowUp, type LucideIcon } from 'lucide-react';
-import { Badge } from '@/themes/neobrutal/ui/badge';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { Checkbox } from '@/themes/neobrutal/ui/checkbox';
-import { Input } from '@/themes/neobrutal/ui/input';
-import { Label } from '@/themes/neobrutal/ui/label';
+import { Badge } from '@/core/kit/ui/badge';
+import { Button } from '@/core/kit/ui/button';
+import { Checkbox } from '@/core/kit/ui/checkbox';
+import { Input } from '@/core/kit/ui/input';
+import { Label } from '@/core/kit/ui/label';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/themes/neobrutal/ui/select';
+} from '@/core/kit/ui/select';
 import {
   Table,
   TableBody,
@@ -23,7 +23,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/themes/neobrutal/ui/table';
+} from '@/core/kit/ui/table';
 import { ViewBar } from './ViewBar';
 import {
   applyRecordTableView,

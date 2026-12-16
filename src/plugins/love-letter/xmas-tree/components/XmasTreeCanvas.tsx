@@ -4,7 +4,7 @@ import { OrbitControls } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { LANGUAGE_DATA, hasWebGL, prefersReducedMotion } from '@/plugins/love-letter/shared';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 import { generateTreeParticles } from '../lib/particles';
 import {
   createTimeline,

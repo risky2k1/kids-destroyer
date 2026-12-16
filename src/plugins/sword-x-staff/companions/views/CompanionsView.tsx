@@ -15,8 +15,8 @@ import {
 } from '@/plugins/sword-x-staff/studio';
 import { FantomonBoard } from '../components/FantomonBoard';
 import { UnopenedCompanions } from '../components/UnopenedCompanions';
-import { Card, CardContent, CardHeader, CardTitle } from '@/themes/neobrutal/ui/card';
-import { Input } from '@/themes/neobrutal/ui/input';
+import { Card, CardContent, CardHeader, CardTitle } from '@/core/kit/ui/card';
+import { Input } from '@/core/kit/ui/input';
 
 const HOME: {
   key: string;

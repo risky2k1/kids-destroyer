@@ -1,7 +1,7 @@
 'use client';
 
-import { Input } from '@/themes/neobrutal/ui/input';
-import { Label } from '@/themes/neobrutal/ui/label';
+import { Input } from '@/core/kit/ui/input';
+import { Label } from '@/core/kit/ui/label';
 import { parseDecimal } from './parseDecimal';
 import type { NumberAnswer, NumberContent } from './schema';
 

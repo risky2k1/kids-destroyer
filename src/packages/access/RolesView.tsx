@@ -1,6 +1,6 @@
 import { KeyRound } from 'lucide-react';
 import { PageHeader } from '@/core/ui/PageHeader';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 import { CreateRoleDialog } from './components/CreateRoleDialog';
 import { RolesTable } from './components/RolesTable';
 import { listRoles } from './queries';

@@ -29,26 +29,30 @@ const eslintConfig = defineConfig([
     files: ['src/core/**/*.{ts,tsx}'],
     rules: restrict(
       ban(
-        ['@/app/*', '@/packages/*', '@/plugins/*'],
-        'core không được biết đến app/packages/plugins',
+        ['@/app/*', '@/packages/*', '@/plugins/*', '@/themes/*'],
+        'core không được biết đến app/packages/plugins/themes',
       ),
     ),
   },
   {
     files: ['src/themes/**/*.{ts,tsx}'],
     rules: restrict(
-      ban(['@/app/*', '@/core/*', '@/packages/*', '@/plugins/*'], 'themes chỉ chứa UI trình bày'),
+      ban(['@/app/*', '@/packages/*'], 'theme chỉ nhận dữ liệu qua props'),
+      ban(
+        ['@/plugins/*/admin', '@/plugins/*/*/*'],
+        'Theme import module trong plugin qua index: @/plugins/<plugin>/<module>',
+      ),
     ),
   },
   {
     // Registry sidebar skeleton uses Math.random for bar width. Do not edit the generated file.
-    files: ['src/themes/neobrutal/ui/sidebar.tsx'],
+    files: ['src/core/kit/ui/sidebar.tsx'],
     rules: { 'react-hooks/purity': 'off' },
   },
   {
     files: ['src/packages/**/*.{ts,tsx}'],
     rules: restrict(
-      ban(['@/app/*'], 'packages không import app'),
+      ban(['@/app/*', '@/themes/*'], 'packages không import app/themes'),
       ban(
         ['@/packages/*/*', '!@/packages/*/server', '!@/packages/*/client'],
         'Import module qua public index: @/packages/<name>',
@@ -59,7 +63,7 @@ const eslintConfig = defineConfig([
   {
     files: ['src/plugins/**/*.{ts,tsx}'],
     rules: restrict(
-      ban(['@/app/*'], 'plugins không import app'),
+      ban(['@/app/*', '@/themes/*'], 'plugins không import app/themes'),
       ban(
         ['@/packages/*/*', '!@/packages/*/server', '!@/packages/*/client'],
         'Import module qua public index: @/packages/<name>',

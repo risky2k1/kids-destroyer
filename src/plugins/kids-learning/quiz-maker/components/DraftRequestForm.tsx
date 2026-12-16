@@ -1,13 +1,13 @@
 'use client';
 
 import { useActionState, useState } from 'react';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { Checkbox } from '@/themes/neobrutal/ui/checkbox';
-import { Input } from '@/themes/neobrutal/ui/input';
-import { Label } from '@/themes/neobrutal/ui/label';
-import { MultiSelect } from '@/themes/neobrutal/ui/multi-select';
-import { NativeSelect } from '@/themes/neobrutal/ui/native-select';
-import { Textarea } from '@/themes/neobrutal/ui/textarea';
+import { Button } from '@/core/kit/ui/button';
+import { Checkbox } from '@/core/kit/ui/checkbox';
+import { Input } from '@/core/kit/ui/input';
+import { Label } from '@/core/kit/ui/label';
+import { MultiSelect } from '@/core/kit/ui/multi-select';
+import { NativeSelect } from '@/core/kit/ui/native-select';
+import { Textarea } from '@/core/kit/ui/textarea';
 import { generateQuizDraft, type DraftState } from '../actions';
 import { DraftEditor } from './DraftEditor';
 

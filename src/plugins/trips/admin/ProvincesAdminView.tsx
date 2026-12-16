@@ -1,7 +1,7 @@
 import { MapPinned } from 'lucide-react';
 import { PageHeader } from '@/core/ui/PageHeader';
 import { TRIPS_PATHS, type Province } from '@/plugins/trips/shared';
-import { Card, CardContent, CardHeader, CardTitle } from '@/themes/neobrutal/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/core/kit/ui/card';
 import { ProvinceHighlightsForm } from './components/ProvinceHighlightsForm';
 
 export function ProvincesAdminView({ provinces }: { provinces: Province[] }) {

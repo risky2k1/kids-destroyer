@@ -82,7 +82,11 @@ export function isFiltered(f: Filters): boolean {
     f.mode !== 'all' ||
     f.timeSlot !== 'any' ||
     f.minRating !== null ||
-    f.categoryIds.length + f.dishIds.length + f.vibeIds.length + f.areaIds.length + f.prices.length >
-    0
+    f.categoryIds.length +
+      f.dishIds.length +
+      f.vibeIds.length +
+      f.areaIds.length +
+      f.prices.length >
+      0
   );
 }

@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { House, Pencil } from 'lucide-react';
 import { PATHS } from '@/core/routes';
 import { PageHeader } from '@/core/ui/PageHeader';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 import { NewKidDialog, ParentDialog } from './components/FamilyDialogs';
 import { FamilyNameForm } from './components/FamilyNameForm';
 import { KidForm } from './components/KidForm';

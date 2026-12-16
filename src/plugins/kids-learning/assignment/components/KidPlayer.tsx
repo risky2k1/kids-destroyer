@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { initialActionState } from '@/core/actions';
 import { SpeakButton } from '@/core/ui/SpeakButton';
 import { getPlugin } from '@/plugins/kids-learning/question-types';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 import { submitRound, skipRetry } from '../kidActions';
 import type { KidQuestion } from '../kidQueries';
 

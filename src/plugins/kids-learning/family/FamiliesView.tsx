@@ -1,6 +1,6 @@
 import { Users } from 'lucide-react';
 import { PageHeader } from '@/core/ui/PageHeader';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 import { CreateFamilyDialog } from './components/CreateFamilyDialog';
 import { FamiliesTable } from './components/FamiliesTable';
 import { listFamilies } from './queries';

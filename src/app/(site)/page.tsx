@@ -13,7 +13,7 @@ import { shareTitle } from '@/packages/seo';
 import { getSettings } from '@/packages/settings';
 import { PLUGINS } from '@/plugins/registry';
 import { HomeScreen } from '@/themes/neobrutal/site/HomeScreen';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 import { COVERS } from './_home/covers';
 
 export default async function Home() {

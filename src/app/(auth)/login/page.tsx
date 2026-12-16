@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { BrandMark } from '@/app/_chrome/BrandMark';
 import { getCurrentUser, homeFor } from '@/core/auth/session';
 import { getSettings } from '@/packages/settings';
-import { Card, CardContent, CardHeader, CardTitle } from '@/themes/neobrutal/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/core/kit/ui/card';
 import { LoginForm } from './LoginForm';
 
 export default async function LoginPage() {

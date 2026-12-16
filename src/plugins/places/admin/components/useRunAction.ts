@@ -2,7 +2,7 @@
 
 import { useTransition } from 'react';
 import type { ActionState } from '@/core/actions';
-import { toast } from '@/themes/neobrutal/ui/toast';
+import { toast } from '@/core/kit/ui/toast';
 
 /** Run a non-form server action in a transition and toast its result. */
 export function useRunAction() {

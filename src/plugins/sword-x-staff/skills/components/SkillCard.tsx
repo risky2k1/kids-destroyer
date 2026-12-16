@@ -12,7 +12,7 @@ import {
   useSave,
 } from '@/plugins/sword-x-staff/studio';
 import type { SkillCardModel } from '../lib/mergeSkills';
-import { cn } from '@/themes/neobrutal/lib/utils';
+import { cn } from '@/core/kit/lib/utils';
 
 export function SkillCard({ skill, studio }: { skill: SkillCardModel; studio: Studio }) {
   const { run } = useSave();

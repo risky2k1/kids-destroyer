@@ -1,5 +1,5 @@
 import { BackLink } from '@/core/ui/BackLink';
-import { Badge } from '@/themes/neobrutal/ui/badge';
+import { Badge } from '@/core/kit/ui/badge';
 import { TRIPS_PATHS, daysLabel, type Province, type Trip } from '@/plugins/trips/shared';
 import { VnMap } from '@/plugins/trips/shared/map';
 import { formatViDate } from './lib/explorer';

@@ -1,18 +1,18 @@
 'use client';
 
 import { useState, useTransition, type FormEvent } from 'react';
-import { Badge } from '@/themes/neobrutal/ui/badge';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Badge } from '@/core/kit/ui/badge';
+import { Button } from '@/core/kit/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/themes/neobrutal/ui/dialog';
-import { Input } from '@/themes/neobrutal/ui/input';
-import { Label } from '@/themes/neobrutal/ui/label';
-import { toast } from '@/themes/neobrutal/ui/toast';
+} from '@/core/kit/ui/dialog';
+import { Input } from '@/core/kit/ui/input';
+import { Label } from '@/core/kit/ui/label';
+import { toast } from '@/core/kit/ui/toast';
 import { createFolderAction, renameFolderAction } from '../actions';
 import type { MediaFolder, MediaVisibility } from '../lib/types';
 

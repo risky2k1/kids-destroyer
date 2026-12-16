@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 
 export function PlaceFormAside({ pending }: { pending: boolean }) {
   return (

@@ -12,9 +12,9 @@ import {
 
 import * as React from 'react';
 
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 
-import { cn } from '@/themes/neobrutal/lib/utils';
+import { cn } from '@/core/kit/lib/utils';
 
 const toast = ToastPrimitive.createToastManager();
 

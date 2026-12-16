@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { DIFFICULTIES } from '@/plugins/kids-learning/question-bank';
-import { Badge } from '@/themes/neobrutal/ui/badge';
-import { Input } from '@/themes/neobrutal/ui/input';
-import { NativeSelect } from '@/themes/neobrutal/ui/native-select';
+import { Badge } from '@/core/kit/ui/badge';
+import { Input } from '@/core/kit/ui/input';
+import { NativeSelect } from '@/core/kit/ui/native-select';
 import type { Area } from '../lib/area';
 
 type Option = { id: string; name: string };

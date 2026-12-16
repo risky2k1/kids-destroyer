@@ -5,7 +5,7 @@ import { Check, ChevronRight, Circle } from 'lucide-react';
 
 import * as React from 'react';
 
-import { cn } from '@/themes/neobrutal/lib/utils';
+import { cn } from '@/core/kit/lib/utils';
 
 // Base UI's GroupLabel must live inside a Group or RadioGroup. Track that so a
 // standalone label (like Radix allowed) still renders instead of throwing.

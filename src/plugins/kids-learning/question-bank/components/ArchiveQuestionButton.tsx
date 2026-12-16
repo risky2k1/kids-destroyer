@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 import {
   Dialog,
   DialogClose,
@@ -10,7 +10,7 @@ import {
   DialogFooter,
   DialogTitle,
   DialogTrigger,
-} from '@/themes/neobrutal/ui/dialog';
+} from '@/core/kit/ui/dialog';
 import { useActionToast } from '@/core/ui/useActionToast';
 import { archiveQuestion } from '../actions';
 

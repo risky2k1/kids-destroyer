@@ -22,11 +22,11 @@ import {
   AttachmentGroup,
   AttachmentMedia,
   AttachmentTitle,
-} from '@/themes/neobrutal/ui/attachment';
-import { Badge } from '@/themes/neobrutal/ui/badge';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { Input } from '@/themes/neobrutal/ui/input';
-import { toast } from '@/themes/neobrutal/ui/toast';
+} from '@/core/kit/ui/attachment';
+import { Badge } from '@/core/kit/ui/badge';
+import { Button } from '@/core/kit/ui/button';
+import { Input } from '@/core/kit/ui/input';
+import { toast } from '@/core/kit/ui/toast';
 import { deleteFolderAction } from '../actions';
 import { useMediaUpload } from '../hooks/useMediaUpload';
 import { MEDIA_ACCEPT_ATTR, formatFileSize, isImageMime } from '../lib/files';

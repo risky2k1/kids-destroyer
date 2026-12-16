@@ -1,9 +1,9 @@
 'use client';
 
 import { ArrowDown, ArrowUp } from 'lucide-react';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { Input } from '@/themes/neobrutal/ui/input';
-import { Label } from '@/themes/neobrutal/ui/label';
+import { Button } from '@/core/kit/ui/button';
+import { Input } from '@/core/kit/ui/input';
+import { Label } from '@/core/kit/ui/label';
 import { SortableList } from './components/SortableList';
 import { moveTo } from './lib/reorder';
 import { scramble } from './lib/scramble';

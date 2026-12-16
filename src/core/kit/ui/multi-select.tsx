@@ -3,7 +3,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { ChevronsUpDown, Search, X } from 'lucide-react';
 
-import { cn } from '@/themes/neobrutal/lib/utils';
+import { cn } from '@/core/kit/lib/utils';
 import { Badge } from './badge';
 import { Button } from './button';
 import { Checkbox } from './checkbox';

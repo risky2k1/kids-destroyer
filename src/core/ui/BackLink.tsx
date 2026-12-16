@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 
 export function BackLink({ href, label }: { href: string; label: string }) {
   return (

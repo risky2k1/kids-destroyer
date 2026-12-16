@@ -10,10 +10,10 @@ import {
   type TripKind,
   type TripStatus,
 } from '@/plugins/trips/shared';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { Input } from '@/themes/neobrutal/ui/input';
-import { Label } from '@/themes/neobrutal/ui/label';
-import { Textarea } from '@/themes/neobrutal/ui/textarea';
+import { Button } from '@/core/kit/ui/button';
+import { Input } from '@/core/kit/ui/input';
+import { Label } from '@/core/kit/ui/label';
+import { Textarea } from '@/core/kit/ui/textarea';
 import { saveTrip } from '../actions';
 import { initialMoments } from '../lib/moments';
 import { initialStops, serializeStops } from '../lib/stops';

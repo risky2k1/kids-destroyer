@@ -1,6 +1,6 @@
 'use client';
 
-import { NativeSelect } from '@/themes/neobrutal/ui/native-select';
+import { NativeSelect } from '@/core/kit/ui/native-select';
 import type { MatchContent, MatchResponse } from './schema';
 
 export function Player({

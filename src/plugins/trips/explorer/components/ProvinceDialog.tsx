@@ -1,8 +1,8 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { Dialog, DialogContent, DialogTitle } from '@/themes/neobrutal/ui/dialog';
-import { Sheet, SheetContent, SheetTitle } from '@/themes/neobrutal/ui/sheet';
+import { Dialog, DialogContent, DialogTitle } from '@/core/kit/ui/dialog';
+import { Sheet, SheetContent, SheetTitle } from '@/core/kit/ui/sheet';
 import type { Province, Trip } from '@/plugins/trips/shared';
 import { tripsInProvince } from '../lib/explorer';
 import { ProvinceCard } from './ProvinceCard';

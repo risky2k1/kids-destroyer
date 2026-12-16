@@ -13,9 +13,9 @@ import {
   type LegacySkill,
 } from '@/plugins/sword-x-staff/studio';
 import { buildPrompt } from '../lib/buildPrompt';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/themes/neobrutal/ui/card';
-import { Textarea } from '@/themes/neobrutal/ui/textarea';
+import { Button } from '@/core/kit/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/core/kit/ui/card';
+import { Textarea } from '@/core/kit/ui/textarea';
 
 function catalogOf(studio: Studio): LegacySkill[] {
   return studio.catalog.map((skill) => ({

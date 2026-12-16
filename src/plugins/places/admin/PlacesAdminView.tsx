@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ExternalLink, MapPin } from 'lucide-react';
 import { PageHeader } from '@/core/ui/PageHeader';
 import { PLACES_PATHS, nowMinutesInVietnam, type Place, type Tag } from '@/plugins/places/shared';
-import { buttonVariants } from '@/themes/neobrutal/ui/button';
+import { buttonVariants } from '@/core/kit/ui/button';
 import { PlacesTable } from './components/PlacesTable';
 
 const hardShadow = 'shadow-[2px_2px_0_0_var(--color-border)]';

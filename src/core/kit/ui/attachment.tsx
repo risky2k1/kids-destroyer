@@ -6,7 +6,7 @@ import { useRender } from '@base-ui/react/use-render';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { ImageOff } from 'lucide-react';
 
-import { cn } from '@/themes/neobrutal/lib/utils';
+import { cn } from '@/core/kit/lib/utils';
 import { Button } from './button';
 
 const attachmentGroupVariants = cva('flex', {

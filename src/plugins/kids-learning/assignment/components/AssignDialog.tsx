@@ -4,20 +4,20 @@ import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { Eye, Search } from 'lucide-react';
 import { useActionToast } from '@/core/ui/useActionToast';
 import { QuizPreview } from '@/plugins/kids-learning/quiz';
-import { Badge } from '@/themes/neobrutal/ui/badge';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { DateTimePicker } from '@/themes/neobrutal/ui/date-time-picker';
+import { Badge } from '@/core/kit/ui/badge';
+import { Button } from '@/core/kit/ui/button';
+import { DateTimePicker } from '@/core/kit/ui/date-time-picker';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/themes/neobrutal/ui/dialog';
-import { Input } from '@/themes/neobrutal/ui/input';
-import { Label } from '@/themes/neobrutal/ui/label';
-import { MultiSelect } from '@/themes/neobrutal/ui/multi-select';
-import { NativeSelect } from '@/themes/neobrutal/ui/native-select';
+} from '@/core/kit/ui/dialog';
+import { Input } from '@/core/kit/ui/input';
+import { Label } from '@/core/kit/ui/label';
+import { MultiSelect } from '@/core/kit/ui/multi-select';
+import { NativeSelect } from '@/core/kit/ui/native-select';
 import { assign } from '../actions';
 import { searchAssignableQuizzesAction } from '../dialogActions';
 import { gradeIdsForKids, gradeMismatches, nextGradeFilter } from '../lib/kidFirst';
@@ -117,10 +117,7 @@ export function AssignDialog({ trigger, kids, subjects, grades, preset }: Props)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
-  const autoGradeIds = useMemo(
-    () => gradeIdsForKids(kids, selectedKidIds),
-    [kids, selectedKidIds],
-  );
+  const autoGradeIds = useMemo(() => gradeIdsForKids(kids, selectedKidIds), [kids, selectedKidIds]);
 
   function handleKidsChange(nextIds: string[]) {
     setSelectedKidIds(nextIds);
@@ -229,9 +226,7 @@ export function AssignDialog({ trigger, kids, subjects, grades, preset }: Props)
   const presetSubjectName = preset
     ? subjects.find((s) => s.id === preset.subjectId)?.name
     : undefined;
-  const presetGradeName = preset
-    ? grades.find((g) => g.id === preset.gradeId)?.name
-    : undefined;
+  const presetGradeName = preset ? grades.find((g) => g.id === preset.gradeId)?.name : undefined;
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -443,8 +438,8 @@ export function AssignDialog({ trigger, kids, subjects, grades, preset }: Props)
 
             {mismatches.length > 0 ? (
               <p className="shrink-0 rounded-base border border-warning-line bg-warning-tint px-3 py-1.5 text-xs text-warning-ink">
-                Lưu ý:{' '}
-                {mismatches.map((m) => `${m.kidName} (${m.kidGrade})`).join(', ')} khác lớp với đề.
+                Lưu ý: {mismatches.map((m) => `${m.kidName} (${m.kidGrade})`).join(', ')} khác lớp
+                với đề.
               </p>
             ) : null}
           </div>

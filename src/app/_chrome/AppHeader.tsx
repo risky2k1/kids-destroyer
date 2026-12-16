@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { signOut } from '@/app/(auth)/login/actions';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 import { BrandMark } from './BrandMark';
 
 type NavItem = { href: string; label: string };

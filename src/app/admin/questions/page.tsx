@@ -6,7 +6,7 @@ import { PageHeader } from '@/core/ui/PageHeader';
 import { TableSkeleton } from '@/core/ui/PageSkeletons';
 import { parseQuestionFilter } from '@/plugins/kids-learning/question-bank';
 import { QuestionsView } from '@/plugins/kids-learning/question-bank/server';
-import { buttonVariants } from '@/themes/neobrutal/ui/button';
+import { buttonVariants } from '@/core/kit/ui/button';
 
 const hardShadow = 'shadow-[2px_2px_0_0_var(--color-border)]';
 

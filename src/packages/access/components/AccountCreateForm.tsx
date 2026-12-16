@@ -2,10 +2,10 @@
 
 import { useEffect, useRef } from 'react';
 import { useActionToast } from '@/core/ui/useActionToast';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { Input } from '@/themes/neobrutal/ui/input';
-import { Label } from '@/themes/neobrutal/ui/label';
-import { NativeSelect } from '@/themes/neobrutal/ui/native-select';
+import { Button } from '@/core/kit/ui/button';
+import { Input } from '@/core/kit/ui/input';
+import { Label } from '@/core/kit/ui/label';
+import { NativeSelect } from '@/core/kit/ui/native-select';
 import { createAccount } from '../actions';
 import type { RoleSummary } from '../queries';
 

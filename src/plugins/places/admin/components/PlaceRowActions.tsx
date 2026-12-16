@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useActionToast } from '@/core/ui/useActionToast';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 import {
   Dialog,
   DialogClose,
@@ -10,7 +10,7 @@ import {
   DialogFooter,
   DialogTitle,
   DialogTrigger,
-} from '@/themes/neobrutal/ui/dialog';
+} from '@/core/kit/ui/dialog';
 import { approvePlace, deletePlace } from '../actions';
 import { LogVisitDialog } from './LogVisitDialog';
 

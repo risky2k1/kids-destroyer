@@ -6,7 +6,7 @@ import {
   type Place,
   type Tag,
 } from '@/plugins/places/shared';
-import { Badge } from '@/themes/neobrutal/ui/badge';
+import { Badge } from '@/core/kit/ui/badge';
 
 /** Badges for status/rating, area, price, and opening hours. */
 export function PlaceMeta({ place, tagsById }: { place: Place; tagsById: Map<string, Tag> }) {

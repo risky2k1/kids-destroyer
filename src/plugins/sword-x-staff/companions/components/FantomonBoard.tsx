@@ -9,7 +9,7 @@ import {
   useSave,
 } from '@/plugins/sword-x-staff/studio';
 import { FantomonCardView } from './FantomonCard';
-import { Card, CardContent, CardHeader, CardTitle } from '@/themes/neobrutal/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/core/kit/ui/card';
 
 const SLOTS = [
   { slot: 1, label: 'Main' },

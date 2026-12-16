@@ -2,25 +2,25 @@
 
 import { useState, useTransition, type FormEvent } from 'react';
 import { Copy, ExternalLink, FileText, Trash2 } from 'lucide-react';
-import { Badge } from '@/themes/neobrutal/ui/badge';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Badge } from '@/core/kit/ui/badge';
+import { Button } from '@/core/kit/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/themes/neobrutal/ui/dialog';
-import { Input } from '@/themes/neobrutal/ui/input';
-import { Label } from '@/themes/neobrutal/ui/label';
+} from '@/core/kit/ui/dialog';
+import { Input } from '@/core/kit/ui/input';
+import { Label } from '@/core/kit/ui/label';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/themes/neobrutal/ui/select';
-import { toast } from '@/themes/neobrutal/ui/toast';
+} from '@/core/kit/ui/select';
+import { toast } from '@/core/kit/ui/toast';
 import {
   createPrivateReadUrlAction,
   deleteMediaFileAction,

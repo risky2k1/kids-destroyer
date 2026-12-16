@@ -5,7 +5,7 @@ import { CalendarDays, Clock, ListOrdered, MapPin, Tag, Text } from 'lucide-reac
 import { ConfirmDelete } from '@/core/ui/ConfirmDelete';
 import { Chips, RecordTable } from '@/core/ui/RecordTable';
 import { TRIPS_PATHS, daysLabel, tripProvinceCodes, type Trip } from '@/plugins/trips/shared';
-import { Badge } from '@/themes/neobrutal/ui/badge';
+import { Badge } from '@/core/kit/ui/badge';
 import { deleteTrip } from '../actions';
 
 const statusLabel = (t: Trip) => (t.status === 'done' ? 'Đã đi' : 'Dự định');

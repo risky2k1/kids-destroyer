@@ -19,8 +19,8 @@ import {
   type PlaceStatus,
   type Tag,
 } from '@/plugins/places/shared';
-import { Badge } from '@/themes/neobrutal/ui/badge';
-import { Checkbox } from '@/themes/neobrutal/ui/checkbox';
+import { Badge } from '@/core/kit/ui/badge';
+import { Checkbox } from '@/core/kit/ui/checkbox';
 import { PlaceRowActions } from './PlaceRowActions';
 
 type StatusTab = 'all' | PlaceStatus | 'pending';

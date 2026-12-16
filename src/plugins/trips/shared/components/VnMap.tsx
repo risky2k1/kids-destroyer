@@ -3,7 +3,7 @@
 
 import { useMemo, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { Maximize, Minus, Plus } from 'lucide-react';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 import { usePanZoom } from '../hooks/usePanZoom';
 import { fitViewBox, project, ringsToPath, unproject } from '../lib/geo';
 import { parseBox, unionBox } from '../lib/panzoom';

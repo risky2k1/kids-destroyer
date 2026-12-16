@@ -1,6 +1,6 @@
 'use client';
 
-import { useIsMobile } from '@/themes/neobrutal/hooks/use-mobile';
+import { useIsMobile } from '@/core/kit/hooks/use-mobile';
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
 import { cva, VariantProps } from 'class-variance-authority';
@@ -8,24 +8,19 @@ import { PanelLeftIcon } from 'lucide-react';
 
 import * as React from 'react';
 
-import { Button } from '@/themes/neobrutal/ui/button';
-import { Input } from '@/themes/neobrutal/ui/input';
+import { Button } from '@/core/kit/ui/button';
+import { Input } from '@/core/kit/ui/input';
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from '@/themes/neobrutal/ui/sheet';
-import { Skeleton } from '@/themes/neobrutal/ui/skeleton';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/themes/neobrutal/ui/tooltip';
+} from '@/core/kit/ui/sheet';
+import { Skeleton } from '@/core/kit/ui/skeleton';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/core/kit/ui/tooltip';
 
-import { cn } from '@/themes/neobrutal/lib/utils';
+import { cn } from '@/core/kit/lib/utils';
 
 const SIDEBAR_COOKIE_NAME = 'sidebar_state';
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;

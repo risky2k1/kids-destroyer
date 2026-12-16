@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowDown, ArrowUp } from 'lucide-react';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 import { SortableList } from './components/SortableList';
 import { moveTo } from './lib/reorder';
 import type { OrderContent, OrderResponse } from './schema';

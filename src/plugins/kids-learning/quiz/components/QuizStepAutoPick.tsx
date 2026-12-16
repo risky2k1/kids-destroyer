@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Plus } from 'lucide-react';
-import { Badge } from '@/themes/neobrutal/ui/badge';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/themes/neobrutal/ui/card';
-import { Label } from '@/themes/neobrutal/ui/label';
-import { NativeSelect } from '@/themes/neobrutal/ui/native-select';
+import { Badge } from '@/core/kit/ui/badge';
+import { Button } from '@/core/kit/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/core/kit/ui/card';
+import { Label } from '@/core/kit/ui/label';
+import { NativeSelect } from '@/core/kit/ui/native-select';
 import { countMatchingQuestionsAction, pickAutoQuestionsAction } from '../actions';
 import type { Area } from '../lib/area';
 import {

@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 import { useActionToast } from '@/core/ui/useActionToast';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { Input } from '@/themes/neobrutal/ui/input';
+import { Button } from '@/core/kit/ui/button';
+import { Input } from '@/core/kit/ui/input';
 import { saveFamily } from '../actions';
 
 /** Rename an existing family (with `family`) or create a new one. */

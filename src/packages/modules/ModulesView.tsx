@@ -1,8 +1,8 @@
 import { Blocks } from 'lucide-react';
 import { disabledModules } from '@/core/modules/server';
 import { PageHeader } from '@/core/ui/PageHeader';
-import { Badge } from '@/themes/neobrutal/ui/badge';
-import { Card, CardDescription, CardHeader, CardTitle } from '@/themes/neobrutal/ui/card';
+import { Badge } from '@/core/kit/ui/badge';
+import { Card, CardDescription, CardHeader, CardTitle } from '@/core/kit/ui/card';
 import { ModuleToggleForm } from './components/ModuleToggleForm';
 import type { ModuleSummary } from './types';
 

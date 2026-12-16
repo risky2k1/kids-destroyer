@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 
 /** Reads `text` aloud with a device voice for `lang` ('vi' | 'en'); hidden when no such voice exists. */
 export function SpeakButton({ text, lang }: { text: string; lang: string }) {

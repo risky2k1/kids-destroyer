@@ -8,10 +8,10 @@ import {
   type Place,
   type Tag,
 } from '@/plugins/places/shared';
-import { Badge } from '@/themes/neobrutal/ui/badge';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { Card, CardContent } from '@/themes/neobrutal/ui/card';
-import { Sheet, SheetContent, SheetTitle } from '@/themes/neobrutal/ui/sheet';
+import { Badge } from '@/core/kit/ui/badge';
+import { Button } from '@/core/kit/ui/button';
+import { Card, CardContent } from '@/core/kit/ui/card';
+import { Sheet, SheetContent, SheetTitle } from '@/core/kit/ui/sheet';
 import { PlaceMeta, VibeTags } from './PlaceMeta';
 
 type Props = { place: Place | null; tagsById: Map<string, Tag>; onClose: () => void };

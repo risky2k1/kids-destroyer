@@ -1,10 +1,10 @@
 'use client';
 
 import { useId } from 'react';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { Checkbox } from '@/themes/neobrutal/ui/checkbox';
-import { Input } from '@/themes/neobrutal/ui/input';
-import { Label } from '@/themes/neobrutal/ui/label';
+import { Button } from '@/core/kit/ui/button';
+import { Checkbox } from '@/core/kit/ui/checkbox';
+import { Input } from '@/core/kit/ui/input';
+import { Label } from '@/core/kit/ui/label';
 import type { McqAnswer, McqContent } from './schema';
 
 const field = 'h-8';

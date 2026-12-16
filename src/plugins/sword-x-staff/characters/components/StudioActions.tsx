@@ -13,9 +13,9 @@ import {
   SaveNote,
   useSave,
 } from '@/plugins/sword-x-staff/studio';
-import { Button, buttonVariants } from '@/themes/neobrutal/ui/button';
-import { NativeSelect } from '@/themes/neobrutal/ui/native-select';
-import { cn } from '@/themes/neobrutal/lib/utils';
+import { Button, buttonVariants } from '@/core/kit/ui/button';
+import { NativeSelect } from '@/core/kit/ui/native-select';
+import { cn } from '@/core/kit/lib/utils';
 
 export function StudioActions({ studio, active }: { studio: Studio; active: StudioTab }) {
   const router = useRouter();

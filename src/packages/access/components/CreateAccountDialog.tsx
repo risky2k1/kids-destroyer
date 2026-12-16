@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ReactElement } from 'react';
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/themes/neobrutal/ui/dialog';
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/core/kit/ui/dialog';
 import type { RoleSummary } from '../queries';
 import { AccountCreateForm } from './AccountCreateForm';
 

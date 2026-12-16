@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { PATHS } from '@/core/routes';
 import { getCurrentKid } from '@/plugins/kids-learning/family';
-import { Badge } from '@/themes/neobrutal/ui/badge';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Badge } from '@/core/kit/ui/badge';
+import { Button } from '@/core/kit/ui/button';
 import { listKidAssignments } from './kidQueries';
 import { isOverdue } from './lib/status';
 

@@ -7,8 +7,8 @@ import { AddCustomSkill } from '../components/AddCustomSkill';
 import { SkillCard } from '../components/SkillCard';
 import type { SkillCardModel } from '../lib/mergeSkills';
 import { mergeSkills } from '../lib/mergeSkills';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { Input } from '@/themes/neobrutal/ui/input';
+import { Button } from '@/core/kit/ui/button';
+import { Input } from '@/core/kit/ui/input';
 
 function rankOrder(rank: string) {
   const match = rank.match(/\d+/);

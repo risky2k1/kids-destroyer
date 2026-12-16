@@ -2,11 +2,11 @@
 
 import { Trash2 } from 'lucide-react';
 import { DIFFICULTIES, type Difficulty } from '@/plugins/kids-learning/question-bank';
-import { Badge } from '@/themes/neobrutal/ui/badge';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { Input } from '@/themes/neobrutal/ui/input';
-import { Label } from '@/themes/neobrutal/ui/label';
-import { NativeSelect } from '@/themes/neobrutal/ui/native-select';
+import { Badge } from '@/core/kit/ui/badge';
+import { Button } from '@/core/kit/ui/button';
+import { Input } from '@/core/kit/ui/input';
+import { Label } from '@/core/kit/ui/label';
+import { NativeSelect } from '@/core/kit/ui/native-select';
 import type { AutoPickRule } from '../lib/wizard';
 
 type Option = { id: string; name: string };

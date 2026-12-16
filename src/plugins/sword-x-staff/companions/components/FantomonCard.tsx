@@ -2,7 +2,7 @@
 
 import type { FantomonCard, Studio } from '@/plugins/sword-x-staff/studio';
 import { GameIcon, QualityRadios, StarRow } from '@/plugins/sword-x-staff/studio';
-import { cn } from '@/themes/neobrutal/lib/utils';
+import { cn } from '@/core/kit/lib/utils';
 
 export function FantomonCardView({
   pet,

@@ -2,17 +2,17 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { Check, FileText, Folder, Search, Upload } from 'lucide-react';
-import { cn } from '@/themes/neobrutal/lib/utils';
-import { Badge } from '@/themes/neobrutal/ui/badge';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { cn } from '@/core/kit/lib/utils';
+import { Badge } from '@/core/kit/ui/badge';
+import { Button } from '@/core/kit/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/themes/neobrutal/ui/dialog';
-import { Input } from '@/themes/neobrutal/ui/input';
+} from '@/core/kit/ui/dialog';
+import { Input } from '@/core/kit/ui/input';
 import { searchMediaPickerAction } from '../actions';
 import { useMediaUpload } from '../hooks/useMediaUpload';
 import {

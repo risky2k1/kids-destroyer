@@ -4,18 +4,18 @@ import { useState, useTransition, type FormEvent } from 'react';
 import { initialActionState } from '@/core/actions';
 import type { Province, Spot } from '@/plugins/trips/shared';
 import { VnMap, provinceAt } from '@/plugins/trips/shared/map';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/themes/neobrutal/ui/dialog';
-import { Input } from '@/themes/neobrutal/ui/input';
-import { Label } from '@/themes/neobrutal/ui/label';
-import { NativeSelect } from '@/themes/neobrutal/ui/native-select';
-import { toast } from '@/themes/neobrutal/ui/toast';
+} from '@/core/kit/ui/dialog';
+import { Input } from '@/core/kit/ui/input';
+import { Label } from '@/core/kit/ui/label';
+import { NativeSelect } from '@/core/kit/ui/native-select';
+import { toast } from '@/core/kit/ui/toast';
 import { createSpot, resolveMapsLink } from '../actions';
 import { provinceViewBox } from '../lib/zoom';
 

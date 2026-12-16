@@ -3,11 +3,11 @@
 import { useState } from 'react';
 import { getPlugin } from '@/plugins/kids-learning/question-types';
 import { useActionToast } from '@/core/ui/useActionToast';
-import { Badge, type Tone } from '@/themes/neobrutal/ui/badge';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { Input } from '@/themes/neobrutal/ui/input';
-import { Label } from '@/themes/neobrutal/ui/label';
-import { Textarea } from '@/themes/neobrutal/ui/textarea';
+import { Badge, type Tone } from '@/core/kit/ui/badge';
+import { Button } from '@/core/kit/ui/button';
+import { Input } from '@/core/kit/ui/input';
+import { Label } from '@/core/kit/ui/label';
+import { Textarea } from '@/core/kit/ui/textarea';
 import { deleteAssignment, saveReview } from '../actions';
 import { itemScore } from '../lib/scoring';
 import type { AssignmentResultDetail } from '../queries';

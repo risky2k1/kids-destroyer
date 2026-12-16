@@ -14,19 +14,19 @@ import {
   type PlaceStatus,
   type Tag,
 } from '@/plugins/places/shared';
-import { Badge } from '@/themes/neobrutal/ui/badge';
-import { Card, CardContent } from '@/themes/neobrutal/ui/card';
-import { DateTimePicker } from '@/themes/neobrutal/ui/date-time-picker';
-import { Input } from '@/themes/neobrutal/ui/input';
-import { Label } from '@/themes/neobrutal/ui/label';
+import { Badge } from '@/core/kit/ui/badge';
+import { Card, CardContent } from '@/core/kit/ui/card';
+import { DateTimePicker } from '@/core/kit/ui/date-time-picker';
+import { Input } from '@/core/kit/ui/input';
+import { Label } from '@/core/kit/ui/label';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/themes/neobrutal/ui/select';
-import { Textarea } from '@/themes/neobrutal/ui/textarea';
+} from '@/core/kit/ui/select';
+import { Textarea } from '@/core/kit/ui/textarea';
 import { savePlace } from '../actions';
 import { InlineTagCreator } from './InlineTagCreator';
 import { PlaceFormAside } from './PlaceFormAside';

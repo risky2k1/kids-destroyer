@@ -19,11 +19,11 @@ import {
   AttachmentGroup,
   AttachmentMedia,
   AttachmentTitle,
-} from '@/themes/neobrutal/ui/attachment';
-import { toast } from '@/themes/neobrutal/ui/toast';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { Input } from '@/themes/neobrutal/ui/input';
-import { Label } from '@/themes/neobrutal/ui/label';
+} from '@/core/kit/ui/attachment';
+import { toast } from '@/core/kit/ui/toast';
+import { Button } from '@/core/kit/ui/button';
+import { Input } from '@/core/kit/ui/input';
+import { Label } from '@/core/kit/ui/label';
 import { addPhoto, removePhoto } from '../actions';
 import { shrinkPhoto } from './shrinkPhoto';
 import { useRunAction } from './useRunAction';

@@ -1,7 +1,7 @@
 'use client';
 
 import { DURATION_PRESETS } from '@/plugins/trips/shared';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 
 export function DurationFilter({
   value,

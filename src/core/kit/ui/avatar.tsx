@@ -4,7 +4,7 @@ import { Avatar as AvatarPrimitive } from '@base-ui/react/avatar';
 
 import * as React from 'react';
 
-import { cn } from '@/themes/neobrutal/lib/utils';
+import { cn } from '@/core/kit/lib/utils';
 
 const avatarSizes = {
   sm: 'size-8',

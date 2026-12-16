@@ -5,7 +5,7 @@ import { getCurrentUser } from '@/core/auth/session';
 import { PATHS } from '@/core/routes';
 import { AssignmentsPageSkeleton } from '@/core/ui/PageSkeletons';
 import { AssignmentsView } from '@/plugins/kids-learning/assignment';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 
 export default async function ParentHome() {
   const user = await getCurrentUser();

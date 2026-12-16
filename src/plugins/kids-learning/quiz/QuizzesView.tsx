@@ -4,7 +4,7 @@ import { PATHS } from '@/core/routes';
 import { PageHeader } from '@/core/ui/PageHeader';
 import { listAssignableKids } from '@/plugins/kids-learning/assignment/server';
 import { listCatalog } from '@/plugins/kids-learning/catalog';
-import { buttonVariants } from '@/themes/neobrutal/ui/button';
+import { buttonVariants } from '@/core/kit/ui/button';
 import { QuizzesTable } from './components/QuizzesTable';
 import { areaPaths, type Area } from './lib/area';
 import { listQuizzes } from './queries';

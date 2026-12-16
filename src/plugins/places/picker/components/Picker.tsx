@@ -7,7 +7,7 @@ import {
   type Place,
   type Tag,
 } from '@/plugins/places/shared';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 import {
   DEFAULT_FILTERS,
   EMPTY_FILTERS,

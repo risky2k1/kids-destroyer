@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { Award, Calendar, ClipboardList, Clock } from 'lucide-react';
-import { Badge } from '@/themes/neobrutal/ui/badge';
+import { Badge } from '@/core/kit/ui/badge';
 import { ReviewForm } from './components/ReviewForm';
 import { STATUS_LABELS, statusTone } from './lib/status';
 import { getAssignmentResult } from './queries';

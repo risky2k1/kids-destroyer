@@ -76,10 +76,7 @@ describe('searchAssignableQuizzes', () => {
   });
 
   it('returns non-archived quizzes across grades when gradeIds is empty', async () => {
-    const res = await searchAssignableQuizzes(
-      s.parentA.client,
-      quizSearchInput.parse({ q: run }),
-    );
+    const res = await searchAssignableQuizzes(s.parentA.client, quizSearchInput.parse({ q: run }));
     const ids = res.rows.map((r) => r.id);
     expect(res.total).toBe(2);
     expect(ids).toContain(quizAId);

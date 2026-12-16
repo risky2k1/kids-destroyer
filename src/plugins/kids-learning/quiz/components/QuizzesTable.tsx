@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Eye, BookOpen, GraduationCap, Hash, Sigma, Text } from 'lucide-react';
 import { RecordTable } from '@/core/ui/RecordTable';
 import { AssignDialog, type AssignableKid } from '@/plugins/kids-learning/assignment/client';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 import { areaPaths, type Area } from '../lib/area';
 import { QuizPreview } from './QuizPreview';
 

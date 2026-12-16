@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef } from 'react';
 import { initialActionState, type ActionState } from '@/core/actions';
-import { toast } from '@/themes/neobrutal/ui/toast';
+import { toast } from '@/core/kit/ui/toast';
 
 type Action = (prev: ActionState, formData: FormData) => Promise<ActionState>;
 

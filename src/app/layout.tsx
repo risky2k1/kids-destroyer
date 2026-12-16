@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Lexend, Playpen_Sans } from 'next/font/google';
 import { rootMeta, shareTitle } from '@/packages/seo';
 import { getSettings } from '@/packages/settings';
-import { Toaster } from '@/themes/neobrutal/ui/toast';
+import { Toaster } from '@/core/kit/ui/toast';
 import './globals.css';
 
 const lexend = Lexend({ variable: '--font-lexend', subsets: ['latin', 'vietnamese'] });

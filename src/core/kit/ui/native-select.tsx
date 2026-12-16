@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { cn } from '@/themes/neobrutal/lib/utils';
+import { cn } from '@/core/kit/lib/utils';
 
 /** Native <select>: works with FormData and the phone's own picker. */
 function NativeSelect({ className, ...props }: React.ComponentProps<'select'>) {

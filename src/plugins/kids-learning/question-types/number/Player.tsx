@@ -1,6 +1,6 @@
 'use client';
 
-import { Input } from '@/themes/neobrutal/ui/input';
+import { Input } from '@/core/kit/ui/input';
 import { parseDecimal } from './parseDecimal';
 import type { NumberContent, NumberResponse } from './schema';
 

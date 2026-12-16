@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Label } from '@/themes/neobrutal/ui/label';
-import { Textarea } from '@/themes/neobrutal/ui/textarea';
+import { Label } from '@/core/kit/ui/label';
+import { Textarea } from '@/core/kit/ui/textarea';
 import { composeFill, parseFill } from './lib/parseFill';
 import type { FillAnswer, FillContent } from './schema';
 

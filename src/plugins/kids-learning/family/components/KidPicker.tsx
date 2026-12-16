@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { useActionToast } from '@/core/ui/useActionToast';
-import { Button } from '@/themes/neobrutal/ui/button';
+import { Button } from '@/core/kit/ui/button';
 import { enterKidMode } from '../kidActions';
 
 type Kid = { id: string; display_name: string; avatar: string };

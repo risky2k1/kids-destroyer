@@ -1,8 +1,8 @@
 'use client';
 
 import { TagIcon, primaryCategoryTag, type Place, type Tag } from '@/plugins/places/shared';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { Card, CardFooter } from '@/themes/neobrutal/ui/card';
+import { Button } from '@/core/kit/ui/button';
+import { Card, CardFooter } from '@/core/kit/ui/card';
 import { PlaceMeta, VibeTags } from './PlaceMeta';
 
 type Props = {

@@ -14,10 +14,10 @@ import {
   t,
 } from '@/plugins/sword-x-staff/studio';
 import { PageHeader } from '@/core/ui/PageHeader';
-import { Button } from '@/themes/neobrutal/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/themes/neobrutal/ui/card';
-import { Input } from '@/themes/neobrutal/ui/input';
-import { NativeSelect } from '@/themes/neobrutal/ui/native-select';
+import { Button } from '@/core/kit/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/core/kit/ui/card';
+import { Input } from '@/core/kit/ui/input';
+import { NativeSelect } from '@/core/kit/ui/native-select';
 
 export function CharactersView({
   characters,

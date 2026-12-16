@@ -1,6 +1,6 @@
 'use client';
 
-import { SidebarTrigger, useSidebarOptional } from '@/themes/neobrutal/ui/sidebar';
+import { SidebarTrigger, useSidebarOptional } from '@/core/kit/ui/sidebar';
 
 /** Opens the sidebar from the page header; hidden when there is no sidebar, or when it is already open. */
 export function SidebarToggle() {
