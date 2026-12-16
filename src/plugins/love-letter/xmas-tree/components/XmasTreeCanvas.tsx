@@ -50,7 +50,7 @@ function ResponsiveCamera({ zoomStar }: { zoomStar: boolean }) {
 
   useEffect(() => {
     if (zoomStar) {
-      camera.position.set(0, TREE_GEOM.STAR_CENTER_Y, 2.15);
+      camera.position.set(0, TREE_GEOM.STAR_CENTER_Y, 2.75);
       camera.lookAt(0, TREE_GEOM.STAR_CENTER_Y, 0);
       return;
     }

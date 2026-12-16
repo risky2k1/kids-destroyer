@@ -171,7 +171,7 @@ export function generateTreeParticles(
         language: entry.lang,
         region: 'ornament',
         ...s,
-        size: 0.062 + rand() * 0.033,
+        size: 0.044 + rand() * 0.022,
         delay,
         tint: rand() * 2 - 1,
       });

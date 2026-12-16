@@ -83,7 +83,7 @@ void main() {
     vec3 coolBlue = vec3(0.54, 0.73, 0.95);
     vec3 mistWhite = vec3(0.84, 0.92, 0.99);
     vec3 baseCol = mix(coolBlue, mistWhite, edgeFade);
-    vColor = max(baseCol * (0.115 * edgeFade * inkScale) + vec3(0.004, 0.005, 0.007) * aTint, vec3(0.0));
+    vColor = max(baseCol * (0.145 * edgeFade * inkScale) + vec3(0.004, 0.005, 0.007) * aTint, vec3(0.0));
     vAlpha = 1.0;
     vShimmer = 0.9 + 0.1 * sin(uIdleTime * 0.7 + phase);
 
@@ -169,8 +169,10 @@ void main() {
 
     vec3 deepAmber = vec3(0.76, 0.33, 0.07);
     vec3 honeyAmber = vec3(0.99, 0.62, 0.22);
-    vec3 baseCol = mix(deepAmber, honeyAmber, clamp(0.25 + hNorm * 0.65 + aDelay * 0.2, 0.0, 1.0));
-    vColor = max(baseCol * (0.36 * inkScale * uTreeDim) + vec3(0.012, 0.006, 0.002) * aTint, vec3(0.0));
+    vec3 baseCol = mix(deepAmber, honeyAmber, clamp(0.25 + hNorm * 0.55 + aDelay * 0.2, 0.0, 1.0));
+    // Compensate cylinder taper + tuck trunk softly inside upper canopy so exposed lower amber pops without slicing upper tiers
+    float taperAtten = mix(1.0, 0.24, smoothstep(0.18, 0.85, hNorm));
+    vColor = max(baseCol * (0.44 * taperAtten * inkScale * uTreeDim) + vec3(0.012, 0.006, 0.002) * aTint, vec3(0.0));
     vAlpha = localG * uReplayFade;
     vShimmer = 0.94 + 0.06 * sin(uIdleTime * 1.1 + aDelay * 15.0);
 
@@ -210,15 +212,15 @@ void main() {
     float scale = mix(0.25, 1.0, localG);
     vec3 worldPos = center + xAxis * (position.x * worldW * scale) + yAxis * (position.y * worldH * scale);
 
-    vec3 corePine = vec3(0.05, 0.35, 0.21);
-    vec3 emeraldPine = vec3(0.15, 0.78, 0.44);
-    vec3 frostTip = vec3(0.46, 0.92, 0.68);
-    vec3 col = mix(corePine, emeraldPine, clamp(radialFrac * 0.85 + hInTier * 0.2, 0.0, 1.0));
-    col = mix(col, frostTip, smoothstep(0.84, 1.0, radialFrac) * 0.42);
+    vec3 corePine = vec3(0.04, 0.38, 0.22);
+    vec3 emeraldPine = vec3(0.14, 0.86, 0.46);
+    vec3 frostTip = vec3(0.54, 0.96, 0.74);
+    vec3 col = mix(corePine, emeraldPine, clamp(radialFrac * 0.88 + hInTier * 0.18, 0.0, 1.0));
+    col = mix(col, frostTip, smoothstep(0.82, 1.0, radialFrac) * 0.48);
 
-    float depthShade = mix(0.28, 1.0, radialFrac);
-    float tierBoost = mix(0.92, 1.12, tier / 5.0);
-    vColor = max(col * (0.28 * depthShade * tierBoost * inkScale * uTreeDim) + vec3(0.005, 0.012, 0.007) * aTint, vec3(0.0));
+    float depthShade = mix(0.36, 1.0, radialFrac);
+    float tierBoost = mix(0.95, 1.18, tier / 5.0);
+    vColor = max(col * (0.46 * depthShade * tierBoost * inkScale * uTreeDim) + vec3(0.006, 0.014, 0.008) * aTint, vec3(0.0));
     vAlpha = localG * uReplayFade;
     vShimmer = 0.92 + 0.08 * sin(uIdleTime * 1.6 + aDelay * 24.0);
 
@@ -393,8 +395,8 @@ void main() {
   vec3 col = mix(innerGold, midGold, clamp(radialFrac * 1.1, 0.0, 1.0));
   col = mix(col, tipWhiteGold, smoothstep(0.68, 1.0, radialFrac));
 
-  float innerAtten = mix(0.65, 1.0, smoothstep(0.0, 0.4, radialFrac));
-  vColor = max(col * (0.38 * innerAtten * inkScale) + vec3(0.01, 0.008, 0.004) * aTint, vec3(0.0));
+  float innerAtten = mix(0.62, 1.18, smoothstep(0.0, 0.65, radialFrac));
+  vColor = max(col * (0.56 * innerAtten * inkScale) + vec3(0.012, 0.01, 0.005) * aTint, vec3(0.0));
   vAlpha = smoothstep(0.0, 0.2, bP) * uReplayFade;
   vShimmer = 0.84 + 0.22 * sin(uIdleTime * 2.8 + aDelay * 31.4159);
 

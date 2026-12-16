@@ -350,7 +350,13 @@ export function ornamentSample(
     ];
     colorKind = bauble.colorKind;
     isBauble = 1;
-    const tangent: Vec3 = [-Math.sin(phi), 0.15 * (rand() - 0.5), Math.cos(phi)];
+    // Vary tangent angle around the bauble sphere so words weave a round cluster instead of horizontal stripes
+    const twist = (rand() - 0.5) * 1.4;
+    const tangent: Vec3 = [
+      -Math.sin(phi) * Math.cos(twist),
+      Math.sin(twist),
+      Math.cos(phi) * Math.cos(twist),
+    ];
     const frame = makeOrthonormal(tangent, [nx, ny, nz]);
     basisX = frame.basisX;
     basisZ = frame.basisZ;
