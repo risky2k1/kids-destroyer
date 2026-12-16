@@ -27,6 +27,17 @@ export const kidsLearningManifest: ModuleManifest = {
     { key: 'assignments.manage', label: 'Giao bài' },
     { key: 'plugins.manage', label: 'Dạng câu' },
   ],
+  showcase: [
+    {
+      key: 'learning',
+      kind: 'Vở',
+      title: 'Học tập',
+      description: 'Giao bài, làm bài, chấm bài',
+      href: PATHS.parent.root,
+      coverClass: 'bg-chart-2',
+      needsLogin: true,
+    },
+  ],
   nav: [
     {
       group: 'content',

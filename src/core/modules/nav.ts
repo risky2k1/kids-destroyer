@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import type { ShowcaseItem } from './showcase';
 
 export type NavGroupId = 'content' | 'users' | 'apps' | 'system';
 
@@ -30,6 +31,8 @@ export type ModuleManifest = {
   version: string;
   permissions: PermissionDef[];
   nav: (NavItem & { group: NavGroupId })[];
+  /** Projects shown on the public home page; omit to stay off it. */
+  showcase?: ShowcaseItem[];
 };
 
 export type NavSection = { id: NavGroupId; label: string; items: NavItem[] };

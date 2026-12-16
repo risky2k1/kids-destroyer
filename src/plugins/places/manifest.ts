@@ -8,6 +8,16 @@ export const placesManifest: ModuleManifest = {
   description: 'Sổ quán quen và nút random chọn quán',
   version: '1.0.0',
   permissions: [{ key: 'places.manage', label: 'Quản lý quán ăn (Đi đâu)' }],
+  showcase: [
+    {
+      key: 'places',
+      kind: 'Vở',
+      title: 'Đi đâu giờ?',
+      description: 'Bấm xáo, máy chọn quán',
+      href: PLACES_PATHS.public,
+      coverClass: 'bg-chart-3',
+    },
+  ],
   nav: [
     {
       group: 'apps',

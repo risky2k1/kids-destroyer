@@ -104,12 +104,12 @@ export function AdminSidebar({
           <SidebarMenuItem>
             <SidebarMenuButton
               isActive={active === 'home'}
-              tooltip="Trang chủ"
+              tooltip="Tổng quan"
               className={active === 'home' ? activeItemClass : itemClass}
               render={<Link href={PATHS.admin.root} />}
             >
               <House className="text-foreground/60" />
-              <span>Trang chủ</span>
+              <span>Tổng quan</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -207,6 +207,7 @@ export function AdminSidebar({
             </span>
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="start">
+            <DropdownMenuItem render={<Link href={PATHS.home} />}>Xem trang chủ</DropdownMenuItem>
             <form action={signOut}>
               <DropdownMenuItem render={<button type="submit" className="w-full text-left" />}>
                 Đăng xuất

@@ -22,7 +22,7 @@ export async function DashboardView() {
 
   return (
     <>
-      <PageHeader icon={House} title="Trang chủ" />
+      <PageHeader icon={House} title="Tổng quan" />
       <div className="flex min-h-0 flex-1 flex-col gap-4 p-4">
         <div className="grid shrink-0 grid-cols-2 gap-3 md:grid-cols-5">
           {tiles.map((tile) => (

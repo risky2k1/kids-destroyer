@@ -34,6 +34,14 @@
   --muted-tint: #ffffff;
   --muted-line: #d8d0c4;
   --muted-ink: #555555;
+  /* Public home page: notebooks on a desk. */
+  --desk: #c98d55;
+  --desk-grain: #7a48181f;
+  --desk-shadow: #3a1c0066;
+  --label-paper: #fffdf4;
+  --label-ink: #1b3f8b;
+  --pen-ink: #3c1f9e;
+  --grid-line: #7a83ff66;
 }
 
 /* Sky-blue palette, opt-in per page; :has() so portaled Sheet/Dropdown pick it up too. */
@@ -72,6 +80,11 @@
   --color-muted-tint: var(--muted-tint);
   --color-muted-line: var(--muted-line);
   --color-muted-ink: var(--muted-ink);
+  --color-desk: var(--desk);
+  --color-label-paper: var(--label-paper);
+  --color-label-ink: var(--label-ink);
+  --color-pen-ink: var(--pen-ink);
+  --font-hand: var(--font-playpen);
   --color-destructive: var(--danger-ink);
   --spacing-boxShadowX: 4px;
   --spacing-boxShadowY: 4px;

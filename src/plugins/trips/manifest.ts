@@ -8,6 +8,16 @@ export const tripsManifest: ModuleManifest = {
   description: 'Bản đồ các chuyến đã đi và dự định',
   version: '1.0.0',
   permissions: [{ key: 'trips.manage', label: 'Quản lý chuyến đi' }],
+  showcase: [
+    {
+      key: 'trips',
+      kind: 'Vở',
+      title: 'Chuyến đi',
+      description: 'Nơi đã đi và sắp đi',
+      href: TRIPS_PATHS.public,
+      coverClass: 'bg-chart-4',
+    },
+  ],
   nav: [
     {
       group: 'apps',

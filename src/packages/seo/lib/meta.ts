@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 // shortcut: one public host, move to an env var if a second origin is shared
 export const SITE_ORIGIN = 'https://www.phmtuns.io.vn';
 
-/** Crawlers are anonymous, and settings are authenticated-only, so they only ever see this name. */
+/** Shown while the site name in settings is still the template default. */
 export const PUBLIC_NAME = 'phmtuns';
 const TEMPLATE_SITE_NAME = 'T-CMS';
 

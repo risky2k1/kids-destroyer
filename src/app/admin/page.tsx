@@ -10,8 +10,10 @@ export default async function AdminHome() {
   if (disabled.includes('kids-learning')) {
     return (
       <>
-        <PageHeader icon={House} title="Trang chủ" />
-        <div className="p-4 text-sm text-foreground/60">Chưa có plugin nào cung cấp trang chủ.</div>
+        <PageHeader icon={House} title="Tổng quan" />
+        <div className="p-4 text-sm text-foreground/60">
+          Chưa có plugin nào cung cấp trang tổng quan.
+        </div>
       </>
     );
   }

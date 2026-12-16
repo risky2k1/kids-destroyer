@@ -1,3 +1,4 @@
+import { requireModule } from '@/core/modules/server';
 import { shareMeta } from '@/packages/seo';
 import { LetterView } from '@/plugins/love-letter/letter';
 
@@ -8,6 +9,7 @@ export const metadata = shareMeta({
   index: false,
 });
 
-export default function Page() {
+export default async function Page() {
+  await requireModule('love-letter');
   return <LetterView />;
 }
