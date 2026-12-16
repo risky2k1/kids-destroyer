@@ -9,10 +9,12 @@ import { wordFragmentShader, wordVertexShader } from '../shaders/word';
 
 interface WordParticlesProps {
   particles: ParticleSeed[];
+  formRef: React.RefObject<number>;
   openRef: React.RefObject<number>;
+  reducedMotion: boolean;
 }
 
-export function WordParticles({ particles, openRef }: WordParticlesProps) {
+export function WordParticles({ particles, formRef, openRef, reducedMotion }: WordParticlesProps) {
   const { gl } = useThree();
   const materialRef = useRef<THREE.ShaderMaterial | null>(null);
 
@@ -41,6 +43,7 @@ export function WordParticles({ particles, openRef }: WordParticlesProps) {
     const parts = new Float32Array(count * 4);
     const parts2 = new Float32Array(count);
     const uvs = new Float32Array(count * 2);
+    const scatters = new Float32Array(count * 3);
     const tiles = new Float32Array(count * 4);
     const sizes = new Float32Array(count * 2);
     const delays = new Float32Array(count);
@@ -60,6 +63,10 @@ export function WordParticles({ particles, openRef }: WordParticlesProps) {
 
       uvs[i * 2] = p.uv[0];
       uvs[i * 2 + 1] = p.uv[1];
+
+      scatters[i * 3] = p.scatter[0];
+      scatters[i * 3 + 1] = p.scatter[1];
+      scatters[i * 3 + 2] = p.scatter[2];
 
       const tileIdx = index.get(p.text) ?? 0;
       const tile = layout.tiles[tileIdx];
@@ -84,6 +91,7 @@ export function WordParticles({ particles, openRef }: WordParticlesProps) {
     instanced.setAttribute('aPart', new THREE.InstancedBufferAttribute(parts, 4));
     instanced.setAttribute('aPart2', new THREE.InstancedBufferAttribute(parts2, 1));
     instanced.setAttribute('aUV', new THREE.InstancedBufferAttribute(uvs, 2));
+    instanced.setAttribute('aScatter', new THREE.InstancedBufferAttribute(scatters, 3));
     instanced.setAttribute('aTile', new THREE.InstancedBufferAttribute(tiles, 4));
     instanced.setAttribute('aSize', new THREE.InstancedBufferAttribute(sizes, 2));
     instanced.setAttribute('aDelay', new THREE.InstancedBufferAttribute(delays, 1));
@@ -98,6 +106,7 @@ export function WordParticles({ particles, openRef }: WordParticlesProps) {
       vertexShader: wordVertexShader(),
       fragmentShader: wordFragmentShader,
       uniforms: {
+        uForm: { value: 0 },
         uOpen: { value: 0 },
         uTime: { value: 0 },
         uAtlas: { value: atlas.texture },
@@ -132,8 +141,13 @@ export function WordParticles({ particles, openRef }: WordParticlesProps) {
   useFrame((_, delta) => {
     const mat = materialRef.current;
     if (!mat) return;
+    mat.uniforms.uForm.value = formRef.current;
     mat.uniforms.uOpen.value = openRef.current;
-    mat.uniforms.uTime.value += Math.min(delta, 0.1);
+    if (reducedMotion) {
+      mat.uniforms.uTime.value = 0;
+    } else {
+      mat.uniforms.uTime.value += Math.min(delta, 0.1);
+    }
   });
 
   return <mesh geometry={geometry} material={material} frustumCulled={false} />;

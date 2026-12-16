@@ -69,8 +69,8 @@ export function buildAtlas(texts: string[]): {
     throw new Error('Could not acquire 2D canvas context for text atlas');
   }
 
-  const fontSize = Math.round(ATLAS_TILE_HEIGHT * 0.75);
-  const padX = 24;
+  const fontSize = Math.round(ATLAS_TILE_HEIGHT * 0.72);
+  const padX = 30;
   const font = `600 ${fontSize}px ${ATLAS_FONT}`;
   measureCtx.font = font;
 
@@ -90,14 +90,27 @@ export function buildAtlas(texts: string[]): {
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.font = font;
-  ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
   for (let i = 0; i < unique.length; i++) {
     const tile = layout.tiles[i];
     const maxTextWidth = Math.max(1, tile.w - padX * 2);
-    ctx.fillText(unique[i], tile.x + tile.w * 0.5, tile.y + tile.h * 0.5, maxTextWidth);
+    const cx = tile.x + tile.w * 0.5;
+    const cy = tile.y + tile.h * 0.5;
+
+    // Pass 1: soft luminous halo behind glyph (padX = 30 keeps blur inside tile)
+    ctx.save();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.shadowColor = 'rgba(255, 255, 255, 0.65)';
+    ctx.shadowBlur = 10;
+    ctx.fillText(unique[i], cx, cy, maxTextWidth);
+    ctx.restore();
+
+    // Pass 2: crisp white core glyph for close-zoom readability
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowBlur = 0;
+    ctx.fillText(unique[i], cx, cy, maxTextWidth);
   }
 
   return { canvas, layout, index };

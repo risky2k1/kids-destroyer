@@ -5,35 +5,90 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/themes/neobrutal/ui/button';
 import rawData from '../data/LanguageData.json';
-import { AUTO_BLOOM_DELAY, stepOpen } from '../lib/bloom';
+import {
+  createTimeline,
+  stepTimeline,
+  toggleBloom,
+  triggerReplay,
+  type TimelineState,
+} from '../lib/bloom';
 import { PARTICLE_COUNT, generateParticles, type LanguageEntry } from '../lib/particles';
 import { WordParticles } from './WordParticles';
 
 const LANGUAGE_DATA: LanguageEntry[] = rawData;
 
-function readDevFrozenOpen(): number | null {
-  // Dev-only query (?open=0..1) to freeze bloom progress for headless screenshots.
+interface DevFrozenQuery {
+  form: number;
+  open: number;
+}
+
+function readDevFrozenQuery(): DevFrozenQuery | null {
+  // Dev-only query (?form=0..1&open=0..1) to freeze formation/bloom for headless screenshots.
   if (process.env.NODE_ENV === 'production' || typeof window === 'undefined') return null;
-  const raw = new URLSearchParams(window.location.search).get('open');
-  if (raw === null) return null;
-  const parsed = Number(raw);
-  if (!Number.isFinite(parsed)) return null;
-  return Math.max(0, Math.min(1, parsed));
+  const params = new URLSearchParams(window.location.search);
+  const rawForm = params.get('form');
+  const rawOpen = params.get('open');
+  if (rawForm === null && rawOpen === null) return null;
+
+  const parsedForm = rawForm === null ? 1 : Number(rawForm);
+  const parsedOpen = rawOpen === null ? 0 : Number(rawOpen);
+  if (!Number.isFinite(parsedForm) || !Number.isFinite(parsedOpen)) return null;
+
+  return {
+    form: Math.max(0, Math.min(1, parsedForm)),
+    open: Math.max(0, Math.min(1, parsedOpen)),
+  };
 }
 
-interface BloomDriverProps {
-  target: 0 | 1;
-  frozen: number | null;
+function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function hasWebGL(): boolean {
+  if (typeof document === 'undefined') return false;
+  try {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
+    if (!gl) return false;
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+interface TimelineDriverProps {
+  frozen: DevFrozenQuery | null;
+  timelineRef: React.RefObject<TimelineState>;
+  formRef: React.RefObject<number>;
   openRef: React.RefObject<number>;
+  lastUiWantOpenRef: React.RefObject<0 | 1>;
+  onWantOpenChange: (wantOpen: 0 | 1) => void;
 }
 
-function BloomDriver({ target, frozen, openRef }: BloomDriverProps) {
+function TimelineDriver({
+  frozen,
+  timelineRef,
+  formRef,
+  openRef,
+  lastUiWantOpenRef,
+  onWantOpenChange,
+}: TimelineDriverProps) {
   useFrame((_, delta) => {
     if (frozen !== null) {
-      openRef.current = frozen;
+      formRef.current = frozen.form;
+      openRef.current = frozen.open;
       return;
     }
-    openRef.current = stepOpen(openRef.current, target, Math.min(delta, 0.1));
+    const next = stepTimeline(timelineRef.current, Math.min(delta, 0.1));
+    timelineRef.current = next;
+    formRef.current = next.form;
+    openRef.current = next.open;
+    if (next.wantOpen !== lastUiWantOpenRef.current) {
+      lastUiWantOpenRef.current = next.wantOpen;
+      onWantOpenChange(next.wantOpen);
+    }
   });
   return null;
 }
@@ -65,55 +120,76 @@ function WebGLFallback() {
   );
 }
 
-function hasWebGL(): boolean {
-  if (typeof document === 'undefined') return false;
-  try {
-    const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
-    if (!gl) return false;
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 export default function RoseCanvas() {
   const webglSupported = useMemo(() => hasWebGL(), []);
-  const frozenOpen = useMemo(() => readDevFrozenOpen(), []);
+  const frozen = useMemo(() => readDevFrozenQuery(), []);
+  const reducedMotion = useMemo(() => frozen === null && prefersReducedMotion(), [frozen]);
   const particles = useMemo(() => generateParticles(LANGUAGE_DATA, PARTICLE_COUNT, 1), []);
-  const [target, setTarget] = useState<0 | 1>(() =>
-    frozenOpen !== null && frozenOpen >= 0.5 ? 1 : 0,
-  );
-  const openRef = useRef<number>(frozenOpen ?? 0);
 
-  useEffect(() => {
-    if (!webglSupported || frozenOpen !== null) return;
-    const timer = window.setTimeout(() => {
-      setTarget(1);
-    }, AUTO_BLOOM_DELAY * 1000);
-    return () => window.clearTimeout(timer);
-  }, [webglSupported, frozenOpen]);
+  const initialTimeline = useMemo<TimelineState>(() => {
+    if (frozen !== null) {
+      const want: 0 | 1 = frozen.open >= 0.5 ? 1 : 0;
+      return {
+        phase: 'idle',
+        form: frozen.form,
+        open: frozen.open,
+        timer: 0,
+        wantOpen: want,
+        auto: false,
+      };
+    }
+    return createTimeline({ reducedMotion });
+  }, [frozen, reducedMotion]);
+
+  const timelineRef = useRef<TimelineState>(initialTimeline);
+  const formRef = useRef<number>(initialTimeline.form);
+  const openRef = useRef<number>(initialTimeline.open);
+  const lastUiWantOpenRef = useRef<0 | 1>(initialTimeline.wantOpen);
+  const [wantOpen, setWantOpen] = useState<0 | 1>(initialTimeline.wantOpen);
 
   if (!webglSupported) {
     return <WebGLFallback />;
   }
 
-  const toggle = () => {
-    setTarget((prev) => (prev === 1 ? 0 : 1));
+  const handleToggle = () => {
+    const next = toggleBloom(timelineRef.current, { reducedMotion });
+    timelineRef.current = next;
+    formRef.current = next.form;
+    openRef.current = next.open;
+    lastUiWantOpenRef.current = next.wantOpen;
+    setWantOpen(next.wantOpen);
+  };
+
+  const handleReplay = () => {
+    const next = triggerReplay(timelineRef.current);
+    timelineRef.current = next;
+    lastUiWantOpenRef.current = next.wantOpen;
+    setWantOpen(next.wantOpen);
   };
 
   return (
     <div className="relative h-full w-full bg-[#05030a]">
       <Canvas
         dpr={[1, 2]}
-        camera={{ fov: 45, near: 0.1, far: 100, position: [0, 6.5, 8.6] }}
+        camera={{ fov: 45, near: 0.1, far: 120, position: [0, 6.5, 8.6] }}
         fallback={<WebGLFallback />}
       >
         <color attach="background" args={['#05030a']} />
         <ResponsiveCamera />
-        <BloomDriver target={target} frozen={frozenOpen} openRef={openRef} />
-        <WordParticles particles={particles} openRef={openRef} />
+        <TimelineDriver
+          frozen={frozen}
+          timelineRef={timelineRef}
+          formRef={formRef}
+          openRef={openRef}
+          lastUiWantOpenRef={lastUiWantOpenRef}
+          onWantOpenChange={setWantOpen}
+        />
+        <WordParticles
+          particles={particles}
+          formRef={formRef}
+          openRef={openRef}
+          reducedMotion={reducedMotion}
+        />
         <OrbitControls
           target={[0, -0.65, 0]}
           enableDamping
@@ -123,14 +199,24 @@ export default function RoseCanvas() {
         />
       </Canvas>
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-6 z-10 flex justify-center">
+      <div className="pointer-events-none fixed inset-x-0 bottom-6 z-10 flex items-center justify-center gap-3">
         <Button
           type="button"
-          onClick={toggle}
+          onClick={handleToggle}
           className="pointer-events-auto h-11 min-w-28 px-6 text-base"
         >
-          {target === 1 ? 'Khép' : 'Nở'}
+          {wantOpen === 1 ? 'Khép' : 'Nở'}
         </Button>
+        {!reducedMotion && (
+          <Button
+            type="button"
+            variant="neutral"
+            onClick={handleReplay}
+            className="pointer-events-auto h-11 px-4 text-sm"
+          >
+            Tụ lại
+          </Button>
+        )}
       </div>
     </div>
   );
