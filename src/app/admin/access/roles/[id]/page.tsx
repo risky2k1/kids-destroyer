@@ -1,4 +1,4 @@
-import { MODULES } from '@/app/_chrome/adminNav';
+import { MODULES } from '@/app/admin/_chrome/adminNav';
 import { RoleEditView } from '@/packages/access';
 
 export default async function RoleEditPage({ params }: { params: Promise<{ id: string }> }) {

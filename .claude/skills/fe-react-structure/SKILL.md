@@ -14,8 +14,11 @@ Skill này là bản Next.js của chuẩn FE feature-based, áp dụng riêng c
 ```
 src/
 ├─ app/                  # CHỈ chứa route Next.js: page/layout/route/loading/error
+│  ├─ (site)/            # site công khai: trang chủ, /di-dau, /chuyen-di, /rose...
 │  ├─ (auth)/login/      # file mỏng: lấy dữ liệu, gọi View của package
-│  ├─ admin/  parent/  kid/
+│  ├─ admin/             # quản trị; khung riêng ở admin/_chrome/
+│  ├─ parent/  kid/      # khu có đăng nhập của kids-learning
+│  ├─ _chrome/           # khung dùng chung cho parent/kid/login
 │  ├─ layout.tsx  globals.css
 ├─ proxy.ts              # refresh phiên Supabase + redirect lạc quan
 ├─ core/                 # kernel, KHÔNG biết domain hay plugin cụ thể
@@ -41,7 +44,7 @@ src/
 │     ├─ assignment/ catalog/ dashboard/ family/ question-bank/ quiz/   # module chuẩn
 │     └─ question-types/ # điểm mở rộng của question-bank: index.ts (types + registry),
 │                        # server.ts (enabledMap), <type>/ = Editor/Player/Review + grade.ts
-├─ themes/neobrutal/     # ui/ (shadcn neobrutalism), lib/utils.ts. Không chứa nghiệp vụ.
+├─ themes/neobrutal/     # ui/ (bộ UI dùng chung), site/ (màn hình site công khai, chỉ nhận props), lib/. Không chứa nghiệp vụ.
 └─ test/                 # helper test dùng chung (db.ts, ...)
 supabase/                # config.toml, migrations/*.sql, seed.sql
 scripts/                 # script tooling (.mjs)
@@ -59,6 +62,7 @@ core ──► themes (chỉ khi thật cần); KHÔNG import packages/plugins/a
 themes ──► chỉ thư viện ngoài
 ```
 
+- `app/(site)` không import `@/app/admin/*` hay `@/plugins/<p>/admin`; `app/admin` không import `@/app/(site)/*`.
 - Không import sâu vào file nội bộ (`@/packages/x/lib/y`, `@/plugins/p/x/lib/y`). Ngoại lệ duy nhất: entry server-only `@/plugins/<p>/<module>/server`. Nếu cần thì export qua `index.ts`, hoặc chuyển xuống `core/` nếu đó là hạ tầng.
 - Hai module cùng cần một thứ hạ tầng → đưa thứ đó vào `core/`.
 - Plugin không import plugin khác. Package không import plugin.
@@ -90,7 +94,7 @@ Luôn dùng `@/` (→ `src/`). Import tương đối chỉ dùng bên trong cùn
 
 ## 6. Plugin
 
-- Plugin tính năng = thư mục trong `src/plugins/` có `manifest.ts`, đăng ký trong `src/plugins/registry.ts`. Sidebar admin được sinh từ `[...PLUGINS, ...PACKAGES]` (`src/app/_chrome/adminNav.ts`), không hard-code menu.
+- Plugin tính năng = thư mục trong `src/plugins/` có `manifest.ts`, đăng ký trong `src/plugins/registry.ts`. Sidebar admin được sinh từ `[...PLUGINS, ...PACKAGES]` (`src/app/admin/_chrome/adminNav.ts`), không hard-code menu. Dự án muốn lên trang chủ thì khai báo `showcase` trong manifest; hình bìa (nếu có) ở `src/app/(site)/_home/covers.tsx`.
 - **Quy ước cho plugin mới** (mẫu: `sword-x-staff`):
   - bảng DB có tiền tố riêng (`sxs_…`), RLS kèm `has_permission('<khoá>')`;
   - path do plugin sở hữu (`<plugin>/<lõi>/lib/paths.ts`), không đưa vào `core/routes.ts`;

@@ -15,6 +15,17 @@ const eslintConfig = defineConfig([
   ...nextTs,
   { files: ['src/**/*.{ts,tsx}'], rules: restrict() },
   {
+    // The parentheses of the route group are escaped: they are glob syntax.
+    files: ['src/app/\\(site\\)/**/*.{ts,tsx}'],
+    rules: restrict(
+      ban(['@/app/admin/*', '@/plugins/*/admin'], 'Site công khai không import màn quản trị'),
+    ),
+  },
+  {
+    files: ['src/app/admin/**/*.{ts,tsx}'],
+    rules: restrict(ban(['@/app/(site)/*'], 'Quản trị không import site công khai')),
+  },
+  {
     files: ['src/core/**/*.{ts,tsx}'],
     rules: restrict(
       ban(

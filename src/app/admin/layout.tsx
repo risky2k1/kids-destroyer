@@ -1,7 +1,7 @@
 import { can } from '@/core/acl/access';
 import { requireArea } from '@/core/auth/session';
 import { disabledModules } from '@/core/modules/server';
-import { AdminShell } from '@/app/_chrome/AdminShell';
+import { AdminShell } from '@/app/admin/_chrome/AdminShell';
 import { getSettings } from '@/packages/settings';
 import { countPendingPlaces } from '@/plugins/places/shared/server';
 

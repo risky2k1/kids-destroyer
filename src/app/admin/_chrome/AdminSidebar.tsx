@@ -33,7 +33,7 @@ import {
   SidebarTrigger,
 } from '@/themes/neobrutal/ui/sidebar';
 import { activeNav, adminNav } from './adminNav';
-import { BrandMark } from './BrandMark';
+import { BrandMark } from '@/app/_chrome/BrandMark';
 
 const itemClass =
   'h-7 border-0 font-base text-sm text-foreground outline-0 shadow-none hover:bg-foreground/5 hover:text-foreground hover:outline-transparent';
