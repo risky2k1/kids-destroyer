@@ -71,7 +71,7 @@ export function buildAtlas(texts: string[]): {
 
   const fontSize = Math.round(ATLAS_TILE_HEIGHT * 0.75);
   const padX = 24;
-  const font = `500 ${fontSize}px ${ATLAS_FONT}`;
+  const font = `600 ${fontSize}px ${ATLAS_FONT}`;
   measureCtx.font = font;
 
   const widths = unique.map((text) => {

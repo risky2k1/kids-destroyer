@@ -46,7 +46,10 @@ export interface WordParticle {
   region: Region;
 }
 
-export const PARTICLE_COUNT = 1000;
+// Raised from 1000 to 12000 during Task 5 visual tuning (spec §9):
+// 1000 particles across 29 petals (~27 words/petal) read as a sparse starburst in bloom;
+// 12000 gives dense silk-thread petal surfaces while keeping 1 GPU draw call and smooth FPS.
+export const PARTICLE_COUNT = 12000;
 
 function estimatePetalArea(petal: PetalSpec): number {
   const nu = 8;
@@ -170,7 +173,7 @@ export function generateParticles(
         region: 'petal',
         part: [petal.layer, petal.azimuth, petal.length, petal.width, 0],
         uv: [u, v],
-        size: 0.085 + rand() * 0.045,
+        size: 0.062 + rand() * 0.032,
         delay: rand(),
         tint: rand() * 2 - 1,
       });
@@ -191,7 +194,7 @@ export function generateParticles(
       region: 'stem',
       part: [0, 0, 0, 0, 0],
       uv: [t, theta],
-      size: 0.075 + rand() * 0.03,
+      size: 0.068 + rand() * 0.028,
       delay: rand(),
       tint: rand() * 2 - 1,
     });
@@ -213,7 +216,7 @@ export function generateParticles(
         region: 'leaf',
         part: [kindCode, leaf.attachY, leaf.azimuth, leaf.length, leaf.width],
         uv: [u, v],
-        size: leaf.kind === 'sepal' ? 0.1 + rand() * 0.04 : 0.085 + rand() * 0.035,
+        size: leaf.kind === 'sepal' ? 0.095 + rand() * 0.035 : 0.075 + rand() * 0.03,
         delay: rand(),
         tint: rand() * 2 - 1,
       });

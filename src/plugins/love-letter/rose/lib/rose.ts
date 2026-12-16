@@ -25,39 +25,39 @@ export interface LeafSpec {
 
 export const LAYER_COUNTS: readonly number[] = [3, 5, 5, 8, 8];
 export const STEM_LENGTH = 7;
-export const STEM_RADIUS = 0.16;
+export const STEM_RADIUS = 0.19;
 
 export const SHAPE: Record<string, number> = {
-  BUD_BASE_R_IN: 0.08,
-  BUD_BASE_R_OUT: 0.34,
-  BLOOM_BASE_R_IN: 0.12,
-  BLOOM_BASE_R_OUT: 0.48,
-  BUD_TILT_IN: 0.12,
-  BUD_TILT_OUT: 0.38,
-  BLOOM_TILT_IN: 0.36,
-  BLOOM_TILT_OUT: 1.38,
-  BUD_BEND_IN: -0.34,
-  BUD_BEND_OUT: -0.62,
-  BLOOM_BEND_IN: -0.22,
-  BLOOM_BEND_OUT: 0.16,
-  BLOOM_CURL_IN: 0.06,
-  BLOOM_CURL_OUT: 0.52,
-  BUD_WRAP: 0.85,
-  BLOOM_WRAP: 0.22,
-  BUD_CUP: 0.22,
-  BLOOM_CUP: 0.14,
-  RUFFLE_AMP: 0.18,
+  BUD_BASE_R_IN: 0.1,
+  BUD_BASE_R_OUT: 0.42,
+  BLOOM_BASE_R_IN: 0.14,
+  BLOOM_BASE_R_OUT: 0.56,
+  BUD_TILT_IN: 0.18,
+  BUD_TILT_OUT: 0.56,
+  BLOOM_TILT_IN: 0.28,
+  BLOOM_TILT_OUT: 1.18,
+  BUD_BEND_IN: -0.42,
+  BUD_BEND_OUT: -0.96,
+  BLOOM_BEND_IN: -0.14,
+  BLOOM_BEND_OUT: 0.18,
+  BLOOM_CURL_IN: 0.04,
+  BLOOM_CURL_OUT: 0.24,
+  BUD_WRAP: 0.92,
+  BLOOM_WRAP: 0.34,
+  BUD_CUP: 0.28,
+  BLOOM_CUP: 0.22,
+  RUFFLE_AMP: 0.22,
   RUFFLE_FREQ: 5.5,
-  STEM_CURVE_X: 0.22,
-  STEM_CURVE_Z: 0.12,
-  SEPAL_BASE_R: 0.34,
-  SEPAL_BUD_TILT: 0.42,
-  SEPAL_BLOOM_TILT: 2.15,
-  SEPAL_BUD_BEND: -0.45,
+  STEM_CURVE_X: 0.2,
+  STEM_CURVE_Z: 0.1,
+  SEPAL_BASE_R: 0.42,
+  SEPAL_BUD_TILT: 0.52,
+  SEPAL_BLOOM_TILT: 2.05,
+  SEPAL_BUD_BEND: -0.62,
   SEPAL_BLOOM_BEND: 0.35,
-  LEAF_TILT: 1.08,
-  LEAF_DROOP: 0.55,
-  LEAF_FOLD: 0.14,
+  LEAF_TILT: 1.12,
+  LEAF_DROOP: 0.48,
+  LEAF_FOLD: 0.16,
 };
 
 const PI = Math.PI;
@@ -65,8 +65,8 @@ const GOLDEN_OFFSET = 2.399963229728653;
 
 function buildPetals(): PetalSpec[] {
   const petals: PetalSpec[] = [];
-  const layerLengths = [1.85, 2.25, 2.65, 3.0, 3.3];
-  const layerWidths = [1.05, 1.4, 1.75, 2.05, 2.3];
+  const layerLengths = [1.55, 1.95, 2.35, 2.75, 3.15];
+  const layerWidths = [1.35, 1.8, 2.25, 2.65, 3.05];
 
   for (let layer = 0; layer < LAYER_COUNTS.length; layer++) {
     const count = LAYER_COUNTS[layer];
@@ -86,8 +86,8 @@ function buildPetals(): PetalSpec[] {
 
 function buildLeaves(): LeafSpec[] {
   const leaves: LeafSpec[] = [
-    { kind: 'leaf', attachY: -2.4, azimuth: 0.6, length: 2.1, width: 1.05 },
-    { kind: 'leaf', attachY: -4.2, azimuth: 3.75, length: 2.35, width: 1.15 },
+    { kind: 'leaf', attachY: -2.4, azimuth: 0.55, length: 2.25, width: 1.2 },
+    { kind: 'leaf', attachY: -4.2, azimuth: 3.7, length: 2.5, width: 1.3 },
   ];
   const sepalCount = 5;
   for (let i = 0; i < sepalCount; i++) {
@@ -95,8 +95,8 @@ function buildLeaves(): LeafSpec[] {
       kind: 'sepal',
       attachY: 0,
       azimuth: (i * 2 * PI) / sepalCount + 0.3,
-      length: 1.75,
-      width: 0.52,
+      length: 1.25,
+      width: 0.48,
     });
   }
   return leaves;
@@ -180,7 +180,7 @@ function petalPos(p: PetalSpec, u: number, v: number, open: number): Vec3 {
   }
 
   const endAng = tilt + bend * u + curl * u * u;
-  const widthEnv = Math.sin(PI * Math.pow(clamp(u, 0.001, 0.999), 0.65));
+  const widthEnv = Math.pow(Math.sin(PI * Math.pow(clamp(u, 0.001, 0.999), 0.46)), 0.48);
   const halfW = p.width * 0.5 * widthEnv;
   const lat = v * halfW;
 
@@ -194,7 +194,7 @@ function petalPos(p: PetalSpec, u: number, v: number, open: number): Vec3 {
   y = Math.max(0.0, y);
 
   const wrap = mix(SHAPE.BUD_WRAP, SHAPE.BLOOM_WRAP, open);
-  const rSafe = Math.max(r, 0.32);
+  const rSafe = Math.max(r, 0.34);
   const dPhi = (lat * wrap) / rSafe;
   const flatLat = lat * (1.0 - wrap);
 
@@ -222,7 +222,7 @@ export function petalPoint(p: PetalSpec, u: number, v: number, open: number): Su
 
 function stemPos(t: number, theta: number): Vec3 {
   const c = stemCenter(t);
-  const rad = STEM_RADIUS * (0.85 + 0.35 * t);
+  const rad = STEM_RADIUS * (0.85 + 0.45 * t);
   return [c[0] + Math.cos(theta) * rad, c[1], c[2] + Math.sin(theta) * rad];
 }
 
@@ -243,7 +243,7 @@ function leafPos(l: LeafSpec, u: number, v: number, open: number): Vec3 {
 
   const baseT = clamp(-l.attachY / STEM_LENGTH, 0.0, 1.0);
   const baseCenter = stemCenter(baseT);
-  const baseR = isSepal ? SHAPE.SEPAL_BASE_R : STEM_RADIUS * (0.85 + 0.35 * baseT);
+  const baseR = isSepal ? SHAPE.SEPAL_BASE_R : STEM_RADIUS * (0.85 + 0.45 * baseT);
 
   let r = baseR;
   let y = baseCenter[1];

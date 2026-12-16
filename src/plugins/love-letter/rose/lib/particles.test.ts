@@ -13,7 +13,7 @@ const entries: LanguageEntry[] = data;
 
 describe('particle generator', () => {
   it('generates exactly count particles', () => {
-    expect(PARTICLE_COUNT).toBe(1000);
+    expect(PARTICLE_COUNT).toBe(12000);
     expect(generateParticles(entries, 1000, 1)).toHaveLength(1000);
     expect(generateParticles(entries, 22186, 1)).toHaveLength(22186);
   });

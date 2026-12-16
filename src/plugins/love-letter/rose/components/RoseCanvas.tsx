@@ -43,12 +43,13 @@ function ResponsiveCamera() {
 
   useEffect(() => {
     const aspect = size.width / Math.max(size.height, 1);
-    const baseDist = aspect < 0.75 ? 16.5 : 12.2;
-    const elev = (30 * Math.PI) / 180;
-    const y = -1 + Math.sin(elev) * baseDist;
+    const baseDist = aspect < 0.75 ? 19.5 : 11.2;
+    const elev = (40 * Math.PI) / 180;
+    const targetY = -0.65;
+    const y = targetY + Math.sin(elev) * baseDist;
     const z = Math.cos(elev) * baseDist;
     camera.position.set(0, y, z);
-    camera.lookAt(0, -1, 0);
+    camera.lookAt(0, targetY, 0);
   }, [camera, size.width, size.height]);
 
   return null;
@@ -106,7 +107,7 @@ export default function RoseCanvas() {
     <div className="relative h-full w-full bg-[#05030a]">
       <Canvas
         dpr={[1, 2]}
-        camera={{ fov: 45, near: 0.1, far: 100, position: [0, 5.1, 10.6] }}
+        camera={{ fov: 45, near: 0.1, far: 100, position: [0, 6.5, 8.6] }}
         fallback={<WebGLFallback />}
       >
         <color attach="background" args={['#05030a']} />
@@ -114,11 +115,11 @@ export default function RoseCanvas() {
         <BloomDriver target={target} frozen={frozenOpen} openRef={openRef} />
         <WordParticles particles={particles} openRef={openRef} />
         <OrbitControls
-          target={[0, -1, 0]}
+          target={[0, -0.65, 0]}
           enableDamping
           enablePan
-          minDistance={1.4}
-          maxDistance={38}
+          minDistance={1.1}
+          maxDistance={36}
         />
       </Canvas>
 
