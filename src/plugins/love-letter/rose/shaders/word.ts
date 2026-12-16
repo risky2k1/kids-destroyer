@@ -75,7 +75,7 @@ vec3 formationPosition(vec3 targetPos, vec3 scatterPos, float localForm, float d
 
   vec3 basePos = mix(scatterPos + drift, targetPos, t);
 
-  float swirlAng = FORM_SWIRL_RAD * pow(inv, 1.6);
+  float swirlAng = inv > 0.0 ? FORM_SWIRL_RAD * pow(inv, 1.6) : 0.0;
   float cosA = cos(swirlAng);
   float sinA = sin(swirlAng);
 
@@ -269,7 +269,7 @@ void main() {
     bool isGreen = aPart.x >= 0.5;
     vec3 pinkCol = vec3(0.95, 0.46, 0.72);
     vec3 greenCol = vec3(0.18, 0.82, 0.54);
-    vColor = (isGreen ? greenCol : pinkCol) * 0.34 + vec3(0.015, 0.015, 0.015) * aTint;
+    vColor = max((isGreen ? greenCol : pinkCol) * 0.34 + vec3(0.015, 0.015, 0.015) * aTint, vec3(0.0));
     vShimmer = 0.65 + 0.35 * sin(uTime * 1.4 + aPart2 * 2.3);
 
     vec4 mvPos = modelViewMatrix * vec4(worldPos, 1.0);
@@ -311,7 +311,7 @@ void main() {
     float funnelShade = mix(0.14, 1.0, clamp(layerFrac * 0.55 + u * 0.75, 0.0, 1.0)) * mix(0.32, 1.0, baseFade);
     // Linear-alpha 22k tuned gain: keeps silk-thread detail in bud and deep center in bloom
     float budAtten = mix(0.15, 0.34, pOpen);
-    vColor = col * funnelShade * budAtten + vec3(0.012, 0.004, 0.01) * aTint;
+    vColor = max(col * funnelShade * budAtten + vec3(0.012, 0.004, 0.01) * aTint, vec3(0.0));
   } else if (aRegion < 1.5) {
     float t = aUV.x;
     float theta = aUV.y;
@@ -325,7 +325,7 @@ void main() {
     vec3 emeraldTop = vec3(0.12, 0.78, 0.54);
     vec3 emeraldBot = vec3(0.05, 0.50, 0.38);
     float collarAtten = mix(0.62, 1.0, smoothstep(0.0, 0.22, t));
-    vColor = mix(emeraldTop, emeraldBot, t) * 0.19 * collarAtten + vec3(0.008, 0.012, 0.01) * aTint;
+    vColor = max(mix(emeraldTop, emeraldBot, t) * 0.19 * collarAtten + vec3(0.008, 0.012, 0.01) * aTint, vec3(0.0));
   } else {
     float sOpen = particleOpen(uOpen, LAYER_COUNT - 1.0, aDelay, LAYER_COUNT);
     float u = aUV.x;
@@ -343,7 +343,7 @@ void main() {
     vec3 leafBase = isSepal ? vec3(0.12, 0.76, 0.48) : vec3(0.14, 0.76, 0.36);
     vec3 leafTip = isSepal ? vec3(0.24, 0.86, 0.58) : vec3(0.30, 0.88, 0.46);
     float leafGain = isSepal ? mix(0.20, 0.14, sOpen) : 0.25;
-    vColor = mix(leafBase, leafTip, u) * leafGain + vec3(0.006, 0.012, 0.006) * aTint;
+    vColor = max(mix(leafBase, leafTip, u) * leafGain + vec3(0.006, 0.012, 0.006) * aTint, vec3(0.0));
   }
 
   vec3 xAxis = normalize(du);

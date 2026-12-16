@@ -202,8 +202,9 @@ export default function RoseCanvas() {
       <div className="pointer-events-none fixed inset-x-0 bottom-6 z-10 flex items-center justify-center gap-3">
         <Button
           type="button"
+          size="lg"
           onClick={handleToggle}
-          className="pointer-events-auto h-11 min-w-28 px-6 text-base"
+          className="pointer-events-auto h-11 min-w-28 px-6 text-base sm:h-11 sm:px-6"
         >
           {wantOpen === 1 ? 'Khép' : 'Nở'}
         </Button>
@@ -211,8 +212,9 @@ export default function RoseCanvas() {
           <Button
             type="button"
             variant="neutral"
+            size="lg"
             onClick={handleReplay}
-            className="pointer-events-auto h-11 px-4 text-sm"
+            className="pointer-events-auto h-11 px-4 text-sm sm:h-11 sm:px-4"
           >
             Tụ lại
           </Button>

@@ -60,7 +60,7 @@ export function formationPosition(
   const by = mix(scatter[1] + driftY, target[1], t);
   const bz = mix(scatter[2] + driftZ, target[2], t);
 
-  const swirlAng = FORMATION.SWIRL_RAD * Math.pow(inv, 1.6);
+  const swirlAng = inv > 0.0 ? FORMATION.SWIRL_RAD * Math.pow(inv, 1.6) : 0.0;
   const cosA = Math.cos(swirlAng);
   const sinA = Math.sin(swirlAng);
 
