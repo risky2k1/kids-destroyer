@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { ambientPosition } from './formation';
 import { mulberry32 } from './random';
 import {
   LEAVES,
@@ -17,12 +18,13 @@ export interface LanguageEntry {
   text: string;
 }
 
-export type Region = 'petal' | 'stem' | 'leaf';
+export type Region = 'petal' | 'stem' | 'leaf' | 'ambient';
 
 export const REGION_CODE: Record<Region, number> = {
   petal: 0,
   stem: 1,
   leaf: 2,
+  ambient: 3,
 };
 
 export interface ParticleSeed {
@@ -31,6 +33,7 @@ export interface ParticleSeed {
   region: Region;
   part: [number, number, number, number, number];
   uv: [number, number];
+  scatter: Vec3;
   size: number;
   delay: number;
   tint: number;
@@ -46,10 +49,8 @@ export interface WordParticle {
   region: Region;
 }
 
-// Raised from 1000 to 12000 during Task 5 visual tuning (spec §9):
-// 1000 particles across 29 petals (~27 words/petal) read as a sparse starburst in bloom;
-// 12000 gives dense silk-thread petal surfaces while keeping 1 GPU draw call and smooth FPS.
-export const PARTICLE_COUNT = 12000;
+// Phase 2 full particle budget from plan.md §3 & §11 (74% petal, 9% stem, 9% leaf, 8% ambient).
+export const PARTICLE_COUNT = 22186;
 
 function estimatePetalArea(petal: PetalSpec): number {
   const nu = 8;
@@ -143,6 +144,20 @@ function stratifiedUV(
   return [u, v];
 }
 
+function sampleCylindrical(
+  rMin: number,
+  rMax: number,
+  yMin: number,
+  yMax: number,
+  rand: () => number,
+): Vec3 {
+  const theta = rand() * Math.PI * 2;
+  // Sqrt distribution spreads density evenly across cylindrical ring area.
+  const r = Math.sqrt(rMin * rMin + rand() * (rMax * rMax - rMin * rMin));
+  const y = yMin + rand() * (yMax - yMin);
+  return [Math.cos(theta) * r, y, Math.sin(theta) * r];
+}
+
 export function generateParticles(
   data: LanguageEntry[],
   count: number,
@@ -153,9 +168,10 @@ export function generateParticles(
   const drawPhrase = createPhraseDrawer(data, rand);
   const result: ParticleSeed[] = [];
 
-  const petalTotal = Math.round(count * 0.8);
-  const stemTotal = Math.round(count * 0.1);
-  const leafTotal = count - petalTotal - stemTotal;
+  const petalTotal = Math.round(count * 0.74);
+  const stemTotal = Math.round(count * 0.09);
+  const leafTotal = Math.round(count * 0.09);
+  const ambientTotal = count - petalTotal - stemTotal - leafTotal;
 
   const petalAreas = PETALS.map(estimatePetalArea);
   const petalCounts = allocateByWeight(petalAreas, petalTotal);
@@ -173,7 +189,8 @@ export function generateParticles(
         region: 'petal',
         part: [petal.layer, petal.azimuth, petal.length, petal.width, 0],
         uv: [u, v],
-        size: 0.062 + rand() * 0.032,
+        scatter: sampleCylindrical(6.5, 16.0, -8.0, 8.0, rand),
+        size: 0.052 + rand() * 0.026,
         delay: rand(),
         tint: rand() * 2 - 1,
       });
@@ -194,7 +211,8 @@ export function generateParticles(
       region: 'stem',
       part: [0, 0, 0, 0, 0],
       uv: [t, theta],
-      size: 0.068 + rand() * 0.028,
+      scatter: sampleCylindrical(6.5, 16.0, -8.0, 8.0, rand),
+      size: 0.056 + rand() * 0.024,
       delay: rand(),
       tint: rand() * 2 - 1,
     });
@@ -216,11 +234,32 @@ export function generateParticles(
         region: 'leaf',
         part: [kindCode, leaf.attachY, leaf.azimuth, leaf.length, leaf.width],
         uv: [u, v],
-        size: leaf.kind === 'sepal' ? 0.095 + rand() * 0.035 : 0.075 + rand() * 0.03,
+        scatter: sampleCylindrical(6.5, 16.0, -8.0, 8.0, rand),
+        size: leaf.kind === 'sepal' ? 0.08 + rand() * 0.03 : 0.064 + rand() * 0.026,
         delay: rand(),
         tint: rand() * 2 - 1,
       });
     }
+  }
+
+  for (let i = 0; i < ambientTotal; i++) {
+    const entry = drawPhrase();
+    const colorCode = rand() < 0.65 ? 0 : 1; // 0 = pink, 1 = emerald/green
+    const freqR = 0.22 + rand() * 0.35;
+    const freqY = 0.18 + rand() * 0.32;
+    const amp = 0.2 + rand() * 0.35; // <= 0.55 so r_min(5.0) - amp >= 4.45 > 4.2
+    const phase = rand() * Math.PI * 2;
+    result.push({
+      text: entry.text,
+      language: entry.lang,
+      region: 'ambient',
+      part: [colorCode, freqR, freqY, amp, phase],
+      uv: [0.5, 0],
+      scatter: sampleCylindrical(5.0, 11.5, -6.5, 5.5, rand),
+      size: 0.075 + rand() * 0.055,
+      delay: rand(),
+      tint: rand() * 2 - 1,
+    });
   }
 
   return result;
@@ -238,6 +277,13 @@ export function surfaceAt(p: ParticleSeed, open: number): SurfacePoint {
   }
   if (p.region === 'stem') {
     return stemPoint(p.uv[0], p.uv[1]);
+  }
+  if (p.region === 'ambient') {
+    return {
+      position: ambientPosition(p.scatter, p.part, 0),
+      tangent: [1, 0, 0],
+      normal: [0, 0, 1],
+    };
   }
   const spec: LeafSpec = {
     kind: p.part[0] > 0.5 ? 'sepal' : 'leaf',
@@ -260,12 +306,19 @@ export function toWordParticle(p: ParticleSeed, open: number): WordParticle {
   const basis = new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis);
   const rotation = new THREE.Euler().setFromRotationMatrix(basis);
 
-  const color =
-    p.region === 'petal'
-      ? new THREE.Color().setHSL(0.93 + p.tint * 0.02, 0.78, 0.52 + p.uv[0] * 0.28)
-      : p.region === 'stem'
-        ? new THREE.Color().setHSL(0.42 + p.tint * 0.02, 0.72, 0.42)
-        : new THREE.Color().setHSL(0.36 + p.tint * 0.02, 0.65, 0.45);
+  let color: THREE.Color;
+  if (p.region === 'petal') {
+    color = new THREE.Color().setHSL(0.93 + p.tint * 0.02, 0.78, 0.52 + p.uv[0] * 0.28);
+  } else if (p.region === 'stem') {
+    color = new THREE.Color().setHSL(0.42 + p.tint * 0.02, 0.72, 0.42);
+  } else if (p.region === 'ambient') {
+    color =
+      p.part[0] < 0.5
+        ? new THREE.Color().setHSL(0.94 + p.tint * 0.02, 0.72, 0.65)
+        : new THREE.Color().setHSL(0.41 + p.tint * 0.02, 0.68, 0.52);
+  } else {
+    color = new THREE.Color().setHSL(0.36 + p.tint * 0.02, 0.65, 0.45);
+  }
 
   return {
     text: p.text,

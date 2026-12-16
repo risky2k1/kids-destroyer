@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import data from '../data/LanguageData.json';
+import { ambientPosition } from './formation';
 import {
   PARTICLE_COUNT,
+  REGION_CODE,
   bloomPosition,
   budPosition,
   generateParticles,
+  surfaceAt,
   toWordParticle,
   type LanguageEntry,
 } from './particles';
@@ -13,23 +16,68 @@ const entries: LanguageEntry[] = data;
 
 describe('particle generator', () => {
   it('generates exactly count particles', () => {
-    expect(PARTICLE_COUNT).toBe(12000);
+    expect(PARTICLE_COUNT).toBe(22186);
+    expect(REGION_CODE.ambient).toBe(3);
     expect(generateParticles(entries, 1000, 1)).toHaveLength(1000);
     expect(generateParticles(entries, 22186, 1)).toHaveLength(22186);
   });
 
-  it('splits regions about 80/10/10', () => {
-    const particles = generateParticles(entries, 1000, 1);
+  it('splits regions about 74/9/9/8', () => {
+    const particles = generateParticles(entries, 2000, 1);
     const petalRatio = particles.filter((p) => p.region === 'petal').length / particles.length;
     const stemRatio = particles.filter((p) => p.region === 'stem').length / particles.length;
     const leafRatio = particles.filter((p) => p.region === 'leaf').length / particles.length;
+    const ambientRatio = particles.filter((p) => p.region === 'ambient').length / particles.length;
 
-    expect(petalRatio).toBeGreaterThanOrEqual(0.75);
-    expect(petalRatio).toBeLessThanOrEqual(0.85);
+    expect(petalRatio).toBeGreaterThanOrEqual(0.7);
+    expect(petalRatio).toBeLessThanOrEqual(0.78);
     expect(stemRatio).toBeGreaterThanOrEqual(0.07);
-    expect(stemRatio).toBeLessThanOrEqual(0.13);
+    expect(stemRatio).toBeLessThanOrEqual(0.11);
     expect(leafRatio).toBeGreaterThanOrEqual(0.07);
-    expect(leafRatio).toBeLessThanOrEqual(0.13);
+    expect(leafRatio).toBeLessThanOrEqual(0.11);
+    expect(ambientRatio).toBeGreaterThanOrEqual(0.06);
+    expect(ambientRatio).toBeLessThanOrEqual(0.1);
+  });
+
+  it('places rose scatter points in cylindrical shell r in [6.5, 16] and y in [-8, 8]', () => {
+    const particles = generateParticles(entries, 1000, 1);
+    for (const p of particles) {
+      if (p.region === 'ambient') continue;
+      const r = Math.hypot(p.scatter[0], p.scatter[2]);
+      expect(r).toBeGreaterThanOrEqual(6.5);
+      expect(r).toBeLessThanOrEqual(16.0);
+      expect(p.scatter[1]).toBeGreaterThanOrEqual(-8.0);
+      expect(p.scatter[1]).toBeLessThanOrEqual(8.0);
+    }
+  });
+
+  it('keeps every ambient particle outside the rose core across time including drift', () => {
+    const particles = generateParticles(entries, 1000, 1);
+    const ambients = particles.filter((p) => p.region === 'ambient');
+    expect(ambients.length).toBeGreaterThan(0);
+    for (const p of ambients) {
+      for (const time of [0, 3.5, 9.2, 18.7]) {
+        const pos = ambientPosition(p.scatter, p.part, time);
+        expect(Math.hypot(pos[0], pos[2])).toBeGreaterThanOrEqual(4.2);
+      }
+    }
+  });
+
+  it('handles ambient explicitly in surfaceAt and toWordParticle', () => {
+    const particles = generateParticles(entries, 1000, 1);
+    const pinkAmbient = particles.find((p) => p.region === 'ambient' && p.part[0] < 0.5)!;
+    const greenAmbient = particles.find((p) => p.region === 'ambient' && p.part[0] >= 0.5)!;
+    expect(pinkAmbient).toBeDefined();
+    expect(greenAmbient).toBeDefined();
+
+    const sp = surfaceAt(pinkAmbient, 0);
+    expect(sp.position).toEqual(ambientPosition(pinkAmbient.scatter, pinkAmbient.part, 0));
+
+    const wpPink = toWordParticle(pinkAmbient, 1);
+    const wpGreen = toWordParticle(greenAmbient, 1);
+    expect(wpPink.region).toBe('ambient');
+    expect(wpPink.color.r).toBeGreaterThan(wpPink.color.g);
+    expect(wpGreen.color.g).toBeGreaterThan(wpGreen.color.r);
   });
 
   it('uses every phrase', () => {
@@ -100,7 +148,7 @@ describe('particle generator', () => {
       if (p.region === 'stem') {
         expect(p.uv[0]).toBeGreaterThanOrEqual(0);
         expect(p.uv[0]).toBeLessThanOrEqual(1);
-      } else {
+      } else if (p.region === 'petal' || p.region === 'leaf') {
         expect(p.uv[0]).toBeGreaterThanOrEqual(0);
         expect(p.uv[0]).toBeLessThanOrEqual(1);
         expect(p.uv[1]).toBeGreaterThanOrEqual(-1);
