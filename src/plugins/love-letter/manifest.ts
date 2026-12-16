@@ -13,19 +13,19 @@ export const loveLetterManifest: ModuleManifest = {
   showcase: [
     {
       key: 'rose',
-      kind: 'Tặng',
+      kind: 'gift',
       title: 'Hoa hồng',
       description: '“I love you” thành bông hoa',
       href: ROSE_PATH,
-      coverClass: 'bg-[#05030a]',
+      tone: 'night',
     },
     {
       key: 'xmas-tree',
-      kind: 'Tặng',
+      kind: 'gift',
       title: 'Cây thông Noel',
       description: '“I love you” thành cây thông',
       href: XMAS_TREE_PATH,
-      coverClass: 'bg-[#0b2a1c]',
+      tone: 'pine',
     },
   ],
 };

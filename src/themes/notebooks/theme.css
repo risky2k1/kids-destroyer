@@ -1,0 +1,11 @@
+/* Scoped with :has() so portaled dialogs get it and other areas never do. */
+:root:has(.theme-notebooks) {
+  --background: #fffdf4;
+  --desk: #c98d55;
+  --desk-grain: #7a48181f;
+  --desk-shadow: #3a1c0066;
+  --label-paper: #fffdf4;
+  --label-ink: #1b3f8b;
+  --pen-ink: #3c1f9e;
+  --grid-line: #7a83ff66;
+}

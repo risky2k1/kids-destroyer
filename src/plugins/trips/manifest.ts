@@ -11,11 +11,11 @@ export const tripsManifest: ModuleManifest = {
   showcase: [
     {
       key: 'trips',
-      kind: 'Vở',
+      kind: 'app',
       title: 'Chuyến đi',
       description: 'Nơi đã đi và sắp đi',
       href: TRIPS_PATHS.public,
-      coverClass: 'bg-chart-4',
+      tone: 'green',
     },
   ],
   nav: [

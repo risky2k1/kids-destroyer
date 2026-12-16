@@ -1,15 +1,17 @@
 import type { ModuleManifest } from './nav';
 
+/** Named, not a class: each theme picks its own colours. */
+export type ShowcaseTone = 'blue' | 'yellow' | 'green' | 'night' | 'pine';
+
 /** One project on the public home page. */
 export type ShowcaseItem = {
-  /** Picks the cover art in app/(site)/_home. */
+  /** Picks the cover art in the theme. */
   key: string;
-  kind: 'Vở' | 'Tặng';
+  kind: 'app' | 'gift';
   title: string;
   description: string;
   href: string;
-  /** Literal Tailwind class so the scanner sees it. */
-  coverClass: string;
+  tone: ShowcaseTone;
   needsLogin?: boolean;
 };
 

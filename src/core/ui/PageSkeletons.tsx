@@ -165,7 +165,7 @@ export function AssignmentsPageSkeleton() {
 
 export function PlacesPickerSkeleton() {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-5 bg-background px-4 py-6">
+    <main className="mx-auto flex min-h-[calc(100dvh-var(--site-header-h,0px))] w-full max-w-md flex-col gap-5 bg-background px-4 py-6">
       <Skeleton className="h-9 w-48" />
       <div className="grid grid-cols-3 gap-1.5">
         <Skeleton className="h-11" />

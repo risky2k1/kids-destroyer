@@ -30,11 +30,11 @@ export const kidsLearningManifest: ModuleManifest = {
   showcase: [
     {
       key: 'learning',
-      kind: 'Vở',
+      kind: 'app',
       title: 'Học tập',
       description: 'Giao bài, làm bài, chấm bài',
       href: PATHS.parent.root,
-      coverClass: 'bg-chart-2',
+      tone: 'blue',
       needsLogin: true,
     },
   ],

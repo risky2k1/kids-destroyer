@@ -11,11 +11,11 @@ export const placesManifest: ModuleManifest = {
   showcase: [
     {
       key: 'places',
-      kind: 'Vở',
+      kind: 'app',
       title: 'Đi đâu giờ?',
       description: 'Bấm xáo, máy chọn quán',
       href: PLACES_PATHS.public,
-      coverClass: 'bg-chart-3',
+      tone: 'yellow',
     },
   ],
   nav: [

@@ -10,20 +10,30 @@ const restrict = (...patterns) => ({
 });
 const ban = (group, message) => ({ group, message });
 
+const themeInternals = ban(['@/themes/*'], 'Chỉ import theme đang dùng: @/themes');
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   { files: ['src/**/*.{ts,tsx}'], rules: restrict() },
   {
+    files: ['src/app/**/*.{ts,tsx}'],
+    rules: restrict(themeInternals),
+  },
+  {
     // The parentheses of the route group are escaped: they are glob syntax.
     files: ['src/app/\\(site\\)/**/*.{ts,tsx}'],
     rules: restrict(
+      themeInternals,
       ban(['@/app/admin/*', '@/plugins/*/admin'], 'Site công khai không import màn quản trị'),
     ),
   },
   {
     files: ['src/app/admin/**/*.{ts,tsx}'],
-    rules: restrict(ban(['@/app/(site)/*'], 'Quản trị không import site công khai')),
+    rules: restrict(
+      themeInternals,
+      ban(['@/app/(site)/*'], 'Quản trị không import site công khai'),
+    ),
   },
   {
     files: ['src/core/**/*.{ts,tsx}'],

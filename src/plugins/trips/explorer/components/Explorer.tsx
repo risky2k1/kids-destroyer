@@ -53,7 +53,7 @@ export function Explorer({ trips, provinces }: { trips: Trip[]; provinces: Provi
 
   return (
     // One viewport: phone stacks header / list / map; md+ puts the panel left, map right.
-    <main className="mx-auto flex h-dvh w-full max-w-6xl flex-col gap-4 overflow-hidden bg-background px-4 py-4 md:grid md:grid-cols-[22rem_1fr] md:grid-rows-[auto_1fr] md:py-6">
+    <main className="mx-auto flex h-[calc(100dvh-var(--site-header-h,0px))] w-full max-w-6xl flex-col gap-4 overflow-hidden bg-background px-4 py-4 md:grid md:grid-cols-[22rem_1fr] md:grid-rows-[auto_1fr] md:py-6">
       <div className="flex shrink-0 flex-col gap-4">
         <h1 className="font-heading text-3xl">Chuyến đi</h1>
         <ul className="flex flex-wrap gap-4 text-sm">

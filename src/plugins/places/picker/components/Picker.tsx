@@ -53,7 +53,7 @@ export function Picker({
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-5 bg-background px-4 py-6">
+    <main className="mx-auto flex min-h-[calc(100dvh-var(--site-header-h,0px))] w-full max-w-md flex-col gap-5 bg-background px-4 py-6">
       <h1 className="text-3xl font-heading">Đi đâu giờ?</h1>
 
       {places.length === 0 ? (
