@@ -269,12 +269,12 @@ void main() {
     bool isGreen = aPart.x >= 0.5;
     vec3 pinkCol = vec3(0.95, 0.46, 0.72);
     vec3 greenCol = vec3(0.18, 0.82, 0.54);
-    vColor = (isGreen ? greenCol : pinkCol) * 0.42 + vec3(0.02, 0.02, 0.02) * aTint;
+    vColor = (isGreen ? greenCol : pinkCol) * 0.34 + vec3(0.015, 0.015, 0.015) * aTint;
     vShimmer = 0.65 + 0.35 * sin(uTime * 1.4 + aPart2 * 2.3);
 
     vec4 mvPos = modelViewMatrix * vec4(worldPos, 1.0);
     vViewDist = -mvPos.z;
-    vNearFade = smoothstep(1.4, 4.0, vViewDist);
+    vNearFade = smoothstep(2.0, 5.2, vViewDist);
     vUv = vec2(aTile.x + uv.x * aTile.z, aTile.y + uv.y * aTile.w);
     gl_Position = projectionMatrix * mvPos;
     return;
@@ -309,9 +309,9 @@ void main() {
     vec3 col = mix(baseCol, palePink, rim * (0.35 + 0.65 * layerFrac));
     float baseFade = smoothstep(0.03, 0.38, u);
     float funnelShade = mix(0.14, 1.0, clamp(layerFrac * 0.55 + u * 0.75, 0.0, 1.0)) * mix(0.32, 1.0, baseFade);
-    // Linear-alpha 22k baseline gain (~0.5x Phase 1)
-    float budAtten = mix(0.24, 0.40, pOpen);
-    vColor = col * funnelShade * budAtten + vec3(0.015, 0.005, 0.012) * aTint;
+    // Linear-alpha 22k tuned gain: keeps silk-thread detail in bud and deep center in bloom
+    float budAtten = mix(0.15, 0.34, pOpen);
+    vColor = col * funnelShade * budAtten + vec3(0.012, 0.004, 0.01) * aTint;
   } else if (aRegion < 1.5) {
     float t = aUV.x;
     float theta = aUV.y;
@@ -322,9 +322,10 @@ void main() {
     du = stemPos(t1, theta) - stemPos(t0, theta);
     dv = stemPos(t, theta + eps) - stemPos(t, theta - eps);
 
-    vec3 emeraldTop = vec3(0.12, 0.80, 0.56);
-    vec3 emeraldBot = vec3(0.05, 0.52, 0.40);
-    vColor = mix(emeraldTop, emeraldBot, t) * 0.28 + vec3(0.01, 0.015, 0.012) * aTint;
+    vec3 emeraldTop = vec3(0.12, 0.78, 0.54);
+    vec3 emeraldBot = vec3(0.05, 0.50, 0.38);
+    float collarAtten = mix(0.62, 1.0, smoothstep(0.0, 0.22, t));
+    vColor = mix(emeraldTop, emeraldBot, t) * 0.19 * collarAtten + vec3(0.008, 0.012, 0.01) * aTint;
   } else {
     float sOpen = particleOpen(uOpen, LAYER_COUNT - 1.0, aDelay, LAYER_COUNT);
     float u = aUV.x;
@@ -339,10 +340,10 @@ void main() {
     dv = leafPos(aPart, aPart2, u, v1, sOpen) - leafPos(aPart, aPart2, u, v0, sOpen);
 
     bool isSepal = aPart.x > 0.5;
-    vec3 leafBase = isSepal ? vec3(0.12, 0.78, 0.48) : vec3(0.14, 0.78, 0.36);
-    vec3 leafTip = isSepal ? vec3(0.26, 0.88, 0.60) : vec3(0.32, 0.90, 0.48);
-    float leafGain = isSepal ? mix(0.28, 0.18, sOpen) : 0.34;
-    vColor = mix(leafBase, leafTip, u) * leafGain + vec3(0.008, 0.015, 0.008) * aTint;
+    vec3 leafBase = isSepal ? vec3(0.12, 0.76, 0.48) : vec3(0.14, 0.76, 0.36);
+    vec3 leafTip = isSepal ? vec3(0.24, 0.86, 0.58) : vec3(0.30, 0.88, 0.46);
+    float leafGain = isSepal ? mix(0.20, 0.14, sOpen) : 0.25;
+    vColor = mix(leafBase, leafTip, u) * leafGain + vec3(0.006, 0.012, 0.006) * aTint;
   }
 
   vec3 xAxis = normalize(du);
