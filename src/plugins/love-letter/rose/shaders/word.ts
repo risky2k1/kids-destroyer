@@ -377,7 +377,8 @@ void main() {
   }
 
   // Slightly boost floating cloud visibility before words overlap into the dense bud
-  vColor *= mix(1.45, 1.0, pForm);
+  // 0.63: the 117-language phrases carry 1.58x the ink of the 7 the gains were tuned on
+  vColor *= mix(1.45, 1.0, pForm) * 0.63;
   vShimmer = 1.0 + rimFactor * 0.14 * sin(uTime * 2.1 + aDelay * 31.4159);
 
   vec4 mvPos = modelViewMatrix * vec4(worldPos, 1.0);

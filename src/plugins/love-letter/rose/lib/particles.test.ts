@@ -14,6 +14,17 @@ import {
 
 const entries: LanguageEntry[] = data;
 
+describe('language data', () => {
+  it('has 117 unique languages with clean NFC text', () => {
+    expect(entries).toHaveLength(117);
+    expect(new Set(entries.map((e) => e.lang)).size).toBe(117);
+    for (const { text } of entries) {
+      expect(text).not.toBe('');
+      expect(text).toBe(text.trim().normalize('NFC'));
+    }
+  });
+});
+
 describe('particle generator', () => {
   it('generates exactly count particles', () => {
     expect(PARTICLE_COUNT).toBe(22186);
