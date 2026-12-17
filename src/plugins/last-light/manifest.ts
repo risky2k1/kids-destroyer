@@ -3,7 +3,7 @@ import { FOREST_PATH } from './forest/lib/paths';
 
 export const lastLightManifest: ModuleManifest = {
   id: 'last-light',
-  name: 'Ánh sáng cuối cùng',
+  name: 'The Last Light',
   description: 'Cầm đuốc đi lạc trong rừng tối',
   version: '1.0.0',
   permissions: [],
@@ -12,7 +12,7 @@ export const lastLightManifest: ModuleManifest = {
     {
       key: 'forest',
       kind: 'game',
-      title: 'Ánh sáng cuối cùng',
+      title: 'The Last Light',
       description: 'Cầm đuốc đi lạc trong rừng tối',
       href: FOREST_PATH,
       tone: 'night',
