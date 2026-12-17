@@ -7,7 +7,7 @@ export type ShowcaseTone = 'blue' | 'yellow' | 'green' | 'night' | 'pine';
 export type ShowcaseItem = {
   /** Picks the cover art in the theme. */
   key: string;
-  kind: 'app' | 'gift';
+  kind: 'app' | 'gift' | 'game';
   title: string;
   description: string;
   href: string;

@@ -12,7 +12,7 @@ const COVERS: Record<ShowcaseTone, string> = {
   night: 'bg-[#05030a]',
   pine: 'bg-[#0b2a1c]',
 };
-const LABELS: Record<ShowcaseItem['kind'], string> = { app: 'Vở', gift: 'Tặng' };
+const LABELS: Record<ShowcaseItem['kind'], string> = { app: 'Vở', gift: 'Tặng', game: 'Chơi' };
 const TILTS = ['-3deg', '2deg', '-1.2deg', '2.6deg', '-2deg'];
 
 // Page edges under the cover, then the shadow on the desk.

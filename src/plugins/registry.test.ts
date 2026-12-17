@@ -6,11 +6,11 @@ const hrefs = (disabled: string[]) => showcaseItems(PLUGINS, disabled).map((i) =
 
 describe('showcaseItems', () => {
   it('lists public projects in plugin order, without the private letter', () => {
-    expect(hrefs([])).toEqual(['/parent', '/di-dau', '/chuyen-di', '/rose', '/xmas-tree']);
+    expect(hrefs([])).toEqual(['/parent', '/di-dau', '/chuyen-di', '/rose', '/xmas-tree', '/forest']);
   });
 
   it('drops every project of a disabled plugin', () => {
-    expect(hrefs(['love-letter', 'kids-learning'])).toEqual(['/di-dau', '/chuyen-di']);
+    expect(hrefs(['love-letter', 'kids-learning'])).toEqual(['/di-dau', '/chuyen-di', '/forest']);
     expect(hrefs(PLUGINS.map((p) => p.id))).toEqual([]);
   });
 });

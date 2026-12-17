@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { RoseText, XmasTreeText } from '@/plugins/love-letter/cover';
+import { ForestCover } from '@/plugins/last-light/cover';
 
 function Learning() {
   return (
@@ -41,6 +42,11 @@ export const ART: Record<string, ReactNode> = {
   'xmas-tree': (
     <div className="w-[74%]">
       <XmasTreeText />
+    </div>
+  ),
+  forest: (
+    <div className="w-[74%]">
+      <ForestCover />
     </div>
   ),
 };
