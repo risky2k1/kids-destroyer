@@ -15,6 +15,8 @@ export type Point = readonly [number, number];
 export type SpriteFrame = {
   fill: HTMLCanvasElement;
   line: HTMLCanvasElement;
+  /** `fill` tinted to the background, made on first use for foreground cut-outs. */
+  shadow?: HTMLCanvasElement;
   wU: number;
   hU: number;
   ax: number;
@@ -44,6 +46,7 @@ export function scribble(
   jit: number,
   width: number,
   passes = 2,
+  overshoot = true,
 ): void {
   if (pts.length === 0) return;
   for (let p = 0; p < passes; p++) {
@@ -55,7 +58,7 @@ export function scribble(
       if (i === 0) g.moveTo(x, y);
       else g.lineTo(x, y);
     }
-    if (pts.length >= 2 && rng() < 0.5) {
+    if (overshoot && pts.length >= 2 && rng() < 0.5) {
       const a = pts[pts.length - 2];
       const b = pts[pts.length - 1];
       g.lineTo(b[0] + (b[0] - a[0]) * 0.25, b[1] + (b[1] - a[1]) * 0.25);
@@ -107,7 +110,11 @@ function makeTreeDef(rng: () => number): TreeDef {
   const roots: Point[][] = [];
   for (let i = 0; i < 3; i++) {
     const s = (rng() - 0.5) * 2;
-    roots.push([[0, 0.5], [s * 0.4, 0.15], [s * 0.9, -0.05]]);
+    roots.push([
+      [0, 0.5],
+      [s * 0.4, 0.15],
+      [s * 0.9, -0.05],
+    ]);
   }
 
   let minX = -1;
@@ -125,7 +132,15 @@ function makeTreeDef(rng: () => number): TreeDef {
     maxX = Math.max(maxX, s[0] + s[2]);
   }
 
-  return { spine, branches, roots, minX: minX - 0.4, maxX: maxX + 0.4, maxY: maxY + 0.4, trunkR: w0 };
+  return {
+    spine,
+    branches,
+    roots,
+    minX: minX - 0.4,
+    maxX: maxX + 0.4,
+    maxY: maxY + 0.4,
+    trunkR: w0,
+  };
 }
 
 function makeBushDef(rng: () => number): BushDef {
@@ -139,10 +154,15 @@ function makeBushDef(rng: () => number): BushDef {
   return { pts, r };
 }
 
-function estimateArtBytes(trees: readonly TreeDef[], bushes: readonly BushDef[], ppu: number): number {
+function estimateArtBytes(
+  trees: readonly TreeDef[],
+  bushes: readonly BushDef[],
+  ppu: number,
+): number {
   let pixels = 0;
   for (const d of trees) {
-    pixels += Math.ceil((d.maxX - d.minX) * ppu) * Math.ceil((d.maxY + 0.3) * ppu) * BOIL_FRAMES * 2;
+    pixels +=
+      Math.ceil((d.maxX - d.minX) * ppu) * Math.ceil((d.maxY + 0.3) * ppu) * BOIL_FRAMES * 2;
   }
   for (const d of bushes) {
     pixels += Math.ceil(d.r * 3 * ppu) * Math.ceil(d.r * 2.4 * ppu) * BOIL_FRAMES * 2;
@@ -150,7 +170,11 @@ function estimateArtBytes(trees: readonly TreeDef[], bushes: readonly BushDef[],
   return pixels * 4;
 }
 
-function capPixelsPerUnit(trees: readonly TreeDef[], bushes: readonly BushDef[], requested: number): number {
+function capPixelsPerUnit(
+  trees: readonly TreeDef[],
+  bushes: readonly BushDef[],
+  requested: number,
+): number {
   let ppu = Math.max(MIN_PPU, requested);
   let bytes = estimateArtBytes(trees, bushes, ppu);
   if (bytes <= MAX_ART_BYTES) return ppu;
@@ -212,7 +236,14 @@ function renderTree(def: TreeDef, seed: number, ppu: number): SpriteFrame {
     }
 
     for (const b of def.branches) {
-      scribble(g, b.pts.map(toPt), rng, jit, isFill ? b.w * 2 * ppu : stroke * 0.95, isFill ? 1 : 2);
+      scribble(
+        g,
+        b.pts.map(toPt),
+        rng,
+        jit,
+        isFill ? b.w * 2 * ppu : stroke * 0.95,
+        isFill ? 1 : 2,
+      );
     }
 
     if (!isFill) {
@@ -222,7 +253,17 @@ function renderTree(def: TreeDef, seed: number, ppu: number): SpriteFrame {
         const s = def.spine[1 + Math.floor(rng() * 5)];
         const x = tx(s[0] + (rng() - 0.5) * s[2]);
         const y = ty(s[1]);
-        scribble(g, [[x, y], [x + 2 * unit, y + 9 * unit]], rng, 2 * unit, stroke * 0.65, 1);
+        scribble(
+          g,
+          [
+            [x, y],
+            [x + 2 * unit, y + 9 * unit],
+          ],
+          rng,
+          2 * unit,
+          stroke * 0.65,
+          1,
+        );
       }
     }
 
@@ -301,8 +342,29 @@ export function releaseArt(art: Art): void {
       f.fill.height = 0;
       f.line.width = 0;
       f.line.height = 0;
+      if (f.shadow) {
+        f.shadow.width = 0;
+        f.shadow.height = 0;
+      }
     }
   };
   for (const t of art.trees) releaseFrames(t.frames);
   for (const b of art.bushes) releaseFrames(b.frames);
+}
+
+/** The frame's fill tinted to `color`, cached on the frame. */
+export function shadowOf(frame: SpriteFrame, color: string): HTMLCanvasElement {
+  if (frame.shadow) return frame.shadow;
+  const c = document.createElement('canvas');
+  c.width = frame.fill.width;
+  c.height = frame.fill.height;
+  const g = c.getContext('2d');
+  if (g) {
+    g.drawImage(frame.fill, 0, 0);
+    g.globalCompositeOperation = 'source-in';
+    g.fillStyle = color;
+    g.fillRect(0, 0, c.width, c.height);
+  }
+  frame.shadow = c;
+  return c;
 }

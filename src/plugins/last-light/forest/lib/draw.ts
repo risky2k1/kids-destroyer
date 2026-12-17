@@ -1,6 +1,6 @@
 import { type Camera, type Projected, project, spriteHeight } from './camera';
 import { hash2, mulberry32 } from './random';
-import { type Art, BOIL_FRAMES, INK, type SpriteFrame } from './sketch';
+import { type Art, BOIL_FRAMES, INK, shadowOf, type SpriteFrame } from './sketch';
 import { type PlayerState, drawWanderer } from './wanderer';
 import { type Watcher, isBlinking } from './watcher';
 import { type World, chunksAround } from './world';
@@ -143,7 +143,14 @@ export function drawFrame(ctx: CanvasRenderingContext2D, s: FrameState): void {
       const p = project(cam, tr.x, 0, tr.z);
       const treeArt = art.trees[tr.type];
       if (p && treeArt) {
-        items.push({ kind: 'sprite', p, x: tr.x, z: tr.z, phase: tr.phase, frames: treeArt.frames });
+        items.push({
+          kind: 'sprite',
+          p,
+          x: tr.x,
+          z: tr.z,
+          phase: tr.phase,
+          frames: treeArt.frames,
+        });
       }
     }
     for (const b of chunk.bushes) {
@@ -172,8 +179,23 @@ export function drawFrame(ctx: CanvasRenderingContext2D, s: FrameState): void {
     const y0 = p.y - hpx;
     if (x0 > w || x0 + wpx < 0 || y0 > h || p.y < 0) continue;
 
+    if (pp && p.zc < pp.zc - FG_CUTOFF) {
+      // Black stage cut-out: dissolves as it slides past the camera, never hides the wanderer.
+      let a = Math.min(1, Math.max(0, (p.zc - 0.8) / (2.5 - 0.8)));
+      const hidesWanderer =
+        x0 < pp.x + 0.5 * pp.s &&
+        x0 + wpx > pp.x - 0.5 * pp.s &&
+        y0 < pp.y &&
+        y0 + hpx > pp.y - 1.45 * pp.s;
+      if (hidesWanderer) a *= 0.35;
+      if (a > 0.01) {
+        ctx.globalAlpha = a;
+        ctx.drawImage(shadowOf(fr, BG), x0, y0, wpx, hpx);
+        ctx.globalAlpha = 1;
+      }
+      continue;
+    }
     ctx.drawImage(fr.fill, x0, y0, wpx, hpx);
-    if (pp && p.zc < pp.zc - FG_CUTOFF) continue;
 
     const lit = lightAt(item.x, item.z, player, reach);
     const alpha = 0.05 + lit * 0.95;
