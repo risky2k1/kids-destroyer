@@ -1,0 +1,120 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/core/auth/session', () => ({ requirePermission: vi.fn(async () => ({ id: 'me' })) }));
+vi.mock('@/core/supabase/server', () => ({ createClient: vi.fn() }));
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
+
+import { requirePermission } from '@/core/auth/session';
+import { createClient } from '@/core/supabase/server';
+import { deleteNote, joinStory, saveLead, saveNote, saveStorySettings } from './actions';
+
+const ID = '11111111-1111-4111-8111-111111111111';
+const prev = { ok: false };
+const form = (values: Record<string, string>) => {
+  const fd = new FormData();
+  for (const [k, v] of Object.entries(values)) fd.set(k, v);
+  return fd;
+};
+type Result = { data?: unknown; error?: { code: string } | null };
+
+/** Records writes; every chain resolves to `result`. */
+function db(result: Result = { data: [{ id: ID }], error: null }) {
+  const calls: { table: string; op: string; value?: unknown }[] = [];
+  const from = (table: string) => {
+    const chain: Record<string, unknown> = {
+      then: (ok: (r: Result) => unknown) => Promise.resolve(result).then(ok),
+    };
+    for (const op of ['insert', 'update', 'upsert', 'delete'])
+      chain[op] = (value?: unknown) => (calls.push({ table, op, value }), chain);
+    for (const op of ['eq', 'select']) chain[op] = () => chain;
+    return chain;
+  };
+  vi.mocked(createClient).mockResolvedValue({ from } as never);
+  return calls;
+}
+
+beforeEach(() => vi.clearAllMocks());
+
+const VALID = [
+  ['joinStory', joinStory, { name: 'Minh', ink: 'blue' }],
+  ['saveStorySettings', saveStorySettings, { name: 'Minh', startedOn: '2026-01-01' }],
+  ['saveLead', saveLead, { tripId: ID, lead: 'x' }],
+  ['saveNote', saveNote, { tripId: ID, body: 'x' }],
+  ['deleteNote', deleteNote, { id: ID }],
+] as const;
+
+describe('story actions', () => {
+  it.each(VALID)('%s checks trips.story before the database', async (_, action, values) => {
+    vi.mocked(requirePermission).mockRejectedValueOnce(new Error('redirect'));
+    await expect(action(prev, form(values))).rejects.toThrow('redirect');
+    expect(requirePermission).toHaveBeenCalledWith('trips.story');
+    expect(createClient).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['saveLead', saveLead, { tripId: 'x', lead: 'x' }],
+    ['saveNote', saveNote, { tripId: 'x', body: 'x' }],
+    ['saveNote edit', saveNote, { tripId: ID, id: 'x', body: 'x' }],
+    ['deleteNote', deleteNote, { id: 'x' }],
+  ] as const)('%s refuses a bad id', async (_, action, values) => {
+    expect(await action(prev, form(values))).toEqual({ ok: false, error: 'Không tìm thấy' });
+    expect(createClient).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['saveLead', saveLead, { tripId: ID, lead: 'x' }],
+    ['saveNote edit', saveNote, { tripId: ID, id: ID, body: 'x' }],
+    ['deleteNote', deleteNote, { id: ID }],
+    ['saveStorySettings', saveStorySettings, { name: 'Minh', startedOn: '2026-01-01' }],
+  ] as const)('%s reports a write that hit no row', async (_, action, values) => {
+    db({ data: [], error: null });
+    expect(await action(prev, form(values))).toEqual({ ok: false, error: 'Không tìm thấy' });
+  });
+
+  it('writes a note as the signed-in user, whatever the form says', async () => {
+    const calls = db();
+    expect(await saveNote(prev, form({ tripId: ID, body: ' chào ', author_id: 'other' }))).toEqual({
+      ok: true,
+    });
+    expect(calls).toEqual([
+      {
+        table: 'trp_story_notes',
+        op: 'insert',
+        value: { trip_id: ID, author_id: 'me', body: 'chào' },
+      },
+    ]);
+  });
+
+  it('edits a note in place when given its id', async () => {
+    const calls = db();
+    await saveNote(prev, form({ tripId: ID, id: ID, body: 'sửa' }));
+    expect(calls).toEqual([{ table: 'trp_story_notes', op: 'update', value: { body: 'sửa' } }]);
+  });
+
+  it('clears a blank lead', async () => {
+    const calls = db();
+    await saveLead(prev, form({ tripId: ID, lead: '  ' }));
+    expect(calls[0].value).toEqual({ lead: null });
+  });
+
+  it('joins with a start date only when the form has one', async () => {
+    let calls = db();
+    await joinStory(prev, form({ name: 'Minh', ink: 'blue' }));
+    expect(calls.map((c) => c.table)).toEqual(['trp_story_people']);
+    calls = db();
+    await joinStory(prev, form({ name: 'Minh', ink: 'blue', startedOn: '2026-01-01' }));
+    expect(calls.map((c) => c.table)).toEqual(['trp_story_people', 'trp_story']);
+    calls = db();
+    const bad = await joinStory(prev, form({ name: 'Minh', ink: 'blue', startedOn: '9999-01-01' }));
+    expect(bad.ok).toBe(false);
+    expect(calls).toEqual([]);
+  });
+
+  it('names a taken ink', async () => {
+    db({ data: null, error: { code: '23505' } });
+    expect(await joinStory(prev, form({ name: 'Minh', ink: 'blue' }))).toEqual({
+      ok: false,
+      error: 'Màu này vừa có người chọn',
+    });
+  });
+});

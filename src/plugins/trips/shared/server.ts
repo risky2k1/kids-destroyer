@@ -65,3 +65,6 @@ export async function getTrip(id: string): Promise<Trip | null> {
   if (error) throw new Error(error.message);
   return data ? toTrip(data as unknown as TripRow) : null;
 }
+
+// Row mapping for modules of this plugin that select trips through another table.
+export { TRIP_SELECT, toTrip, type TripRow } from './lib/mapping';

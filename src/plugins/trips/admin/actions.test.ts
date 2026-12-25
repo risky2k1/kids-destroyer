@@ -14,6 +14,7 @@ import {
   deleteSpot,
   resolveMapsLink,
   saveProvinceHighlights,
+  saveStoryEntry,
   saveTrip,
 } from './actions';
 
@@ -378,5 +379,55 @@ describe('createOutingPlace', () => {
       error: 'Nhập tên quán',
     });
     expect(insert).not.toHaveBeenCalled();
+  });
+});
+
+describe('saveStoryEntry', () => {
+  const ID = '11111111-1111-4111-8111-111111111111';
+  const fd = (values: Record<string, string>) => {
+    const f = new FormData();
+    for (const [k, v] of Object.entries(values)) f.set(k, v);
+    return f;
+  };
+  beforeEach(() => vi.clearAllMocks());
+
+  it.each(['trips.manage', 'trips.story'])('needs %s', async (missing) => {
+    vi.mocked(requirePermission).mockImplementation(async (p) => {
+      if (p === missing) throw new Error('redirect');
+      return {} as never;
+    });
+    await expect(saveStoryEntry({ ok: false }, fd({ tripId: ID }))).rejects.toThrow('redirect');
+    expect(createClient).not.toHaveBeenCalled();
+    vi.mocked(requirePermission).mockImplementation(async () => ({}) as never);
+  });
+
+  it('saves the switch, drawing and lead', async () => {
+    const upsert = vi.fn(async () => ({ error: null }));
+    vi.mocked(createClient).mockResolvedValue({ from: () => ({ upsert }) } as never);
+    const state = { ok: false };
+    expect(
+      await saveStoryEntry(state, fd({ tripId: ID, included: 'on', doodle: 'cup', lead: '' })),
+    ).toEqual({ ok: true });
+    expect(upsert).toHaveBeenLastCalledWith({
+      trip_id: ID,
+      included: true,
+      doodle: 'cup',
+      lead: null,
+    });
+    await saveStoryEntry(state, fd({ tripId: ID, doodle: '', lead: 'Dẫn' }));
+    expect(upsert).toHaveBeenLastCalledWith({
+      trip_id: ID,
+      included: false,
+      doodle: null,
+      lead: 'Dẫn',
+    });
+  });
+
+  it('refuses a bad id', async () => {
+    expect(await saveStoryEntry({ ok: false }, fd({ tripId: 'x' }))).toEqual({
+      ok: false,
+      error: 'Không tìm thấy',
+    });
+    expect(createClient).not.toHaveBeenCalled();
   });
 });

@@ -17,11 +17,13 @@ import { useActionToast } from './useActionToast';
 type Props = {
   id: string;
   label: string;
+  /** Extra consequence, shown under the title. */
+  note?: string;
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
 };
 
 /** Delete button with a confirmation dialog; posts `id` to the action. */
-export function ConfirmDelete({ id, label, action }: Props) {
+export function ConfirmDelete({ id, label, note, action }: Props) {
   const [open, setOpen] = useState(false);
   const [, formAction, pending] = useActionToast(action, 'Đã xóa');
   return (
@@ -40,6 +42,7 @@ export function ConfirmDelete({ id, label, action }: Props) {
       </DialogTrigger>
       <DialogContent>
         <DialogTitle>Xóa “{label}”?</DialogTitle>
+        {note && <p className="text-sm">{note}</p>}
         <form action={formAction} onSubmit={() => setOpen(false)}>
           <input type="hidden" name="id" value={id} />
           <DialogFooter className="gap-2">

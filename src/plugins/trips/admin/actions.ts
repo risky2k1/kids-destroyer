@@ -24,6 +24,7 @@ import {
   tripInput,
   type Spot,
 } from '@/plugins/trips/shared';
+import { doodleInput, leadInput, storyErrorMessage } from '@/plugins/trips/story';
 import { nextHop, startUrl } from './lib/mapsLink';
 
 const PERMISSION = 'trips.manage';
@@ -38,6 +39,7 @@ const fail = (error: { code?: string } | null, fk?: string): ActionState => ({
 function refresh(tripId?: string) {
   revalidatePath(PATHS.admin.root, 'layout');
   revalidatePath(TRIPS_PATHS.public);
+  revalidatePath(TRIPS_PATHS.story);
   if (tripId) revalidatePath(TRIPS_PATHS.trip(tripId));
 }
 
@@ -85,6 +87,28 @@ export async function saveTrip(_: ActionState, fd: FormData): Promise<ActionStat
     };
   refresh(id);
   if (!existingId) redirect(TRIPS_PATHS.admin);
+  return { ok: true };
+}
+
+/** Which trips are in the story, and how they look there. Kept apart from trp_save_trip. */
+export async function saveStoryEntry(_: ActionState, fd: FormData): Promise<ActionState> {
+  await requirePermission(PERMISSION);
+  await requirePermission('trips.story');
+  const tripId = uuid.safeParse(fd.get('tripId'));
+  if (!tripId.success) return badId;
+  const doodle = doodleInput.safeParse(fd.get('doodle'));
+  if (!doodle.success) return { ok: false, error: doodle.error.issues[0].message };
+  const lead = leadInput.safeParse(fd.get('lead'));
+  if (!lead.success) return { ok: false, error: lead.error.issues[0].message };
+  const sb = await createClient();
+  const { error } = await sb.from('trp_story_entries').upsert({
+    trip_id: tripId.data,
+    included: fd.get('included') === 'on',
+    doodle: doodle.data,
+    lead: lead.data,
+  });
+  if (error) return { ok: false, error: storyErrorMessage(error) };
+  refresh(tripId.data);
   return { ok: true };
 }
 

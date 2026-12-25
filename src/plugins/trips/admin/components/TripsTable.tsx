@@ -87,7 +87,12 @@ export function TripsTable({
           render: (t) => (
             // The dialog is portalled, but React events still bubble to the row's click-to-edit.
             <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-              <ConfirmDelete id={t.id} label={t.title} action={() => deleteTrip(t.id)} />
+              <ConfirmDelete
+                id={t.id}
+                label={t.title}
+                note="Lời nhắn trong Chuyện hai đứa (nếu có) cũng bị xoá."
+                action={() => deleteTrip(t.id)}
+              />
             </div>
           ),
         },
