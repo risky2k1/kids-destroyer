@@ -3,17 +3,26 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import type { ActionState } from '@/core/actions';
-import { requirePermission } from '@/core/auth/session';
+import { can } from '@/core/acl/access';
+import { getCurrentUser, type CurrentUser } from '@/core/auth/session';
 import { createClient } from '@/core/supabase/server';
 import { TRIPS_PATHS } from '@/plugins/trips/shared';
 import { vnToday } from './lib/entries';
 import { storyErrorMessage } from './lib/errors';
 import { leadInput, noteInput, personInput, personName, startInput } from './lib/schema';
 
-const PERMISSION = 'trips.story';
 const uuid = z.uuid();
 const NOT_FOUND: ActionState = { ok: false, error: 'Không tìm thấy' };
 const invalid = (error: z.ZodError): ActionState => ({ ok: false, error: error.issues[0].message });
+
+/** Returns an error instead of redirecting, so the page keeps what was typed. */
+async function guard(): Promise<{ user: CurrentUser } | { denied: ActionState }> {
+  const user = await getCurrentUser();
+  if (!user) return { denied: { ok: false, error: 'Phiên đăng nhập đã hết, hãy đăng nhập lại' } };
+  if (!can(user, 'trips.story'))
+    return { denied: { ok: false, error: 'Bạn không có quyền làm việc này' } };
+  return { user };
+}
 
 /** RLS hides rows instead of failing, so a write that hit nothing is an error too. */
 function written(res: { data: unknown[] | null; error: { code?: string } | null }): ActionState {
@@ -24,7 +33,8 @@ function written(res: { data: unknown[] | null; error: { code?: string } | null 
 }
 
 export async function joinStory(_: ActionState, fd: FormData): Promise<ActionState> {
-  const user = await requirePermission(PERMISSION);
+  const auth = await guard();
+  if ('denied' in auth) return auth.denied;
   const person = personInput.safeParse({ name: fd.get('name'), ink: fd.get('ink') });
   if (!person.success) return invalid(person.error);
   // Only the first visitor is asked for the start date.
@@ -35,7 +45,7 @@ export async function joinStory(_: ActionState, fd: FormData): Promise<ActionSta
   const joined = written(
     await sb
       .from('trp_story_people')
-      .insert({ user_id: user.id, ...person.data })
+      .insert({ user_id: auth.user.id, ...person.data })
       .select('user_id'),
   );
   if (!joined.ok || !start) return joined;
@@ -45,7 +55,8 @@ export async function joinStory(_: ActionState, fd: FormData): Promise<ActionSta
 }
 
 export async function saveStorySettings(_: ActionState, fd: FormData): Promise<ActionState> {
-  const user = await requirePermission(PERMISSION);
+  const auth = await guard();
+  if ('denied' in auth) return auth.denied;
   const name = personName.safeParse(fd.get('name'));
   if (!name.success) return invalid(name.error);
   const start = startInput(vnToday()).safeParse(fd.get('startedOn'));
@@ -55,7 +66,7 @@ export async function saveStorySettings(_: ActionState, fd: FormData): Promise<A
     await sb
       .from('trp_story_people')
       .update({ name: name.data })
-      .eq('user_id', user.id)
+      .eq('user_id', auth.user.id)
       .select('user_id'),
   );
   if (!renamed.ok) return renamed;
@@ -65,7 +76,8 @@ export async function saveStorySettings(_: ActionState, fd: FormData): Promise<A
 }
 
 export async function saveLead(_: ActionState, fd: FormData): Promise<ActionState> {
-  await requirePermission(PERMISSION);
+  const auth = await guard();
+  if ('denied' in auth) return auth.denied;
   const tripId = uuid.safeParse(fd.get('tripId'));
   if (!tripId.success) return NOT_FOUND;
   const lead = leadInput.safeParse(fd.get('lead'));
@@ -81,7 +93,8 @@ export async function saveLead(_: ActionState, fd: FormData): Promise<ActionStat
 }
 
 export async function saveNote(_: ActionState, fd: FormData): Promise<ActionState> {
-  const user = await requirePermission(PERMISSION);
+  const auth = await guard();
+  if ('denied' in auth) return auth.denied;
   const tripId = uuid.safeParse(fd.get('tripId'));
   const id = fd.get('id') ? uuid.safeParse(fd.get('id')) : null;
   if (!tripId.success || (id && !id.success)) return NOT_FOUND;
@@ -93,13 +106,14 @@ export async function saveNote(_: ActionState, fd: FormData): Promise<ActionStat
     id
       ? await notes.update({ body: body.data }).eq('id', id.data).select('id')
       : await notes
-          .insert({ trip_id: tripId.data, author_id: user.id, body: body.data })
+          .insert({ trip_id: tripId.data, author_id: auth.user.id, body: body.data })
           .select('id'),
   );
 }
 
 export async function deleteNote(_: ActionState, fd: FormData): Promise<ActionState> {
-  await requirePermission(PERMISSION);
+  const auth = await guard();
+  if ('denied' in auth) return auth.denied;
   const id = uuid.safeParse(fd.get('id'));
   if (!id.success) return NOT_FOUND;
   const sb = await createClient();

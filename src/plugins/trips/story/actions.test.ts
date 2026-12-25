@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/core/auth/session', () => ({ requirePermission: vi.fn(async () => ({ id: 'me' })) }));
+vi.mock('@/core/auth/session', () => ({ getCurrentUser: vi.fn() }));
 vi.mock('@/core/supabase/server', () => ({ createClient: vi.fn() }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 
-import { requirePermission } from '@/core/auth/session';
+import { getCurrentUser } from '@/core/auth/session';
 import { createClient } from '@/core/supabase/server';
 import { deleteNote, joinStory, saveLead, saveNote, saveStorySettings } from './actions';
 
@@ -33,7 +33,13 @@ function db(result: Result = { data: [{ id: ID }], error: null }) {
   return calls;
 }
 
-beforeEach(() => vi.clearAllMocks());
+const user = (permissions: string[]) =>
+  ({ id: 'me', roleId: 'x', permissions, familyId: null }) as never;
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.mocked(getCurrentUser).mockResolvedValue(user(['trips.story']));
+});
 
 const VALID = [
   ['joinStory', joinStory, { name: 'Minh', ink: 'blue' }],
@@ -45,9 +51,17 @@ const VALID = [
 
 describe('story actions', () => {
   it.each(VALID)('%s checks trips.story before the database', async (_, action, values) => {
-    vi.mocked(requirePermission).mockRejectedValueOnce(new Error('redirect'));
-    await expect(action(prev, form(values))).rejects.toThrow('redirect');
-    expect(requirePermission).toHaveBeenCalledWith('trips.story');
+    // An error, not a redirect: the page must keep what was typed.
+    vi.mocked(getCurrentUser).mockResolvedValueOnce(null);
+    expect(await action(prev, form(values))).toEqual({
+      ok: false,
+      error: 'Phiên đăng nhập đã hết, hãy đăng nhập lại',
+    });
+    vi.mocked(getCurrentUser).mockResolvedValueOnce(user(['trips.manage']));
+    expect(await action(prev, form(values))).toEqual({
+      ok: false,
+      error: 'Bạn không có quyền làm việc này',
+    });
     expect(createClient).not.toHaveBeenCalled();
   });
 
