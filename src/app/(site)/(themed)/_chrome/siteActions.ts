@@ -20,7 +20,7 @@ export function siteActions({
     return { link: { href: PATHS.admin.root, label: 'Quản trị' }, signOut: true };
   // /parent belongs to the learning plugin and is a 404 without it.
   return {
-    link: learningOn ? { href: PATHS.parent.root, label: 'Phụ huynh' } : null,
+    link: learningOn && user.familyId ? { href: PATHS.parent.root, label: 'Phụ huynh' } : null,
     signOut: true,
   };
 }

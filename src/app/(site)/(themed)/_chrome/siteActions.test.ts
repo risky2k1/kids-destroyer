@@ -3,7 +3,12 @@ import { siteActions } from './siteActions';
 
 const parent = { roleId: 'parent', permissions: [], familyId: 'f' };
 const admin = { roleId: 'super_admin', permissions: [], familyId: null };
-const run = (user: typeof parent | typeof admin | null, kidMode = false, learningOn = true) => {
+const storyOnly = { roleId: 'x', permissions: ['trips.story'], familyId: null };
+const run = (
+  user: typeof parent | typeof admin | typeof storyOnly | null,
+  kidMode = false,
+  learningOn = true,
+) => {
   const { link, signOut } = siteActions({ user, kidMode, learningOn });
   return [link?.href ?? null, signOut];
 };
@@ -13,6 +18,10 @@ describe('siteActions', () => {
     expect(run(null)).toEqual(['/login', false]);
     expect(run(admin)).toEqual(['/admin', true]);
     expect(run(parent)).toEqual(['/parent', true]);
+  });
+
+  it('offers no parent area to an account without a family', () => {
+    expect(run(storyOnly)).toEqual([null, true]);
   });
 
   it('offers only the kid area in kid mode', () => {

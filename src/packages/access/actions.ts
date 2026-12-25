@@ -264,7 +264,7 @@ export async function deleteAccount(_: ActionState, fd: FormData): Promise<Actio
       return {
         ok: false,
         error:
-          'Tài khoản đã tạo câu hỏi, đề hoặc giao bài nên không xoá được. Hãy đổi vai trò thay vì xoá.',
+          'Tài khoản đã có nội dung (câu hỏi, đề, bài giao hoặc lời nhắn) nên không xoá được. Hãy đổi vai trò thay vì xoá.',
       };
     }
     return { ok: false, error: accessErrorMessage(error) };

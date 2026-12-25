@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ADMIN_ACCESS, can, canEnter, SUPER_ADMIN, type Principal } from './access';
+import { ADMIN_ACCESS, can, canEnter, homeFor, SUPER_ADMIN, type Principal } from './access';
 
 describe('ACL access', () => {
   const superAdmin: Principal = {
@@ -53,5 +53,13 @@ describe('ACL access', () => {
   it('can returns false for missing permission', () => {
     expect(can(adminRole, 'other.permission')).toBe(false);
     expect(can(parent, 'any.permission')).toBe(false);
+  });
+
+  it('homeFor sends each account to an area it can use', () => {
+    const storyOnly: Principal = { roleId: 'x', permissions: ['trips.story'], familyId: null };
+    expect(homeFor(superAdmin)).toBe('/admin');
+    expect(homeFor(adminRole)).toBe('/admin');
+    expect(homeFor(parent)).toBe('/parent');
+    expect(homeFor(storyOnly)).toBe('/');
   });
 });

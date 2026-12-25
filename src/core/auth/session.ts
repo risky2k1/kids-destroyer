@@ -1,7 +1,7 @@
 import 'server-only';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
-import { can, canEnter, type Area, type Principal } from '@/core/acl/access';
+import { can, canEnter, homeFor, type Area, type Principal } from '@/core/acl/access';
 import { PATHS } from '@/core/routes';
 import { createClient } from '@/core/supabase/server';
 
@@ -12,8 +12,7 @@ export type CurrentUser = Principal & {
   displayName: string;
 };
 
-export const homeFor = (user: Principal) =>
-  canEnter('admin', user) ? PATHS.admin.root : PATHS.parent.root;
+export { homeFor };
 
 /** Verified against the Auth server (getUser), memoized per request. */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
