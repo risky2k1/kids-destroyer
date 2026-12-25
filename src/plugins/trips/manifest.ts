@@ -7,7 +7,10 @@ export const tripsManifest: ModuleManifest = {
   name: 'Chuyến đi',
   description: 'Bản đồ các chuyến đã đi và dự định',
   version: '1.0.0',
-  permissions: [{ key: 'trips.manage', label: 'Quản lý chuyến đi' }],
+  permissions: [
+    { key: 'trips.manage', label: 'Quản lý chuyến đi' },
+    { key: 'trips.story', label: 'Xem và viết Chuyện hai đứa' },
+  ],
   showcase: [
     {
       key: 'trips',

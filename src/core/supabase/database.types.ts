@@ -621,6 +621,86 @@ isOneToOne: false
       referencedColumns: ["code"]
     }
                   ]
+                },"trp_story": {
+                  Row: {
+                    "id": boolean,"started_on": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: boolean,"started_on": string
+                  }
+                  Update: {
+                    "id"?: boolean,"started_on"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"trp_story_entries": {
+                  Row: {
+                    "doodle": string | null,"included": boolean,"lead": string | null,"trip_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "doodle"?: string | null,"included"?: boolean,"lead"?: string | null,"trip_id": string
+                  }
+                  Update: {
+                    "doodle"?: string | null,"included"?: boolean,"lead"?: string | null,"trip_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "trp_story_entries_trip_id_fkey"
+      columns: ["trip_id"]
+isOneToOne: true
+      referencedRelation: "trp_trips"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"trp_story_notes": {
+                  Row: {
+                    "author_id": string,"body": string,"created_at": string,"id": string,"trip_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id": string,"body": string,"created_at"?: string,"id"?: string,"trip_id": string
+                  }
+                  Update: {
+                    "author_id"?: string,"body"?: string,"created_at"?: string,"id"?: string,"trip_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "trp_story_notes_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "trp_story_people"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "trp_story_notes_trip_id_fkey"
+      columns: ["trip_id"]
+isOneToOne: false
+      referencedRelation: "trp_trips"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"trp_story_people": {
+                  Row: {
+                    "ink": string,"name": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ink": string,"name": string,"user_id": string
+                  }
+                  Update: {
+                    "ink"?: string,"name"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "trp_story_people_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"trp_trip_stops": {
                   Row: {
                     "activity": string | null,"id": string,"position": number,"spot_id": string,"trip_id": string
@@ -695,6 +775,9 @@ isOneToOne: false
                            },
 "quiz_in_use":
 { Args: { "p_quiz_id": string }; Returns: boolean
+                           },
+"trp_is_story_member":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "trp_save_trip":
 { Args: { "p_id"?: string,"p_moments"?: Json,"p_stops": Json,"p_trip": Json }; Returns: string
