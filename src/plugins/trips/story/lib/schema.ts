@@ -2,8 +2,13 @@ import { z } from 'zod';
 import { asPlain } from '@/core/text/plain';
 import { DOODLE_KEYS } from './types';
 
+/** Forms send line breaks as CRLF; the field counted each as one character. */
+const typed = (v: unknown) => {
+  const plain = asPlain(v);
+  return typeof plain === 'string' ? plain.replace(/\r\n?/g, '\n') : plain;
+};
 const text = (max: number, empty: string, long: string) =>
-  z.preprocess(asPlain, z.string(empty).trim().min(1, empty).max(max, long));
+  z.preprocess(typed, z.string(empty).trim().min(1, empty).max(max, long));
 const blankToNull = (v: unknown) => (typeof v === 'string' && v.trim() === '' ? null : v);
 
 export const noteInput = text(200, 'Viết gì đó đã nhé', 'Lời nhắn tối đa 200 ký tự');

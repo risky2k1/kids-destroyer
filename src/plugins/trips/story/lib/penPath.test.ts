@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { DOODLES, provinceDoodle } from './doodles';
-import { buildStoryPath, columnOf, curve, dayAt, trace, type Block, type Pt } from './penPath';
+import {
+  buildStoryPath,
+  columnOf,
+  curve,
+  dayAt,
+  LEAD_SPACE,
+  trace,
+  type Block,
+  type Pt,
+} from './penPath';
 
 const block = (over: Partial<Block> = {}): Block => ({
   height: 150,
@@ -56,6 +65,16 @@ it('curve survives repeated points', () => {
   expect(curve([])).toBe('');
 });
 
+it('curve does not overshoot a short segment after a long one', () => {
+  const line = trace([
+    [0, 0],
+    [600, 0],
+    [610, 0],
+    [610, 40],
+  ]);
+  for (let l = 0; l < line.total; l++) expect(line.pointAt(l)[0]).toBeLessThan(613);
+});
+
 describe.each([328, 640])('buildStoryPath at width %i', (width) => {
   const build = (past: Block[], upcoming: Block[] = []) =>
     buildStoryPath({ width, top: 300, past, nowHeight: 90, upcoming });
@@ -93,6 +112,24 @@ describe.each([328, 640])('buildStoryPath at width %i', (width) => {
     expect(gap({ gapDays: 330 })).toBe(335);
     expect(gap({ gapDays: 5000 })).toBe(335);
     expect(gap({ gapDays: 0 }, { leadHeight: 180 })).toBeGreaterThanOrEqual(2 * 180);
+  });
+
+  it.each([0, 5, 30, 400])('never runs through a lead, %i days apart', (gapDays) => {
+    for (const leadHeight of [26, 44, 78, 180]) {
+      const past = [0, 1, 2].map((i) => block({ gapDays, leadHeight: i && leadHeight }));
+      const { ink, tops } = build(past);
+      const { text } = columnOf(width);
+      const line = trace(ink);
+      for (let l = 0; l < line.total; l += 2) {
+        const [x, y] = line.pointAt(l);
+        for (const i of [1, 2]) {
+          const bottom = tops[i] - LEAD_SPACE;
+          const inside =
+            y > bottom - leadHeight && y < bottom && (i % 2 ? x < text : x > width - text);
+          expect(inside, `lead ${i} (${leadHeight}px) at ${x},${y}`).toBe(false);
+        }
+      }
+    }
   });
 
   it('marks where each drawing starts', () => {

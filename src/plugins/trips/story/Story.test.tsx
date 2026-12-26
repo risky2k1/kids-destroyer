@@ -1,7 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('./actions', () => ({}));
+vi.mock('./actions', () => ({
+  joinStory: vi.fn(),
+  saveStorySettings: vi.fn(),
+  saveLead: vi.fn(),
+  saveNote: vi.fn(),
+  deleteNote: vi.fn(),
+}));
 
 import { Story, type StoryProps } from './components/Story';
 import { buildStory } from './lib/entries';

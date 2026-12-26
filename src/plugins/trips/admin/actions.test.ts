@@ -421,6 +421,8 @@ describe('saveStoryEntry', () => {
       doodle: null,
       lead: 'Dẫn',
     });
+    await saveStoryEntry(state, fd({ tripId: ID, doodle: 'pot', lead: 'Dẫn', leadWas: 'Dẫn' }));
+    expect(upsert).toHaveBeenLastCalledWith({ trip_id: ID, included: false, doodle: 'pot' });
   });
 
   it('refuses a bad id', async () => {

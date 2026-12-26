@@ -105,7 +105,8 @@ export async function saveStoryEntry(_: ActionState, fd: FormData): Promise<Acti
     trip_id: tripId.data,
     included: fd.get('included') === 'on',
     doodle: doodle.data,
-    lead: lead.data,
+    // An untouched lead must not undo what was written on the story page meanwhile.
+    ...(fd.get('leadWas') === fd.get('lead') ? {} : { lead: lead.data }),
   });
   if (error) return { ok: false, error: storyErrorMessage(error) };
   refresh(tripId.data);

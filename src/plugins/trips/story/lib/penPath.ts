@@ -28,6 +28,8 @@ export type StoryPath = {
 
 /** Below every lead, above the entry it introduces. */
 export const LEAD_SPACE = 30;
+/** Above a lead, for the line to loop without touching text. */
+const LOOP_ROOM = 120;
 
 /** Drawings and text share the width; even entries draw on the left, odd ones on the right. */
 export function columnOf(width: number): { drawing: number; text: number } {
@@ -44,12 +46,16 @@ function controls(points: Pt[], i: number): [Pt, Pt, Pt, Pt] | null {
   if (b[0] === c[0] && b[1] === c[1]) return null;
   const a = points[i - 1] ?? b;
   const e = points[i + 2] ?? c;
-  return [
-    b,
-    [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6],
-    [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6],
-    c,
-  ];
+  // A long neighbour must not throw a short segment past its end.
+  const limit = Math.hypot(c[0] - b[0], c[1] - b[1]) / 2;
+  const handle = (from: Pt, to: Pt): Pt => {
+    const [dx, dy] = [(to[0] - from[0]) / 6, (to[1] - from[1]) / 6];
+    const k = Math.min(1, limit / (Math.hypot(dx, dy) || 1));
+    return [dx * k, dy * k];
+  };
+  const out = handle(a, c);
+  const into = handle(b, e);
+  return [b, [b[0] + out[0], b[1] + out[1]], [c[0] - into[0], c[1] - into[1]], c];
 }
 
 /** Smooth SVG path through the points. */
@@ -191,20 +197,27 @@ export function buildStoryPath({
       ink.push([x(size * (wiggle++ % 2 ? 0.42 : 0.6)), at]);
 
     const lead = past[i + 1]?.leadHeight ?? 0;
-    const gap = Math.max(170 + Math.min(b.gapDays, 330) * 0.5, lead ? 2 * (lead + LEAD_SPACE) : 0);
-    const centre = y + h + gap / 2;
+    const below = lead && lead + LEAD_SPACE;
+    const gap = Math.max(
+      170 + Math.min(b.gapDays, 330) * 0.5,
+      2 * below,
+      lead && below + LOOP_ROOM,
+    );
+    // The line turns around above the lead, then leaves the text column before going down.
+    const centre = y + h + (gap - below) / 2;
     if (gap > 170) {
-      // A loop: in from above, once around, out towards the next entry.
+      // A loop: in along the bottom, once around, out towards the next entry.
       const r = Math.min(gap * 0.13, 30);
       const turn = i % 2 ? -1 : 1;
       for (let t = 0; t <= 10; t++) {
-        const angle = Math.PI * (1 - t * 0.25);
+        const angle = Math.PI * (0.5 - t * 0.2);
         ink.push([
           mid + turn * (Math.cos(angle) * r + (t - 5) * 2.4),
           centre + Math.sin(angle) * r,
         ]);
       }
     } else ink.push([mid, centre]);
+    if (lead) ink.push([side(i + 1)(size * 0.8), y + h + gap - below - 12]);
     y += h + gap;
   });
 
@@ -226,8 +239,7 @@ export function buildStoryPath({
     tops.push(y);
     dashed.push([at(14), y - 4], [at(4), y + size * 0.45]);
     draw(dashed, b, at);
-    if (i < upcoming.length - 1)
-      dashed.push([at(size * 0.6), y + size + 20], [at(size * 0.5), y + h], [mid, y + h + 35]);
+    if (i < upcoming.length - 1) dashed.push([at(size * 0.6), y + h - 5], [mid, y + h + 35]);
     y += h + 70;
   });
 

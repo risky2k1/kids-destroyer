@@ -1,4 +1,4 @@
-import type { Trip } from '@/plugins/trips/shared';
+import type { Moment, Trip } from '@/plugins/trips/shared';
 
 export type Ink = 'blue' | 'pink';
 
@@ -32,4 +32,20 @@ export type StoryItem = {
   day: number | null;
   /** Written lead, or the automatic one. */
   lead: string | null;
+};
+
+/** What the page shows of a trip, and all that is sent to the browser. */
+export type StoryPageTrip = Pick<
+  StoryTrip,
+  'id' | 'title' | 'kind' | 'days' | 'startDate' | 'lead' | 'notes'
+> & {
+  stops: { spot: { name: string }; activity: string | null }[];
+  moments: Pick<Moment, 'at' | 'label' | 'placeName'>[];
+};
+export type StoryPageItem = Omit<StoryItem, 'trip'> & { trip: StoryPageTrip };
+export type StoryPage = {
+  past: StoryPageItem[];
+  upcoming: StoryPageItem[];
+  startedOn: string | null;
+  todayDay: number | null;
 };

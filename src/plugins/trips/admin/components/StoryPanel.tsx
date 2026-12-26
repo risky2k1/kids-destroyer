@@ -1,6 +1,6 @@
 'use client';
 
-import { startTransition, type FormEvent } from 'react';
+import { startTransition, useState, type FormEvent } from 'react';
 import { Button } from '@/core/kit/ui/button';
 import { Input } from '@/core/kit/ui/input';
 import { Label } from '@/core/kit/ui/label';
@@ -18,7 +18,13 @@ export type StoryPanelEntry = {
 
 /** Puts a saved trip into "Chuyện hai đứa". Saved apart from the trip form. */
 export function StoryPanel({ trip, entry }: { trip: Trip; entry: StoryPanelEntry | null }) {
-  const [, formAction, pending] = useActionToast(saveStoryEntry, 'Đã lưu');
+  // The lead this form last loaded or saved, to tell whether it was touched.
+  const [knownLead, setKnownLead] = useState(entry?.lead ?? '');
+  const [, formAction, pending] = useActionToast(async (prev, fd: FormData) => {
+    const result = await saveStoryEntry(prev, fd);
+    if (result.ok) setKnownLead(String(fd.get('lead')));
+    return result;
+  }, 'Đã lưu');
 
   // By hand, so a rejected save keeps what was typed (see TripForm).
   function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -37,6 +43,7 @@ export function StoryPanel({ trip, entry }: { trip: Trip; entry: StoryPanelEntry
         Chuyện hai đứa
       </h2>
       <input type="hidden" name="tripId" value={trip.id} />
+      <input type="hidden" name="leadWas" value={knownLead} />
       <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
         <input
           type="checkbox"

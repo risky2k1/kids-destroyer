@@ -68,3 +68,5 @@ export async function getTrip(id: string): Promise<Trip | null> {
 
 // Row mapping for modules of this plugin that select trips through another table.
 export { TRIP_SELECT, toTrip, type TripRow } from './lib/mapping';
+// The raw map, for server code that must not pull the map component into its page.
+export { VN_MAP } from './lib/vnMap';

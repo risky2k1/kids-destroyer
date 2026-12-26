@@ -4,6 +4,7 @@ vi.mock('@/core/auth/session', () => ({ getCurrentUser: vi.fn() }));
 vi.mock('@/core/supabase/server', () => ({ createClient: vi.fn() }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 
+import { revalidatePath } from 'next/cache';
 import { getCurrentUser } from '@/core/auth/session';
 import { createClient } from '@/core/supabase/server';
 import { deleteNote, joinStory, saveLead, saveNote, saveStorySettings } from './actions';
@@ -19,13 +20,16 @@ type Result = { data?: unknown; error?: { code: string } | null };
 
 /** Records writes; every chain resolves to `result`. */
 function db(result: Result = { data: [{ id: ID }], error: null }) {
-  const calls: { table: string; op: string; value?: unknown }[] = [];
+  const calls: { table: string; op: string; value?: unknown; options?: unknown }[] = [];
   const from = (table: string) => {
     const chain: Record<string, unknown> = {
       then: (ok: (r: Result) => unknown) => Promise.resolve(result).then(ok),
     };
     for (const op of ['insert', 'update', 'upsert', 'delete'])
-      chain[op] = (value?: unknown) => (calls.push({ table, op, value }), chain);
+      chain[op] = (value?: unknown, options?: unknown) => (
+        calls.push({ table, op, value, ...(options ? { options } : {}) }),
+        chain
+      );
     for (const op of ['eq', 'select']) chain[op] = () => chain;
     return chain;
   };
@@ -122,6 +126,32 @@ describe('story actions', () => {
     const bad = await joinStory(prev, form({ name: 'Minh', ink: 'blue', startedOn: '9999-01-01' }));
     expect(bad.ok).toBe(false);
     expect(calls).toEqual([]);
+  });
+
+  it('never replaces a start date someone already set', async () => {
+    const calls = db();
+    await joinStory(prev, form({ name: 'An', ink: 'pink', startedOn: '2026-01-01' }));
+    expect(calls[1]).toMatchObject({ op: 'upsert', options: { ignoreDuplicates: true } });
+  });
+
+  it('lets someone who already joined carry on', async () => {
+    db({ data: [{ user_id: 'me' }], error: { code: '23505' } });
+    expect(await joinStory(prev, form({ name: 'Minh', ink: 'blue' }))).toEqual({ ok: true });
+  });
+
+  it('refreshes the page only when joining went through', async () => {
+    db({ data: null, error: { code: '42501' } });
+    await joinStory(prev, form({ name: 'Minh', ink: 'blue', startedOn: '2026-01-01' }));
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it('settings leave an untouched start date alone', async () => {
+    const calls = db();
+    const values = { name: 'Minh', startedOn: '2026-01-01' };
+    await saveStorySettings(prev, form({ ...values, startedOnWas: '2026-01-01' }));
+    expect(calls.map((c) => c.table)).toEqual(['trp_story_people']);
+    await saveStorySettings(prev, form({ ...values, startedOnWas: '2026-01-02' }));
+    expect(calls.at(-1)!.table).toBe('trp_story');
   });
 
   it('names a taken ink', async () => {

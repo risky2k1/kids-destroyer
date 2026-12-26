@@ -20,6 +20,15 @@ export const tripsManifest: ModuleManifest = {
       href: TRIPS_PATHS.public,
       tone: 'green',
     },
+    {
+      key: 'story',
+      kind: 'app',
+      title: 'Chuyện hai đứa',
+      description: 'Một nét bút, viết mãi chưa xong',
+      href: TRIPS_PATHS.story,
+      tone: 'blue',
+      needsLogin: true,
+    },
   ],
   nav: [
     {

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { RoseText, XmasTreeText } from '@/plugins/love-letter/cover';
 import { ForestCover } from '@/plugins/last-light/cover';
+import { StoryCover } from '@/plugins/trips/cover';
 
 function Learning() {
   return (
@@ -34,6 +35,7 @@ export const ART: Record<string, ReactNode> = {
   learning: <Learning />,
   places: <Places />,
   trips: <Trips />,
+  story: <StoryCover />,
   rose: (
     <div className="w-[74%]">
       <RoseText />

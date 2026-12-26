@@ -42,16 +42,24 @@ export async function joinStory(_: ActionState, fd: FormData): Promise<ActionSta
   if (start && !start.success) return invalid(start.error);
 
   const sb = await createClient();
-  const joined = written(
-    await sb
-      .from('trp_story_people')
-      .insert({ user_id: auth.user.id, ...person.data })
-      .select('user_id'),
-  );
-  if (!joined.ok || !start) return joined;
-  return written(
-    await sb.from('trp_story').upsert({ id: true, started_on: start.data }).select('id'),
-  );
+  const people = sb.from('trp_story_people');
+  const { error } = await people.insert({ user_id: auth.user.id, ...person.data });
+  if (error) {
+    // Joined already, from another tab or a try that failed below: carry on.
+    const own =
+      error.code === '23505' && (await people.select('user_id').eq('user_id', auth.user.id));
+    if (!own || !own.data?.length) return { ok: false, error: storyErrorMessage(error) };
+  }
+  if (start) {
+    // Both may be asked when they open the page together; the first answer stays.
+    const res = await sb
+      .from('trp_story')
+      .upsert({ id: true, started_on: start.data }, { onConflict: 'id', ignoreDuplicates: true });
+    if (res.error) return { ok: false, error: storyErrorMessage(res.error) };
+  }
+  // Only now: the refreshed page has no join form left to show an error in.
+  revalidatePath(TRIPS_PATHS.story);
+  return { ok: true };
 }
 
 export async function saveStorySettings(_: ActionState, fd: FormData): Promise<ActionState> {
@@ -69,7 +77,8 @@ export async function saveStorySettings(_: ActionState, fd: FormData): Promise<A
       .eq('user_id', auth.user.id)
       .select('user_id'),
   );
-  if (!renamed.ok) return renamed;
+  // An untouched date must not undo what the other one changed meanwhile.
+  if (!renamed.ok || fd.get('startedOnWas') === start.data) return renamed;
   return written(
     await sb.from('trp_story').upsert({ id: true, started_on: start.data }).select('id'),
   );

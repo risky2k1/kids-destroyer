@@ -8,6 +8,8 @@ it('note: 1 to 200 characters', () => {
   expect(ok(noteInput, '  ')).toBe(false);
   expect(ok(noteInput, 'a'.repeat(200))).toBe(true);
   expect(ok(noteInput, 'a'.repeat(201))).toBe(false);
+  expect(noteInput.parse('a\r\nb')).toBe('a\nb');
+  expect(ok(noteInput, 'a\r\n'.repeat(99) + 'aa')).toBe(true); // 200 as the form counts
 });
 
 it('lead: blank means automatic, at most 120', () => {
